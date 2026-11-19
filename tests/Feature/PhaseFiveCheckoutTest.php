@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\DeliveryRegion;
 use App\Models\DeliveryTimeSlot;
 use App\Models\Order;
+use App\Models\PriceSnapshot;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\CartService;
@@ -334,5 +335,63 @@ class PhaseFiveCheckoutTest extends TestCase
         $response->assertSee('Yeni yaşın sana ve sevdiklerine sağlık getirsin.');
         $response->assertSee('Kemalettin');
         $response->assertSee('Gülşen Hanım');
+    }
+
+    public function test_admin_can_apply_batch_price_increase_and_it_creates_snapshot(): void
+    {
+        // 1350 TL olan campaign_price %20 zamla 1620 TL olmalı, base_price 1500 -> 1800 TL olmalı
+        $response = $this->actingAs($this->adminUser)->post(route('admin.prices.store'), [
+            'title' => '14 Şubat Sevgililer Günü %20 Fiyat Artışı',
+            'special_occasion' => 'sevgililer_gunu',
+            'action_type' => 'percentage',
+            'action_value' => 20,
+            'category_id' => null, // tüm ürünler
+        ]);
+
+        $response->assertRedirect(route('admin.prices.index'));
+        $response->assertSessionHas('status');
+
+        $this->product->refresh();
+        $this->assertEquals(1800.00, (float) $this->product->base_price);
+        $this->assertEquals(1620.00, (float) $this->product->campaign_price);
+
+        $this->assertDatabaseHas('price_snapshots', [
+            'title' => '14 Şubat Sevgililer Günü %20 Fiyat Artışı',
+            'action_type' => 'percentage',
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_admin_can_rollback_price_snapshot_with_single_click(): void
+    {
+        // Önce zammı uygula
+        $this->actingAs($this->adminUser)->post(route('admin.prices.store'), [
+            'title' => 'Anneler Günü +200 TL Sabit Zam',
+            'special_occasion' => 'anneler_gunu',
+            'action_type' => 'fixed',
+            'action_value' => 200,
+            'category_id' => null,
+        ]);
+
+        $this->product->refresh();
+        $this->assertEquals(1700.00, (float) $this->product->base_price);
+        $this->assertEquals(1550.00, (float) $this->product->campaign_price);
+
+        $snapshot = PriceSnapshot::where('status', 'active')->first();
+        $this->assertNotNull($snapshot);
+
+        // Tek tıkla geri al
+        $rollbackResponse = $this->actingAs($this->adminUser)->post(route('admin.prices.rollback', $snapshot));
+        $rollbackResponse->assertRedirect(route('admin.prices.index'));
+        $rollbackResponse->assertSessionHas('status');
+
+        // Ürün fiyatlarının eski haline döndüğünü doğrula
+        $this->product->refresh();
+        $this->assertEquals(1500.00, (float) $this->product->base_price);
+        $this->assertEquals(1350.00, (float) $this->product->campaign_price);
+
+        $snapshot->refresh();
+        $this->assertEquals('rolled_back', $snapshot->status);
+        $this->assertNotNull($snapshot->rolled_back_at);
     }
 }

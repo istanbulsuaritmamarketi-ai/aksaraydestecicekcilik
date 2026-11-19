@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\BatchPriceController;
 use App\Http\Controllers\Admin\DeliveryRegionController;
 use App\Http\Controllers\Admin\DeliveryTimeSlotController;
 use App\Http\Controllers\Admin\FeatureFlagController;
@@ -95,6 +96,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
         Route::get('orders/{order}/print-a4', [OrderController::class, 'printA4'])->name('orders.print_a4');
+
+        // Özel Gün Toplu Fiyatlandırma & Snapshot Rollback Motoru
+        Route::get('prices', [BatchPriceController::class, 'index'])->name('prices.index');
+        Route::post('prices', [BatchPriceController::class, 'store'])->name('prices.store');
+        Route::post('prices/{snapshot}/rollback', [BatchPriceController::class, 'rollback'])->name('prices.rollback');
 
         // Ayarlar & Feature Flags
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
