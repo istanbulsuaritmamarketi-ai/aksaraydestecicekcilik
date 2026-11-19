@@ -94,6 +94,23 @@
                         <span>WhatsApp'tan Sipariş</span>
                     </a>
 
+                    {{-- Sepet Butonu --}}
+                    <a
+                        href="{{ route('cart.index') }}"
+                        class="h-10 px-3 sm:px-3.5 rounded-xl border border-line hover:border-brand-600/40 bg-white text-xs font-bold text-ink inline-flex items-center gap-2 transition"
+                        title="Sepetim"
+                    >
+                        <div class="relative flex items-center justify-center">
+                            <svg class="w-4.5 h-4.5 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25c-.669 0-1.189-.578-1.119-1.243l1.263-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+                            @if(($cartCount ?? 0) > 0)
+                                <span class="absolute -top-2 -right-2 min-w-4.5 h-4.5 px-1 rounded-full bg-rose-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-xs">
+                                    {{ $cartCount }}
+                                </span>
+                            @endif
+                        </div>
+                        <span class="hidden sm:inline">Sepetim</span>
+                    </a>
+
                     @auth
                         <div x-data="{ open: false }" class="relative">
                             <button
@@ -253,7 +270,19 @@
             <div class="w-12 h-12 rounded-full bg-leaf-500 text-white shadow-md flex items-center justify-center">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
             </div>
-            <span class="text-[10px] font-bold text-brand-900 mt-0.5">Sipariş</span>
+            <span class="text-[10px] font-bold text-brand-900 mt-0.5">WhatsApp</span>
+        </a>
+
+        <a href="{{ route('cart.index') }}" class="relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('cart.*') ? 'text-brand-600' : 'text-muted hover:text-ink' }}">
+            <div class="relative">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25c-.669 0-1.189-.578-1.119-1.243l1.263-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+                @if(($cartCount ?? 0) > 0)
+                    <span class="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-rose-brand-600 text-white text-[9px] font-extrabold flex items-center justify-center">
+                        {{ $cartCount }}
+                    </span>
+                @endif
+            </div>
+            <span>Sepetim</span>
         </a>
 
         <a href="{{ route('login') }}" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('login', 'register', 'customer.*') ? 'text-brand-600' : 'text-muted hover:text-ink' }}">

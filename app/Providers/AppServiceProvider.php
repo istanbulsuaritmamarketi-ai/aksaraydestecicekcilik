@@ -30,12 +30,14 @@ class AppServiceProvider extends ServiceProvider
                     'siteSettings' => Setting::allCached(),
                     'featureFlags' => FeatureFlag::allCached(),
                     'navCategories' => $navCategories,
+                    'cartCount' => app(\App\Services\CartService::class)->getCount(),
                 ]);
             } catch (\Throwable) {
                 $view->with([
                     'siteSettings' => [],
                     'featureFlags' => [],
                     'navCategories' => collect(),
+                    'cartCount' => 0,
                 ]);
             }
         });

@@ -10,13 +10,15 @@
             activeImage: '{{ $product->image_url }}',
             basePrice: {{ (float) $product->effective_price }},
             selectedPriceDiff: 0,
-            selectedVariantName: 'Standart',
+            selectedVariantId: {{ $product->variants->first()?->id ?? 'null' }},
+            selectedVariantName: '{{ addslashes($product->variants->first()?->name ?? 'Standart') }}',
+            quantity: 1,
             get currentTotal() {
-                return (this.basePrice + this.selectedPriceDiff).toFixed(2);
+                return ((this.basePrice + this.selectedPriceDiff) * this.quantity).toFixed(2);
             },
             get whatsappUrl() {
                 const base = 'https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}';
-                const msg = encodeURIComponent('Merhaba Yunus Usta, sitenizdeki \'' + '{{ addslashes($product->name) }}' + '\' (' + this.selectedVariantName + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\nÜrün linki: ' + window.location.href);
+                const msg = encodeURIComponent('Merhaba Yunus Usta, sitenizdeki \'' + '{{ addslashes($product->name) }}' + '\' (' + this.selectedVariantName + ' x' + this.quantity + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\nÜrün linki: ' + window.location.href);
                 return base + '?text=' + msg;
             }
         }"
@@ -129,14 +131,14 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             @foreach($product->variants as $vIdx => $variant)
                                 <label
-                                    @click="selectedPriceDiff = {{ (float) $variant->price_difference }}; selectedVariantName = '{{ addslashes($variant->name) }}'"
+                                    @click="selectedVariantId = {{ $variant->id }}; selectedPriceDiff = {{ (float) $variant->price_difference }}; selectedVariantName = '{{ addslashes($variant->name) }}'"
                                     :class="selectedVariantName === '{{ addslashes($variant->name) }}' ? 'border-brand-600 bg-brand-50/50 text-brand-900' : 'border-line bg-white hover:border-brand-600/40 text-ink'"
                                     class="p-3 rounded-xl border flex items-center justify-between cursor-pointer transition text-xs font-semibold"
                                 >
                                     <div class="flex items-center gap-2">
                                         <input
                                             type="radio"
-                                            name="selected_variant"
+                                            name="selected_variant_radio"
                                             value="{{ $variant->id }}"
                                             {{ $vIdx === 0 ? 'checked' : '' }}
                                             class="text-brand-600 focus:ring-brand-600"
@@ -156,21 +158,45 @@
                     </div>
                 @endif
 
-                {{-- Sipariş Aksiyon Butonları --}}
+                {{-- Sipariş & Sepet Aksiyonları --}}
                 <div class="space-y-3 pt-2">
+                    {{-- Online Sepete Ekleme Formu --}}
+                    <form method="POST" action="{{ route('cart.store') }}" class="space-y-3">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <input type="hidden" name="variant_id" :value="selectedVariantId">
+
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-32 flex items-center border border-line rounded-2xl bg-surface h-13 overflow-hidden shrink-0">
+                                <button type="button" @click="quantity = Math.max(1, quantity - 1)" class="w-10 h-full flex items-center justify-center text-ink hover:bg-white font-bold text-lg cursor-pointer">−</button>
+                                <input type="number" name="quantity" x-model.number="quantity" min="1" max="99" class="w-12 text-center text-sm font-extrabold border-0 bg-transparent focus:ring-0 p-0 text-ink">
+                                <button type="button" @click="quantity = Math.min(99, quantity + 1)" class="w-10 h-full flex items-center justify-center text-ink hover:bg-white font-bold text-lg cursor-pointer">+</button>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="flex-1 h-13 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25c-.669 0-1.189-.578-1.119-1.243l1.263-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg>
+                                <span>Sepete Ekle</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    {{-- WhatsApp ile Hızlı Sipariş Alternatifi --}}
                     <a
                         :href="whatsappUrl"
                         target="_blank"
                         rel="noopener"
-                        class="w-full h-13 rounded-2xl bg-leaf-500 hover:bg-leaf-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2.5"
+                        class="w-full h-12 rounded-2xl bg-white hover:bg-leaf-500/10 text-brand-900 border border-leaf-500/50 font-bold text-xs shadow-2xs transition flex items-center justify-center gap-2"
                     >
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        <svg class="w-4.5 h-4.5 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                         <span>WhatsApp ile Hızlı Sipariş Ver</span>
                     </a>
 
                     <div class="text-center">
                         <p class="text-[11px] text-muted">
-                            Özel not kartı ve teslimat saati seçimi sipariş teyidinde alınır.
+                            Özel kart notu ve Aksaray teslimat saati seçimi sepet aşamasında belirlenir.
                         </p>
                     </div>
                 </div>

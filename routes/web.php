@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Craftsman\WorkshopController;
 use App\Http\Controllers\Customer\AccountController;
@@ -20,6 +21,17 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kategori/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/cicek/{slug}', [CatalogController::class, 'product'])->name('catalog.product');
 Route::get('/ara', [CatalogController::class, 'search'])->name('catalog.search');
+
+// Sepet & Aksaray Teslimat & Kart Notu
+Route::prefix('sepet')->name('cart.')->group(function () {
+    Route::get('/', [CartController::class, 'index'])->name('index');
+    Route::post('/ekle', [CartController::class, 'store'])->name('store');
+    Route::patch('/adet/{key}', [CartController::class, 'update'])->name('update');
+    Route::delete('/sil/{key}', [CartController::class, 'destroy'])->name('destroy');
+    Route::post('/teslimat', [CartController::class, 'updateDelivery'])->name('delivery');
+    Route::post('/not', [CartController::class, 'updateNote'])->name('note');
+    Route::post('/temizle', [CartController::class, 'clear'])->name('clear');
+});
 
 // Kimlik Doğrulama
 Route::middleware('guest')->group(function () {
