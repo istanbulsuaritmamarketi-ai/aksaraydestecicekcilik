@@ -130,4 +130,38 @@ class PhaseOneCoreTest extends TestCase
         $this->post('/cikis')->assertRedirect(route('home'));
         $this->assertGuest();
     }
+
+    public function test_admin_can_login_with_gmail_or_admin_alias_and_turkish_keyboard_password(): void
+    {
+        // 1. Gmail ile giriş (yigituzar43@gmail.com)
+        $this->post('/giris', [
+            'identifier' => 'yigituzar43@gmail.com',
+            'password' => 'DesteAdmin2026!',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+        $this->post('/cikis');
+
+        // 2. admin@gmail.com ile giriş
+        $this->post('/giris', [
+            'identifier' => 'admin@gmail.com',
+            'password' => 'DesteAdmin2026!',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+        $this->post('/cikis');
+
+        // 3. Doğrudan "admin" yazarak ve cicek123456 şifresiyle giriş
+        $this->post('/giris', [
+            'identifier' => 'admin',
+            'password' => 'cicek123456',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+        $this->post('/cikis');
+
+        // 4. Türkçe klavye İ harfiyle (DesteAdmİn2026!) giriş
+        $this->post('/giris', [
+            'identifier' => 'admin@destecicekcilik.com',
+            'password' => 'DesteAdmİn2026!',
+        ])->assertRedirect(route('admin.dashboard'));
+        $this->assertAuthenticated();
+    }
 }

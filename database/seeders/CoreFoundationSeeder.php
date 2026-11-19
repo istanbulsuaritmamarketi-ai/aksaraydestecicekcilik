@@ -12,19 +12,40 @@ class CoreFoundationSeeder extends Seeder
 {
     public function run(): void
     {
-        // Varsayılan Yönetici ve Atölye Ustası hesapları
-        User::query()->updateOrCreate(
-            ['email' => 'admin@destecicekcilik.com'],
+        // Yönetici Hesapları (Farklı e-posta ve telefon varyasyonları)
+        $admins = [
             [
+                'email' => 'admin@destecicekcilik.com',
                 'name' => 'Yunus Kargın',
                 'phone' => '05412158412',
-                'password' => 'DesteAdmin2026!',
-                'role' => UserRole::Admin,
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
+            ],
+            [
+                'email' => 'yigituzar43@gmail.com',
+                'name' => 'Yiğit Uzar',
+                'phone' => '05412158412',
+            ],
+            [
+                'email' => 'admin@gmail.com',
+                'name' => 'Yönetici',
+                'phone' => '05412158412',
+            ],
+        ];
 
+        foreach ($admins as $adm) {
+            User::query()->updateOrCreate(
+                ['email' => $adm['email']],
+                [
+                    'name' => $adm['name'],
+                    'phone' => $adm['phone'],
+                    'password' => 'DesteAdmin2026!',
+                    'role' => UserRole::Admin,
+                    'is_active' => true,
+                    'email_verified_at' => now(),
+                ]
+            );
+        }
+
+        // Atölye Ustası Hesabı
         User::query()->updateOrCreate(
             ['email' => 'usta@destecicekcilik.com'],
             [
@@ -37,7 +58,7 @@ class CoreFoundationSeeder extends Seeder
             ]
         );
 
-        // Temel işletme ayarları (sahte ürün/katalog girilmez)
+        // Temel işletme ayarları
         $settings = [
             ['key' => 'site_name', 'value' => 'Deste Çiçekçilik', 'group' => 'general', 'type' => 'text'],
             ['key' => 'site_owner', 'value' => 'Deste Çiçekçilik Yunus Kargın', 'group' => 'general', 'type' => 'text'],
