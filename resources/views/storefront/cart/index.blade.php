@@ -352,16 +352,14 @@
                             </div>
                         @endif
 
-                        {{-- Siparişi Tamamla Butonu (Faz 5 Hazırlık) --}}
+                        {{-- Siparişi Tamamla Butonu --}}
                         <div class="pt-2">
                             @if($meetsMinOrder)
                                 <a
-                                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, Deste Çiçekçilik sitemden siparişimi oluşturmak istiyorum. Toplam Tutar: ' . number_format($total, 2, ',', '.') . ' TL - Bölge: ' . ($selectedRegion?->name ?? 'Aksaray') . ' - Tarih: ' . $deliveryDate . ' - Kart Notu: ' . ($cardNote ?? 'Belirtilmedi')) }}"
-                                    target="_blank"
-                                    rel="noopener"
+                                    href="{{ route('checkout.index') }}"
                                     class="w-full h-13 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
                                 >
-                                    <span>Siparişi Tamamla &amp; Onayla</span>
+                                    <span>Siparişi Tamamla (Adres &amp; Ödeme)</span>
                                     <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
                                 </a>
                             @else

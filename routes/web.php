@@ -5,12 +5,14 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DeliveryRegionController;
 use App\Http\Controllers\Admin\DeliveryTimeSlotController;
 use App\Http\Controllers\Admin\FeatureFlagController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Craftsman\WorkshopController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\HomeController;
@@ -32,6 +34,13 @@ Route::prefix('sepet')->name('cart.')->group(function () {
     Route::post('/not', [CartController::class, 'updateNote'])->name('note');
     Route::post('/temizle', [CartController::class, 'clear'])->name('clear');
 });
+
+// Sipariş Tamamlama & Ödeme (Misafir / Üye)
+Route::get('/siparis', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/siparis', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
+Route::post('/odeme/paytr/callback', [CheckoutController::class, 'paytrCallback'])->name('checkout.paytr.callback');
 
 // Kimlik Doğrulama
 Route::middleware('guest')->group(function () {
@@ -80,6 +89,13 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('slots/{slot}/toggle', [DeliveryTimeSlotController::class, 'toggle'])->name('slots.toggle');
         Route::resource('slots', DeliveryTimeSlotController::class);
 
+        // Siparişler & A4 Baskı Motoru
+        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+        Route::post('orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
+        Route::get('orders/{order}/print-a4', [OrderController::class, 'printA4'])->name('orders.print_a4');
+
         // Ayarlar & Feature Flags
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'store'])->name('settings.store');
@@ -89,7 +105,7 @@ Route::middleware(['auth', 'role:admin'])
 
 // Güvenli Storage Fallback Rotası (Windows / Local / Apache Symlink garantisi)
 Route::get('/storage/{folder}/{file}', function (string $folder, string $file) {
-    $allowedFolders = ['products', 'categories', 'avatars', 'general'];
+    $allowedFolders = ['products', 'categories', 'avatars', 'general', 'proofs'];
     if (! in_array($folder, $allowedFolders, true)) {
         abort(404);
     }
