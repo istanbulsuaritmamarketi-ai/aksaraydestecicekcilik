@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeliveryRegionController;
+use App\Http\Controllers\Admin\DeliveryTimeSlotController;
+use App\Http\Controllers\Admin\FeatureFlagController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Craftsman\WorkshopController;
@@ -39,4 +45,43 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Kategoriler
+        Route::patch('categories/{category}/toggle', [CategoryController::class, 'toggle'])->name('categories.toggle');
+        Route::resource('categories', CategoryController::class);
+
+        // Ürünler & Galeri
+        Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
+        Route::delete('product-images/{image}', [ProductController::class, 'deleteImage'])->name('product-images.destroy');
+        Route::post('product-images/{image}/primary', [ProductController::class, 'setPrimaryImage'])->name('product-images.primary');
+        Route::resource('products', ProductController::class);
+
+        // Aksaray Teslimat Bölgeleri
+        Route::patch('regions/{region}/toggle', [DeliveryRegionController::class, 'toggle'])->name('regions.toggle');
+        Route::resource('regions', DeliveryRegionController::class);
+
+        // Teslimat Saat Dilimleri
+        Route::patch('slots/{slot}/toggle', [DeliveryTimeSlotController::class, 'toggle'])->name('slots.toggle');
+        Route::resource('slots', DeliveryTimeSlotController::class);
+
+        // Ayarlar & Feature Flags
+        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::post('settings', [SettingController::class, 'store'])->name('settings.store');
+        Route::get('feature-flags', [FeatureFlagController::class, 'index'])->name('feature-flags.index');
+        Route::post('feature-flags/{flag}/toggle', [FeatureFlagController::class, 'toggle'])->name('feature-flags.toggle');
     });
+
+// Güvenli Storage Fallback Rotası (Windows / Local / Apache Symlink garantisi)
+Route::get('/storage/{folder}/{file}', function (string $folder, string $file) {
+    $allowedFolders = ['products', 'categories', 'avatars', 'general'];
+    if (! in_array($folder, $allowedFolders, true)) {
+        abort(404);
+    }
+
+    $path = storage_path("app/public/{$folder}/{$file}");
+    if (file_exists($path)) {
+        return response()->file($path);
+    }
+
+    abort(404);
+})->where('file', '.*')->name('storage.fallback');

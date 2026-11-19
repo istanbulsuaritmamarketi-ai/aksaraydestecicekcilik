@@ -50,6 +50,11 @@ class FeatureFlag extends Model
         return array_key_exists($key, $flags) ? $flags[$key] : $default;
     }
 
+    public static function isEnabled(string $key, bool $default = false): bool
+    {
+        return self::enabled($key, $default);
+    }
+
     public static function toggle(string $key, bool $enabled): bool
     {
         $updated = self::query()

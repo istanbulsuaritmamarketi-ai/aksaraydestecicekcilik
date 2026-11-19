@@ -46,20 +46,56 @@
                     <span>Genel Bakış</span>
                 </a>
 
-                <a href="{{ route('craftsman.index') }}" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium text-white/75 hover:bg-white/10 hover:text-white">
+                <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                    Katalog Yönetimi
+                </div>
+
+                <a href="{{ route('admin.categories.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.categories.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h10M7 17h6"/></svg>
+                    <span>Kategoriler</span>
+                </a>
+
+                <a href="{{ route('admin.products.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.products.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <span>Çiçek &amp; Ürünler</span>
+                </a>
+
+                <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                    Aksaray Teslimat Motoru
+                </div>
+
+                <a href="{{ route('admin.regions.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.regions.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z"/><circle cx="12" cy="11" r="2"/></svg>
+                    <span>Teslimat Bölgeleri</span>
+                </a>
+
+                <a href="{{ route('admin.slots.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.slots.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>
+                    <span>Saat Dilimleri</span>
+                </a>
+
+                <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                    Atölye &amp; Operasyon
+                </div>
+
+                <a href="{{ route('craftsman.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium text-white/75 hover:bg-white/10 hover:text-white">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path stroke-linecap="round" d="M8 21h8M12 17v4"/></svg>
                     <span>Usta KDS Ekranı</span>
                 </a>
 
-                <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
-                    Sıradaki Fazlar
+                <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                    Sistem Ayarları
                 </div>
-                <div class="px-3 py-1.5 text-xs text-white/45 space-y-1.5">
-                    <div>Faz 2: Katalog, Bölge &amp; Ayarlar</div>
-                    <div>Faz 5: Sipariş, A4 &amp; Toplu Fiyat</div>
-                    <div>Faz 6: Usta KDS &amp; Fotoğraf Onayı</div>
-                    <div>Faz 7: AI Not, QR &amp; Buket</div>
-                </div>
+
+                <a href="{{ route('admin.feature-flags.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.feature-flags.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+                    <span>Modül Aç / Kapa</span>
+                </a>
+
+                <a href="{{ route('admin.settings.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.settings.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Site &amp; İletişim</span>
+                </a>
             </nav>
 
             <div class="p-3 border-t border-white/10">
@@ -87,12 +123,27 @@
                     </button>
                     <h1 class="text-base font-bold text-[#18201a] truncate">@yield('page_title', 'Yönetim Paneli')</h1>
                 </div>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-600 border border-brand-100">
-                    Faz 1 • Çekirdek Hazır
-                </span>
+                <div class="flex items-center gap-2">
+                    @yield('header_actions')
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-600 border border-brand-100">
+                        Aksaray • Deste Çiçekçilik
+                    </span>
+                </div>
             </header>
 
             <main class="flex-1 p-4 sm:p-6">
+                @if(session('status'))
+                    <div class="mb-5 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 font-medium">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="mb-5 rounded-lg border border-rose-brand-100 bg-rose-brand-50 px-4 py-3 text-sm text-rose-brand-600">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
                 @yield('content')
             </main>
         </div>
