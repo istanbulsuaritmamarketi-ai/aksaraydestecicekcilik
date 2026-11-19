@@ -9,13 +9,17 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\Craftsman\WorkshopController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-// Vitrin
+// Vitrin & Katalog
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/kategori/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
+Route::get('/cicek/{slug}', [CatalogController::class, 'product'])->name('catalog.product');
+Route::get('/ara', [CatalogController::class, 'search'])->name('catalog.search');
 
 // Kimlik Doğrulama
 Route::middleware('guest')->group(function () {

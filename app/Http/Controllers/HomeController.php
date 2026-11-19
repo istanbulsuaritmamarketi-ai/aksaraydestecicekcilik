@@ -2,12 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\DeliveryRegion;
+use App\Models\Product;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     public function index(): View
     {
-        return view('storefront.home');
+        // Kampanyalı Çiçekler (Kampanya fiyatı olanlar)
+        $campaignProducts = Product::query()
+            ->where('is_active', true)
+            ->whereNotNull('campaign_price')
+            ->whereColumn('campaign_price', '<', 'base_price')
+            ->with(['images', 'category'])
+            ->orderBy('sort_order')
+            ->take(8)
+            ->get();
+
+        // Öne Çıkan / En Çok Tercih Edilen Çiçekler
+        $featuredProducts = Product::query()
+            ->where('is_active', true)
+            ->with(['images', 'category'])
+            ->orderByDesc('is_featured')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->take(8)
+            ->get();
+
+        // Aktif Kategoriler
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->withCount('products')
+            ->orderBy('sort_order')
+            ->get();
+
+        // Aksaray Teslimat Bölgeleri (Güven bandı için)
+        $regions = DeliveryRegion::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->take(6)
+            ->get();
+
+        return view('storefront.home', compact(
+            'campaignProducts',
+            'featuredProducts',
+            'categories',
+            'regions'
+        ));
     }
 }

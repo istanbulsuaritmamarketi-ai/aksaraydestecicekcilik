@@ -1,0 +1,242 @@
+@extends('layouts.storefront')
+
+@section('title', $product->name . ' — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
+@section('meta_description', $product->summary ?? ($product->name . ' - Aksaray içi aynı gün teslimat. Taze çiçek buketleri ve özel aranjmanlar.'))
+
+@section('content')
+    <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10"
+        x-data="{
+            activeImage: '{{ $product->image_url }}',
+            basePrice: {{ (float) $product->effective_price }},
+            selectedPriceDiff: 0,
+            selectedVariantName: 'Standart',
+            get currentTotal() {
+                return (this.basePrice + this.selectedPriceDiff).toFixed(2);
+            },
+            get whatsappUrl() {
+                const base = 'https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}';
+                const msg = encodeURIComponent('Merhaba Yunus Usta, sitenizdeki \'' + '{{ addslashes($product->name) }}' + '\' (' + this.selectedVariantName + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\nÜrün linki: ' + window.location.href);
+                return base + '?text=' + msg;
+            }
+        }"
+    >
+        {{-- Ekmek Kırıntısı (Breadcrumbs) --}}
+        <nav class="flex items-center gap-2 text-xs text-muted mb-6">
+            <a href="{{ route('home') }}" class="hover:text-ink transition">Ana Sayfa</a>
+            <span>/</span>
+            <a href="{{ route('catalog.category', $product->category->slug) }}" class="hover:text-ink transition">{{ $product->category->name }}</a>
+            <span>/</span>
+            <span class="text-ink font-semibold truncate max-w-xs">{{ $product->name }}</span>
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            {{-- Sol: Fotoğraf Galerisi --}}
+            <div class="lg:col-span-6 space-y-4">
+                <div class="relative aspect-square rounded-3xl bg-surface border border-line overflow-hidden shadow-sm">
+                    <img
+                        :src="activeImage"
+                        alt="{{ $product->name }}"
+                        class="w-full h-full object-cover transition-all duration-300"
+                    >
+
+                    {{-- Rozetler --}}
+                    <div class="absolute top-4 left-4 flex flex-col gap-2 z-10">
+                        @if($product->hasDiscount())
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-brand-600 text-white shadow-sm">
+                                %{{ $product->discount_percent }} İndirim
+                            </span>
+                        @endif
+
+                        @if($product->badge)
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-900 text-white shadow-xs">
+                                {{ $product->badge }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="absolute top-4 right-4 z-10">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-brand-900 shadow-xs border border-line inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-leaf-500 animate-pulse"></span>
+                            Aksaray Aynı Gün Teslimat
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Küçük Resimler (Thumbnails) --}}
+                @if($product->images->count() > 1)
+                    <div class="flex items-center gap-3 overflow-x-auto pb-2">
+                        @foreach($product->images as $img)
+                            <button
+                                type="button"
+                                @click="activeImage = '{{ $img->detail_url ?? $img->card_url }}'"
+                                :class="activeImage === '{{ $img->detail_url ?? $img->card_url }}' ? 'ring-2 ring-brand-600 border-transparent' : 'border-line hover:border-brand-600/50'"
+                                class="w-18 h-18 rounded-xl bg-surface border overflow-hidden shrink-0 transition cursor-pointer"
+                            >
+                                <img src="{{ $img->thumb_url ?? $img->card_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            {{-- Sağ: Ürün Bilgisi, Varyantlar & Sipariş Aksiyonları --}}
+            <div class="lg:col-span-6 space-y-6">
+                <div class="space-y-2">
+                    <a href="{{ route('catalog.category', $product->category->slug) }}" class="text-xs font-bold uppercase tracking-wider text-muted hover:text-brand-600 transition">
+                        {{ $product->category->name }}
+                    </a>
+
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-900 tracking-tight leading-tight">
+                        {{ $product->name }}
+                    </h1>
+
+                    @if($product->summary)
+                        <p class="text-sm text-ink/75 leading-relaxed pt-1">
+                            {{ $product->summary }}
+                        </p>
+                    @endif
+                </div>
+
+                {{-- Fiyat Bölümü --}}
+                <div class="p-4 rounded-2xl bg-surface border border-line flex items-baseline gap-3">
+                    <div class="space-y-0.5">
+                        <p class="text-xs text-muted font-medium">Toplam Tutar</p>
+                        <div class="flex items-baseline gap-3">
+                            <span class="text-3xl font-extrabold text-brand-900" x-text="new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(currentTotal) + ' ₺'">
+                                {{ number_format($product->effective_price, 0, ',', '.') }} ₺
+                            </span>
+
+                            @if($product->hasDiscount())
+                                <span class="text-sm text-muted line-through font-medium">
+                                    {{ number_format($product->base_price, 0, ',', '.') }} ₺
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if($product->hasDiscount())
+                        <span class="ml-auto px-2.5 py-1 rounded-md text-xs font-bold bg-rose-brand-50 text-rose-brand-600 border border-rose-brand-100">
+                            Fırsat Fiyatı
+                        </span>
+                    @endif
+                </div>
+
+                {{-- Varyant Seçimi (Varsa) --}}
+                @if($product->variants->count() > 0)
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ink">Boyut / Aranjman Seçeneği:</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            @foreach($product->variants as $vIdx => $variant)
+                                <label
+                                    @click="selectedPriceDiff = {{ (float) $variant->price_difference }}; selectedVariantName = '{{ addslashes($variant->name) }}'"
+                                    :class="selectedVariantName === '{{ addslashes($variant->name) }}' ? 'border-brand-600 bg-brand-50/50 text-brand-900' : 'border-line bg-white hover:border-brand-600/40 text-ink'"
+                                    class="p-3 rounded-xl border flex items-center justify-between cursor-pointer transition text-xs font-semibold"
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <input
+                                            type="radio"
+                                            name="selected_variant"
+                                            value="{{ $variant->id }}"
+                                            {{ $vIdx === 0 ? 'checked' : '' }}
+                                            class="text-brand-600 focus:ring-brand-600"
+                                        >
+                                        <span>{{ $variant->name }}</span>
+                                    </div>
+                                    <span class="font-bold text-muted">
+                                        @if($variant->price_difference > 0)
+                                            +{{ number_format($variant->price_difference, 0, ',', '.') }} ₺
+                                        @else
+                                            Standart
+                                        @endif
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Sipariş Aksiyon Butonları --}}
+                <div class="space-y-3 pt-2">
+                    <a
+                        :href="whatsappUrl"
+                        target="_blank"
+                        rel="noopener"
+                        class="w-full h-13 rounded-2xl bg-leaf-500 hover:bg-leaf-600 text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2.5"
+                    >
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        <span>WhatsApp ile Hızlı Sipariş Ver</span>
+                    </a>
+
+                    <div class="text-center">
+                        <p class="text-[11px] text-muted">
+                            Özel not kartı ve teslimat saati seçimi sipariş teyidinde alınır.
+                        </p>
+                    </div>
+                </div>
+
+                {{-- Güven & Teslimat Bilgilendirme Kutusu --}}
+                <div class="rounded-2xl border border-line bg-surface p-4 space-y-3 text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-5 h-5 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        </div>
+                        <div>
+                            <strong class="text-ink font-semibold">Aksaray İçi Aynı Gün Teslimat:</strong>
+                            <span class="text-muted">Merkez, TOKİ, OSB ve tüm ilçelere özenle ulaştırılır.</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-5 h-5 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        </div>
+                        <div>
+                            <strong class="text-ink font-semibold">Fotoğraflı Onay:</strong>
+                            <span class="text-muted">Kuryeye verilmeden önce çiçeğinizin bitmiş hali WhatsApp ile gönderilir.</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Ustadan Çiçek Bakım Tavsiyesi --}}
+                @if($product->care_tips)
+                    <div class="rounded-2xl border border-leaf-500/30 bg-leaf-500/5 p-4 space-y-1.5">
+                        <div class="flex items-center gap-2 text-xs font-bold text-brand-900">
+                            <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 0 1-9-9c0-4.97 4.03-9 9-9 4.14 0 7.63 2.8 8.65 6.64.12.44-.21.86-.67.86h-2.1c-.48 0-.89.34-.98.81A5.002 5.002 0 0 1 12 19v2z"/></svg>
+                            <span>Ustanın Bakım Tavsiyesi</span>
+                        </div>
+                        <p class="text-xs text-ink/80 leading-relaxed">
+                            {{ $product->care_tips }}
+                        </p>
+                    </div>
+                @endif
+
+                {{-- Detaylı Açıklama --}}
+                @if($product->description)
+                    <div class="pt-4 border-t border-line space-y-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-muted">Çiçek Detayları &amp; Hikayesi</h2>
+                        <div class="text-xs sm:text-sm text-ink/75 leading-relaxed whitespace-pre-line">
+                            {{ $product->description }}
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Benzer / İlginizi Çekebilecek Çiçekler --}}
+        @if($relatedProducts->count() > 0)
+            <div class="pt-16 mt-16 border-t border-line">
+                <div class="mb-6">
+                    <h2 class="text-lg sm:text-xl font-extrabold text-brand-900">Benzer Çiçek &amp; Aranjmanlar</h2>
+                    <p class="text-xs sm:text-sm text-muted">Aynı kategorideki diğer popüler seçenekler</p>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                    @foreach($relatedProducts as $related)
+                        <x-product-card :product="$related" />
+                    @endforeach
+                </div>
+            </div>
+        @endif
+    </div>
+@endsection

@@ -1,82 +1,229 @@
 @extends('layouts.storefront')
 
-@section('content')
-    {{-- Kampanya Odaklı Vitrin Çerçevesi (Faz 1 Temel İskelet) --}}
-    <section class="bg-surface border-b border-line">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div class="lg:col-span-7 space-y-5">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-leaf-500"></span>
-                        <span>{{ $siteSettings['city'] ?? 'Aksaray' }} İçi Günlük Taze Çiçek Teslimatı</span>
-                    </span>
+@section('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' — Aksaray Aynı Gün Taze Çiçek Siparişi')
+@section('meta_description', 'Aksaray içi aynı gün teslimatlı gül buketleri, vazo çiçekleri, orkide ve butik aranjmanlar. Deste Çiçekçilik Yunus Kargın güvencesiyle.')
 
-                    <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-ink leading-[1.15]">
-                        Taze çiçek, aynı gün özenli teslimat.
+@section('content')
+    {{-- Hero Bölümü (Kampanya & Ustalık Vurgusu) --}}
+    <section class="relative bg-gradient-to-b from-[#f0f4f0] via-white to-white border-b border-line overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                {{-- Sol Yazı & Aksiyon Alanı --}}
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/60 text-brand-700 text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
+                        <span>Aksaray'ın Yerel Butik Çiçekçisi</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-900 tracking-tight leading-[1.15]">
+                        En Taze Çiçekler, <br class="hidden sm:inline">
+                        <span class="text-rose-brand-600">Usta Eliyle</span> Hazırlanır.
                     </h1>
 
-                    <p class="text-base text-muted max-w-xl leading-relaxed">
-                        {{ $siteSettings['site_owner'] ?? 'Deste Çiçekçilik Yunus Kargın' }} atölyesinde günlük hazırlanan gül buketleri, orkideler ve özel aranjmanlar. Kuryeye çıkmadan önce hazırlanan çiçeğin fotoğrafını görüp onaylayın.
+                    <p class="text-base sm:text-lg text-ink/75 leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. <strong>Kurye yola çıkmadan önce çiçeğinizin fotoğrafını WhatsApp'tan gönderip onayınızı alıyoruz.</strong>
                     </p>
 
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                         <a
-                            href="https://wa.me/{{ $siteSettings['whatsapp_number'] ?? '905412158412' }}"
+                            href="#cicekler"
+                            class="w-full sm:w-auto h-12 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+                        >
+                            <span>Çiçekleri İncele</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                        </a>
+
+                        <a
+                            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, Aksaray içi özel bir çiçek buketi yaptırmak istiyorum.') }}"
                             target="_blank"
                             rel="noopener"
-                            class="h-11 px-6 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition"
+                            class="w-full sm:w-auto h-12 px-6 rounded-xl bg-white hover:bg-surface border border-line text-ink text-sm font-bold shadow-xs transition flex items-center justify-center gap-2.5"
                         >
-                            <span>WhatsApp ile İletişim</span>
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                            <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                            <span>WhatsApp Hızlı Danışma</span>
                         </a>
-                        @guest
-                            <a href="{{ route('login') }}" class="h-11 px-5 rounded-lg border border-line bg-white hover:border-brand-600/40 text-sm font-semibold text-ink inline-flex items-center transition">
-                                Üye Girişi
-                            </a>
-                        @endguest
+                    </div>
+
+                    {{-- 3 Temel Güven Rozeti --}}
+                    <div class="grid grid-cols-3 gap-3 pt-6 border-t border-line/70">
+                        <div class="text-center lg:text-left">
+                            <p class="text-xs sm:text-sm font-bold text-brand-900">Aynı Gün Teslim</p>
+                            <p class="text-[11px] text-muted">Aksaray Merkez &amp; İlçeler</p>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <p class="text-xs sm:text-sm font-bold text-brand-900">Fotoğraf Onayı</p>
+                            <p class="text-[11px] text-muted">WhatsApp'tan Canlı Teyit</p>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <p class="text-xs sm:text-sm font-bold text-brand-900">Taze Çiçek Sözü</p>
+                            <p class="text-[11px] text-muted">Günlük İthal &amp; Yerel</p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="lg:col-span-5">
-                    <div class="rounded-2xl bg-white border border-line p-6 space-y-4">
-                        <div class="flex items-center justify-between border-b border-line pb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Deste Güvencesi</span>
-                            <span class="text-xs font-semibold text-rose-brand-600 bg-rose-brand-50 px-2.5 py-0.5 rounded-md">Fotoğraf Onaylı</span>
+                {{-- Sağ Görsel / Vitrin Kartı --}}
+                <div class="lg:col-span-5 relative">
+                    <div class="relative mx-auto max-w-md rounded-3xl bg-white p-3 shadow-xl border border-line">
+                        <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-brand-50 flex items-center justify-center">
+                            @if($featuredProducts->count() > 0 && $featuredProducts->first()->images->count() > 0)
+                                <img
+                                    src="{{ $featuredProducts->first()->image_url }}"
+                                    alt="{{ $featuredProducts->first()->name }}"
+                                    class="w-full h-full object-cover"
+                                >
+                            @else
+                                <div class="text-center p-6 space-y-2">
+                                    <img src="{{ asset('images/logo.png') }}" alt="Deste Çiçekçilik" class="h-16 mx-auto object-contain">
+                                    <p class="text-xs font-semibold text-brand-900">Aksaray Butik Tasarım Çiçekler</p>
+                                </div>
+                            @endif
+
+                            <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-white/95 backdrop-blur-xs border border-line shadow-xs flex items-center justify-between">
+                                <div>
+                                    <p class="text-[11px] font-semibold text-muted uppercase tracking-wider">Günün Özel Tasarımı</p>
+                                    <p class="text-xs sm:text-sm font-bold text-ink truncate max-w-[200px]">
+                                        {{ $featuredProducts->first()->name ?? 'Özel Tasarım Aranjman' }}
+                                    </p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-brand-600 text-white">
+                                    {{ $featuredProducts->first() ? number_format($featuredProducts->first()->effective_price, 0, ',', '.') . ' ₺' : 'Hemen İncele' }}
+                                </span>
+                            </div>
                         </div>
-                        <ul class="space-y-3 text-sm text-ink">
-                            <li class="flex items-start gap-3">
-                                <span class="w-5 h-5 rounded-full bg-brand-50 text-brand-600 inline-flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
-                                </span>
-                                <span>Aksaray içi aynı gün planlı teslimat</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-5 h-5 rounded-full bg-brand-50 text-brand-600 inline-flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
-                                </span>
-                                <span>Sipariş kuryeye verilmeden önce canlı fotoğraf onayı</span>
-                            </li>
-                            <li class="flex items-start gap-3">
-                                <span class="w-5 h-5 rounded-full bg-brand-50 text-brand-600 inline-flex items-center justify-center shrink-0 mt-0.5">
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5L20 7"/></svg>
-                                </span>
-                                <span>Üyelik zorunluluğu olmadan hızlı sipariş akışı</span>
-                            </li>
-                        </ul>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    {{-- Katalog Alanı (Faz 8'de gerçek katalog PDF'inden doldurulacak) --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="rounded-2xl border border-dashed border-line bg-surface p-8 text-center max-w-2xl mx-auto space-y-2">
-            <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Katalog Hazırlık Durumu</p>
-            <h2 class="text-xl font-bold text-ink">Ürün kataloğu yakında yayında</h2>
-            <p class="text-sm text-muted">
-                Faz 1 çekirdek kurulumu tamamlandı. Gerçek Deste Çiçekçilik ürün ve görselleri planlandığı gibi Faz 8 aşamasında doğrudan katalogdan aktarılacaktır.
+    {{-- Hızlı Kategori Keşif Bandı --}}
+    @if($categories->count() > 0)
+        <section class="py-10 bg-white border-b border-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-brand-900">Kategorilere Göre Keşfedin</h2>
+                        <p class="text-xs sm:text-sm text-muted">Aksaray'da en çok tercih edilen taze çiçek aranjmanları</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                    @foreach($categories as $cat)
+                        <a
+                            href="{{ route('catalog.category', $cat->slug) }}"
+                            class="group p-4 rounded-2xl border border-line hover:border-brand-600/40 bg-surface hover:bg-white hover:shadow-md transition text-center flex flex-col items-center justify-center gap-2.5"
+                        >
+                            <div class="w-12 h-12 rounded-xl bg-white group-hover:bg-brand-50 border border-line flex items-center justify-center text-brand-700 transition">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700 transition">{{ $cat->name }}</p>
+                                <p class="text-[11px] text-muted">{{ $cat->products_count }} Ürün</p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Kampanyalı Çiçekler (Varsa) --}}
+    @if($campaignProducts->count() > 0)
+        <section class="py-12 sm:py-16 bg-[#fafbfa] border-b border-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-end justify-between mb-8">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-brand-50 text-rose-brand-600 border border-rose-brand-100 mb-2">
+                            Fırsat Ürünleri
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-brand-900">Günün Kampanyalı Çiçekleri</h2>
+                        <p class="text-xs sm:text-sm text-muted">Aksaray içi aynı gün teslimata hazır indirimli çiçekler</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                    @foreach($campaignProducts as $product)
+                        <x-product-card :product="$product" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Tüm Vitrin Çiçekleri --}}
+    <section id="cicekler" class="py-12 sm:py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-brand-900">Tüm Çiçek &amp; Aranjmanlar</h2>
+                    <p class="text-xs sm:text-sm text-muted">Usta eliyle özenle hazırlanan taze çiçek koleksiyonumuz</p>
+                </div>
+            </div>
+
+            @if($featuredProducts->count() > 0)
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                    @foreach($featuredProducts as $product)
+                        <x-product-card :product="$product" />
+                    @endforeach
+                </div>
+            @else
+                <div class="p-12 text-center rounded-2xl border border-line bg-surface max-w-lg mx-auto space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-brand-50 text-brand-600 flex items-center justify-center">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    </div>
+                    <p class="font-bold text-ink">Henüz vitrinde çiçek bulunmuyor</p>
+                    <p class="text-xs text-muted">Admin panelinden yeni ürün ekleyebilir veya Faz 8'de katalog aktarımını yapabilirsiniz.</p>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    {{-- Aksaray Teslimat & Usta Güvencesi Bandı --}}
+    <section class="py-12 bg-surface border-y border-line">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-white border border-line space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z"/><circle cx="12" cy="11" r="2"/></svg>
+                    </div>
+                    <h3 class="font-bold text-sm text-brand-900">Aksaray İçi Aynı Gün Teslimat</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Merkez, TOKİ, ASÜ Kampüsü, OSB ve Sultanhanı dahil tüm bölgelere kendi kuryelerimizle zamanında teslimat sağlıyoruz.
+                    </p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white border border-line space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><circle cx="12" cy="13" r="3"/></svg>
+                    </div>
+                    <h3 class="font-bold text-sm text-brand-900">Yola Çıkmadan WhatsApp Fotoğrafı</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Çiçeğiniz atölyemizde hazırlandığında fotoğrafını çekip size WhatsApp'tan iletiyoruz; onayınızdan sonra adrese yönlendiriyoruz.
+                    </p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-white border border-line space-y-2">
+                    <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                    </div>
+                    <h3 class="font-bold text-sm text-brand-900">Usta Çiçekçi Garantisi</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Yunus Kargın önderliğindeki çiçek ustalarımız, aracı firma komisyonu olmadan doğrudan yerel atölye kalitesi sunar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Ustadan Mesaj / Hikaye --}}
+    <section class="py-14 sm:py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-leaf-500">Deste Çiçekçilik Hikayesi</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-900">"Çiçek, Duygularınızın En Zarif Elçisidir."</h2>
+            <p class="text-sm sm:text-base text-ink/75 leading-relaxed">
+                Aksaray'da açtığımız ilk günden bu yana amacımız sadece çiçek satmak değil, sevdiklerinizin kapısı çalındığında yüzlerinde beliren o eşsiz tebessümün bir parçası olmak. İthal ekvator güllerinden yerel orkidelere kadar her bir dalı özenle seçiyor, kendi ellerimizle hazırlıyoruz.
             </p>
+            <p class="text-xs font-bold text-brand-900 pt-2">— Yunus Kargın, Usta Çiçekçi</p>
         </div>
     </section>
 @endsection

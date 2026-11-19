@@ -21,31 +21,38 @@
 
     @vite(['resources/css/storefront.css', 'resources/js/storefront.js'])
 </head>
-<body class="min-h-screen flex flex-col bg-white text-ink">
-    {{-- Üst Bilgi Bandı --}}
-    <div class="bg-brand-600 text-white text-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-4 truncate">
-                <span class="inline-flex items-center gap-1.5 font-medium">
-                    <svg class="w-3.5 h-3.5 text-leaf-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z"/><circle cx="12" cy="11" r="2"/></svg>
-                    <span>{{ $siteSettings['city'] ?? 'Aksaray' }} İçi Aynı Gün Teslimat</span>
-                </span>
-                <span class="hidden sm:inline text-white/40">|</span>
-                <span class="hidden sm:inline text-white/90">{{ $siteSettings['working_hours'] ?? 'Her gün 08:30 – 22:00' }}</span>
-            </div>
-            <div class="flex items-center gap-4 shrink-0">
-                <a href="tel:{{ preg_replace('/\s+/', '', $siteSettings['phone'] ?? '05412158412') }}" class="inline-flex items-center gap-1.5 hover:text-leaf-100 transition font-medium">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
-                    <span>{{ $siteSettings['phone'] ?? '0541 215 84 12' }}</span>
-                </a>
+<body class="min-h-screen flex flex-col bg-white text-ink pb-16 md:pb-0">
+    {{-- Üst Bilgi / Kampanya Bandı --}}
+    @if(!isset($featureFlags['campaign_ribbon']) || $featureFlags['campaign_ribbon'])
+        <div class="bg-brand-900 text-white text-xs py-2 px-4 border-b border-brand-800">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 truncate">
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-leaf-500">
+                        <span class="w-2 h-2 rounded-full bg-leaf-500 animate-pulse"></span>
+                        Aksaray İçi Aynı Gün Teslimat
+                    </span>
+                    <span class="hidden md:inline text-white/40">•</span>
+                    <span class="hidden md:inline text-white/80">Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı</span>
+                </div>
+                <div class="flex items-center gap-4 shrink-0 font-medium">
+                    <a
+                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi hakkında bilgi almak istiyorum.') }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="hover:text-leaf-100 transition inline-flex items-center gap-1.5"
+                    >
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        <span>Hızlı Destek: {{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</span>
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
+    @endif
 
-    {{-- Ana Header (2 Kademeli Kurumsal E-Ticaret Başlığı) --}}
-    <header x-data="{ mobileMenu: false }" class="sticky top-0 z-40 bg-white border-b border-line">
+    {{-- Ana Header --}}
+    <header x-data="{ mobileMenu: false }" class="sticky top-0 z-40 bg-white border-b border-line shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="h-18 sm:h-20 flex items-center justify-between gap-3 sm:gap-6">
+            <div class="h-18 sm:h-20 flex items-center justify-between gap-4 sm:gap-8">
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="shrink-0 flex items-center">
                     <img
@@ -56,32 +63,44 @@
                 </a>
 
                 {{-- Arama Çubuğu (Masaüstü) --}}
-                <form action="{{ route('home') }}" method="GET" class="hidden md:flex flex-1 max-w-xl">
+                <form action="{{ route('catalog.search') }}" method="GET" class="hidden md:flex flex-1 max-w-xl">
                     <div class="relative w-full flex items-center">
                         <span class="pointer-events-none absolute left-3.5 text-muted">
-                            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                         </span>
                         <input
                             type="search"
                             name="q"
-                            placeholder="Gül buketi, orkide, saksı çiçeği ara..."
-                            class="w-full h-11 pl-10 pr-24 rounded-lg border border-line bg-surface text-sm text-ink placeholder:text-muted focus:bg-white focus:border-brand-600 focus:ring-brand-600"
+                            value="{{ request('q') }}"
+                            placeholder="Gül buketi, vazo, orkide veya aranjman ara..."
+                            class="w-full h-11 pl-10 pr-20 rounded-xl border border-line bg-surface text-sm text-ink placeholder:text-muted focus:bg-white focus:border-brand-600 focus:ring-brand-600 transition"
                         >
-                        <button type="submit" class="absolute right-1.5 h-8 px-4 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition cursor-pointer">
+                        <button type="submit" class="absolute right-1.5 h-8 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition cursor-pointer">
                             Ara
                         </button>
                     </div>
                 </form>
 
-                {{-- Sağ Aksiyonlar --}}
+                {{-- Sağ Butonlar & Profil --}}
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    {{-- WhatsApp Hızlı Sipariş Butonu --}}
+                    <a
+                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Deste Çiçekçilik Aksaray üzerinden çiçek siparişi vermek istiyorum.') }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="hidden lg:inline-flex h-10 px-3.5 rounded-xl bg-leaf-500/10 hover:bg-leaf-500/20 text-brand-900 border border-leaf-500/30 text-xs font-bold items-center gap-2 transition"
+                    >
+                        <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        <span>WhatsApp'tan Sipariş</span>
+                    </a>
+
                     @auth
                         <div x-data="{ open: false }" class="relative">
                             <button
                                 type="button"
                                 @click="open = !open"
                                 @click.outside="open = false"
-                                class="h-10 px-3 rounded-lg border border-line hover:border-brand-600/40 bg-white text-sm font-semibold text-ink inline-flex items-center gap-2 transition cursor-pointer"
+                                class="h-10 px-3 rounded-xl border border-line hover:border-brand-600/40 bg-white text-sm font-semibold text-ink inline-flex items-center gap-2 transition cursor-pointer"
                             >
                                 <span class="w-6 h-6 rounded-full bg-brand-50 text-brand-600 inline-flex items-center justify-center text-xs font-bold">
                                     {{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}
@@ -101,10 +120,10 @@
                                     <p class="text-[11px] text-muted">{{ auth()->user()->role->label() }}</p>
                                 </div>
                                 @if(auth()->user()->isAdmin())
-                                    <a href="{{ route('admin.dashboard') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface">Yönetim Paneli</a>
-                                    <a href="{{ route('craftsman.index') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface">Usta Atölye Ekranı</a>
+                                    <a href="{{ route('admin.dashboard') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface font-medium">Yönetim Paneli</a>
+                                    <a href="{{ route('craftsman.index') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface font-medium">Usta KDS Ekranı</a>
                                 @elseif(auth()->user()->isCraftsman())
-                                    <a href="{{ route('craftsman.index') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface">Usta Atölye Ekranı</a>
+                                    <a href="{{ route('craftsman.index') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface font-medium">Usta KDS Ekranı</a>
                                 @endif
                                 @if(auth()->user()->isCustomer() || auth()->user()->isAdmin())
                                     <a href="{{ route('customer.account') }}" class="block px-3.5 py-2 text-sm text-ink hover:bg-surface">Hesabım</a>
@@ -118,20 +137,18 @@
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="h-10 px-3 sm:px-4 rounded-lg border border-line hover:border-brand-600/40 text-sm font-semibold text-ink inline-flex items-center gap-1.5 transition">
+                        <a href="{{ route('login') }}" class="h-10 px-3.5 rounded-xl border border-line hover:border-brand-600/40 text-xs font-bold text-ink inline-flex items-center gap-1.5 transition">
                             <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                            <span>Giriş</span>
-                        </a>
-                        <a href="{{ route('register') }}" class="hidden sm:inline-flex h-10 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold items-center transition">
-                            Üye Ol
+                            <span>Giriş Yap</span>
                         </a>
                     @endauth
 
+                    {{-- Mobil Hamburger Butonu --}}
                     <button
                         type="button"
                         @click="mobileMenu = !mobileMenu"
-                        aria-label="Menü"
-                        class="md:hidden h-10 w-10 rounded-lg border border-line inline-flex items-center justify-center text-ink"
+                        aria-label="Menüyü Aç"
+                        class="md:hidden h-10 w-10 rounded-xl border border-line inline-flex items-center justify-center text-ink"
                     >
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
                     </button>
@@ -139,30 +156,73 @@
             </div>
         </div>
 
-        {{-- Mobil Çekmece --}}
-        <div x-show="mobileMenu" x-cloak class="md:hidden border-t border-line bg-surface px-4 py-4 space-y-3">
-            <form action="{{ route('home') }}" method="GET" class="flex gap-2">
+        {{-- Masaüstü Kategori Yatay Menü Bandı --}}
+        @if(isset($navCategories) && $navCategories->count() > 0)
+            <div class="hidden md:block bg-surface border-t border-line/60">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <nav class="flex items-center justify-start gap-1 sm:gap-2 py-2 overflow-x-auto text-xs font-semibold">
+                        <a
+                            href="{{ route('home') }}"
+                            class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('home') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
+                        >
+                            Tüm Çiçekler
+                        </a>
+                        @foreach($navCategories as $cat)
+                            <a
+                                href="{{ route('catalog.category', $cat->slug) }}"
+                                class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->is('kategori/' . $cat->slug) ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
+                            >
+                                {{ $cat->name }}
+                            </a>
+                        @endforeach
+                    </nav>
+                </div>
+            </div>
+        @endif
+
+        {{-- Mobil Açılır Menü --}}
+        <div x-show="mobileMenu" x-cloak class="md:hidden border-t border-line bg-white px-4 py-4 space-y-4">
+            <form action="{{ route('catalog.search') }}" method="GET" class="flex gap-2">
                 <input
                     type="search"
                     name="q"
+                    value="{{ request('q') }}"
                     placeholder="Çiçek ara..."
-                    class="flex-1 h-10 px-3 rounded-lg border border-line bg-white text-ink"
+                    class="flex-1 h-10 px-3 rounded-xl border border-line bg-surface text-ink text-sm"
                 >
-                <button type="submit" class="px-4 h-10 rounded-lg bg-brand-600 text-white text-sm font-semibold">Ara</button>
+                <button type="submit" class="px-4 h-10 rounded-xl bg-brand-600 text-white text-xs font-bold">Ara</button>
             </form>
-            @guest
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <a href="{{ route('login') }}" class="h-10 rounded-lg border border-line bg-white text-center leading-10 text-sm font-semibold text-ink">Giriş Yap</a>
-                    <a href="{{ route('register') }}" class="h-10 rounded-lg bg-brand-600 text-center leading-10 text-sm font-semibold text-white">Üye Ol</a>
+
+            @if(isset($navCategories) && $navCategories->count() > 0)
+                <div class="space-y-1 pt-1 border-t border-line">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-muted px-2 py-1">Kategoriler</p>
+                    @foreach($navCategories as $cat)
+                        <a
+                            href="{{ route('catalog.category', $cat->slug) }}"
+                            class="block px-3 py-2 rounded-lg text-sm font-semibold text-ink hover:bg-surface transition"
+                        >
+                            {{ $cat->name }}
+                        </a>
+                    @endforeach
                 </div>
-            @endguest
+            @endif
+
+            <div class="pt-2 border-t border-line">
+                <a
+                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
+                    class="w-full h-11 rounded-xl bg-leaf-500 text-white text-xs font-bold flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                    <span>WhatsApp Hızlı Sipariş</span>
+                </a>
+            </div>
         </div>
     </header>
 
     <main class="flex-1">
         @if(session('status'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-                <div class="rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 font-medium">
+                <div class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-700 font-medium">
                     {{ session('status') }}
                 </div>
             </div>
@@ -171,40 +231,102 @@
         @yield('content')
     </main>
 
+    {{-- Mobil Alt Sabit Navigasyon Çubuğu (Native App Hissi) --}}
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-line shadow-lg flex items-center justify-around h-16 px-2">
+        <a href="{{ route('home') }}" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('home') ? 'text-brand-600' : 'text-muted hover:text-ink' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Vitrin</span>
+        </a>
+
+        @if(isset($navCategories) && $navCategories->count() > 0)
+            <a href="{{ route('catalog.category', $navCategories->first()->slug) }}" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('catalog.category') ? 'text-brand-600' : 'text-muted hover:text-ink' }}">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h10M7 12h10M7 17h6"/></svg>
+                <span>Katalog</span>
+            </a>
+        @endif
+
+        <a
+            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
+            target="_blank"
+            class="flex flex-col items-center justify-center -mt-5"
+        >
+            <div class="w-12 h-12 rounded-full bg-leaf-500 text-white shadow-md flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            </div>
+            <span class="text-[10px] font-bold text-brand-900 mt-0.5">Sipariş</span>
+        </a>
+
+        <a href="{{ route('login') }}" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('login', 'register', 'customer.*') ? 'text-brand-600' : 'text-muted hover:text-ink' }}">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>{{ auth()->check() ? 'Hesabım' : 'Giriş' }}</span>
+        </a>
+    </nav>
+
+    {{-- Masaüstü WhatsApp Yüzen Aksiyon Butonu --}}
+    <aside class="hidden md:block fixed bottom-6 right-6 z-40">
+        <a
+            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, Aksaray çiçek siparişi vermek istiyorum.') }}"
+            target="_blank"
+            rel="noopener"
+            class="group h-12 pl-4 pr-5 rounded-full bg-brand-900 text-white shadow-xl hover:bg-brand-800 transition flex items-center gap-3 border border-white/10"
+        >
+            <div class="w-7 h-7 rounded-full bg-leaf-500 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            </div>
+            <div class="text-left">
+                <p class="text-[10px] font-semibold text-leaf-500 uppercase tracking-wider">Aksaray Butik Çiçek</p>
+                <p class="text-xs font-bold leading-none">Ustaya Danış &amp; Sipariş</p>
+            </div>
+        </a>
+    </aside>
+
     {{-- Alt Bilgi (Footer) --}}
-    <footer class="bg-brand-900 text-white mt-16 border-t-4 border-leaf-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="space-y-3">
+    <footer class="bg-brand-900 text-white mt-20 border-t-4 border-leaf-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="space-y-4 md:col-span-2">
                 <img
                     src="{{ asset('images/logo-light.png') }}?v={{ @filemtime(public_path('images/logo-light.png')) ?: 1 }}"
                     alt="{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}"
-                    class="h-11 w-auto object-contain"
+                    class="h-12 w-auto object-contain"
                 >
-                <p class="text-sm text-white/75 leading-relaxed max-w-sm">
-                    {{ $siteSettings['site_owner'] ?? 'Deste Çiçekçilik Yunus Kargın' }} — {{ $siteSettings['city'] ?? 'Aksaray' }} içi günlük taze çiçek, buket, saksı ve özel aranjman teslimatı.
+                <p class="text-sm text-white/75 leading-relaxed max-w-md">
+                    {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }} güvencesiyle Aksaray'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı.
                 </p>
+                <div class="flex items-center gap-3 pt-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-white">
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        Taze Çiçek Garantisi
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-white">
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        Fotoğraf Onayı
+                    </span>
+                </div>
             </div>
 
-            <div class="space-y-2.5">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-leaf-500">İletişim</h3>
-                <p class="text-sm text-white/80">{{ $siteSettings['address'] ?? 'Aksaray Merkez' }}</p>
-                <p class="text-sm text-white/80">Telefon: {{ $siteSettings['phone'] ?? '0541 215 84 12' }}</p>
-                <p class="text-sm text-white/80">{{ $siteSettings['working_hours'] ?? 'Her gün 08:30 – 22:00' }}</p>
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">İletişim &amp; Atölye</h3>
+                <p class="text-xs text-white/80 leading-relaxed">{{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray' }}</p>
+                <p class="text-xs text-white/80 font-mono">Telefon: {{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</p>
+                <p class="text-xs text-white/80">{{ $siteSettings['working_hours'] ?? 'Haftanın Her Günü 08:30 - 22:30' }}</p>
             </div>
 
-            <div class="space-y-2.5">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-leaf-500">Hızlı Erişim</h3>
-                <ul class="space-y-1.5 text-sm text-white/80">
-                    <li><a href="{{ route('home') }}" class="hover:text-white transition">Ana Sayfa</a></li>
-                    <li><a href="{{ route('login') }}" class="hover:text-white transition">Üye Girişi</a></li>
-                    <li><a href="{{ route('register') }}" class="hover:text-white transition">Hızlı Üyelik</a></li>
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Popüler Kategoriler</h3>
+                <ul class="space-y-2 text-xs text-white/80 font-medium">
+                    @if(isset($navCategories))
+                        @foreach($navCategories->take(5) as $cat)
+                            <li><a href="{{ route('catalog.category', $cat->slug) }}" class="hover:text-leaf-500 transition">{{ $cat->name }}</a></li>
+                        @endforeach
+                    @endif
                 </ul>
             </div>
         </div>
+
         <div class="border-t border-white/10">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/60">
-                <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}. Tüm hakları saklıdır.</span>
-                <span>{{ $siteSettings['city'] ?? 'Aksaray' }}</span>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
+                <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — Yunus Kargın. Tüm hakları saklıdır.</span>
+                <span>Aksaray Yerel Butik Çiçekçilik</span>
             </div>
         </div>
     </footer>

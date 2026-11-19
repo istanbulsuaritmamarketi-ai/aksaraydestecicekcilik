@@ -18,14 +18,24 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('*', function ($view): void {
             try {
+                $navCategories = \Illuminate\Support\Facades\Cache::remember('deste.nav_categories', now()->addHours(6), function () {
+                    return \App\Models\Category::query()
+                        ->where('is_active', true)
+                        ->orderBy('sort_order')
+                        ->orderBy('name')
+                        ->get();
+                });
+
                 $view->with([
                     'siteSettings' => Setting::allCached(),
                     'featureFlags' => FeatureFlag::allCached(),
+                    'navCategories' => $navCategories,
                 ]);
             } catch (\Throwable) {
                 $view->with([
                     'siteSettings' => [],
                     'featureFlags' => [],
+                    'navCategories' => collect(),
                 ]);
             }
         });
