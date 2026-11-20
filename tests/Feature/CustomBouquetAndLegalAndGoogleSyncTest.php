@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Services\GooglePlacesReviewService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
@@ -37,13 +39,17 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
         $response->assertSee('Ekvador Kırmızı Gül');
         $response->assertSee('Mat Lüks Siyah Kağıt');
 
-        // 2. Yeni malzeme ekleme (Şakayık Çiçeği)
+        // 2. Yeni malzeme ekleme (Şakayık Çiçeği + Fotoğraf)
+        Storage::fake('public');
+        $fakeImage = UploadedFile::fake()->create('sakayik.jpg', 100, 'image/jpeg');
+
         $storeRes = $this->actingAs($this->admin)->post(route('admin.custom_bouquet.store'), [
             'type' => 'flower',
             'name' => 'İthal Pembe Şakayık',
             'price' => 85.00,
             'description' => 'Mevsimlik lüks iri açan şakayık dalları',
             'color_code' => '#f472b6',
+            'image' => $fakeImage,
         ]);
         $storeRes->assertRedirect(route('admin.custom_bouquet.index'));
         $this->assertDatabaseHas('custom_bouquet_items', [
@@ -54,14 +60,18 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
         ]);
 
         $item = CustomBouquetItem::where('name', 'İthal Pembe Şakayık')->firstOrFail();
+        $this->assertNotNull($item->image_path);
+        $this->assertStringContainsString('bouquet/', $item->image_path);
 
-        // 3. Fiyat güncelleme
+        // 3. Fiyat ve fotoğraf güncelleme
+        $newFakeImage = UploadedFile::fake()->create('sakayik_yeni.png', 100, 'image/png');
         $updateRes = $this->actingAs($this->admin)->put(route('admin.custom_bouquet.update', $item), [
             'name' => 'İthal Pembe Şakayık',
             'price' => 95.00,
             'description' => 'Özel ithal şakayık',
             'color_code' => '#f472b6',
             'sort_order' => 1,
+            'image' => $newFakeImage,
         ]);
         $updateRes->assertRedirect(route('admin.custom_bouquet.index'));
         $this->assertDatabaseHas('custom_bouquet_items', [

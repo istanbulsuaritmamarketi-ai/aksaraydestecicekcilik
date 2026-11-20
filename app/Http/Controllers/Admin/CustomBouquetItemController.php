@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CustomBouquetItem;
+use App\Services\ImageService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class CustomBouquetItemController extends Controller
         return view('admin.custom_bouquet.index', compact('items'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ImageService $imageService): RedirectResponse
     {
         $validated = $request->validate([
             'type' => ['required', 'in:flower,greenery,wrapping,ribbon'],
@@ -32,7 +33,12 @@ class CustomBouquetItemController extends Controller
             'description' => ['nullable', 'string', 'max:500'],
             'color_code' => ['nullable', 'string', 'max:30'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $imageService->processSingleImage($request->file('image'), 'bouquet', 600, 600);
+        }
 
         $validated['key'] = Str::slug($validated['name'], '_');
 
@@ -49,7 +55,7 @@ class CustomBouquetItemController extends Controller
         return redirect()->route('admin.custom_bouquet.index')->with('status', 'Buket malzemesi başarıyla eklendi.');
     }
 
-    public function update(Request $request, CustomBouquetItem $item): RedirectResponse
+    public function update(Request $request, CustomBouquetItem $item, ImageService $imageService): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -57,7 +63,12 @@ class CustomBouquetItemController extends Controller
             'description' => ['nullable', 'string', 'max:500'],
             'color_code' => ['nullable', 'string', 'max:30'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,webp,jpg', 'max:5120'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $imageService->processSingleImage($request->file('image'), 'bouquet', 600, 600);
+        }
 
         $item->update($validated);
 

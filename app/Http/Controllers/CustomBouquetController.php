@@ -86,13 +86,20 @@ class CustomBouquetController extends Controller
                         'stem_price' => (float) $item->price,
                         'description' => $item->description ?? '',
                         'icon' => '🌸',
+                        'image_url' => $item->image_url,
                     ];
                 }
                 return $options;
             }
         } catch (\Throwable) {}
 
-        return self::FLOWER_OPTIONS;
+        $options = [];
+        foreach (self::FLOWER_OPTIONS as $key => $flower) {
+            $options[$key] = array_merge($flower, [
+                'image_url' => asset("storage/bouquet/flower_{$key}.webp"),
+            ]);
+        }
+        return $options;
     }
 
     public static function getGreeneryOptions(): array
@@ -111,13 +118,20 @@ class CustomBouquetController extends Controller
                         'price' => (float) $item->price,
                         'description' => $item->description ?? '',
                         'icon' => '🌿',
+                        'image_url' => $item->image_url,
                     ];
                 }
                 return $options;
             }
         } catch (\Throwable) {}
 
-        return self::GREENERY_OPTIONS;
+        $options = [];
+        foreach (self::GREENERY_OPTIONS as $key => $green) {
+            $options[$key] = array_merge($green, [
+                'image_url' => asset("storage/bouquet/greenery_{$key}.webp"),
+            ]);
+        }
+        return $options;
     }
 
     public static function getWrappingOptions(): array
@@ -134,14 +148,23 @@ class CustomBouquetController extends Controller
                     $options[$item->key] = [
                         'name' => $item->name,
                         'price' => (float) $item->price,
+                        'description' => $item->description ?? '',
                         'color' => $item->color_code ?? '#18181b',
+                        'image_url' => $item->image_url,
                     ];
                 }
                 return $options;
             }
         } catch (\Throwable) {}
 
-        return self::WRAPPING_OPTIONS;
+        $options = [];
+        foreach (self::WRAPPING_OPTIONS as $key => $wrap) {
+            $options[$key] = array_merge($wrap, [
+                'description' => '',
+                'image_url' => asset("storage/bouquet/wrapping_{$key}.webp"),
+            ]);
+        }
+        return $options;
     }
 
     public static function getRibbonOptions(): array
@@ -158,13 +181,22 @@ class CustomBouquetController extends Controller
                     $options[$item->key] = [
                         'name' => $item->name,
                         'price' => (float) $item->price,
+                        'description' => $item->description ?? '',
+                        'image_url' => $item->image_url,
                     ];
                 }
                 return $options;
             }
         } catch (\Throwable) {}
 
-        return self::RIBBON_OPTIONS;
+        $options = [];
+        foreach (self::RIBBON_OPTIONS as $key => $rib) {
+            $options[$key] = array_merge($rib, [
+                'description' => '',
+                'image_url' => asset("storage/bouquet/ribbon_{$key}.webp"),
+            ]);
+        }
+        return $options;
     }
 
     public function index(): View
@@ -225,7 +257,7 @@ class CustomBouquetController extends Controller
             'slug' => 'kendi-buketini-tasarla',
             'price' => $finalPrice,
             'quantity' => 1,
-            'image_url' => asset('images/logo.png'),
+            'image_url' => $flower['image_url'] ?? asset('images/logo.png'),
             'category_name' => 'Özel Atölye Tasarımı',
             'is_custom_bouquet' => true,
         ];

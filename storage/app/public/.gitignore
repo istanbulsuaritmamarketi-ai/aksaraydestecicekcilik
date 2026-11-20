@@ -1,2 +1,7 @@
 *
 !.gitignore
+!products/
+!products/**
+!bouquet/
+!bouquet/**
+

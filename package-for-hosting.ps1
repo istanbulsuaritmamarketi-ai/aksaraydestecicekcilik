@@ -22,7 +22,7 @@ Write-Host "`n[2/5] Canlı MySQL SQL dökümü alınıyor (php artisan deste:exp
 & $phpBin artisan deste:export-sql
 
 # 3. Görsellerin public/storage Senkronu
-Write-Host "`n[3/5] Ürün WebP görselleri public/storage altına senkronize ediliyor..." -ForegroundColor Cyan
+Write-Host "`n[3/5] Ürün ve Buket WebP görselleri public/storage altına senkronize ediliyor..." -ForegroundColor Cyan
 $sourceImgDir = Join-Path $projectDir "storage\app\public\products"
 $targetImgDir = Join-Path $projectDir "public\storage\products"
 
@@ -31,7 +31,18 @@ if (Test-Path $sourceImgDir) {
         New-Item -ItemType Directory -Path $targetImgDir -Force | Out-Null
     }
     Copy-Item -Path "$sourceImgDir\*.webp" -Destination $targetImgDir -Force
-    Write-Host "   ✓ WebP görselleri public/storage/products klasörüne kopyalandı." -ForegroundColor Green
+    Write-Host "   ✓ Ürün WebP görselleri public/storage/products klasörüne kopyalandı." -ForegroundColor Green
+}
+
+$sourceBouquetDir = Join-Path $projectDir "storage\app\public\bouquet"
+$targetBouquetDir = Join-Path $projectDir "public\storage\bouquet"
+
+if (Test-Path $sourceBouquetDir) {
+    if (-not (Test-Path $targetBouquetDir)) {
+        New-Item -ItemType Directory -Path $targetBouquetDir -Force | Out-Null
+    }
+    Copy-Item -Path "$sourceBouquetDir\*.webp" -Destination $targetBouquetDir -Force
+    Write-Host "   ✓ Buket WebP görselleri public/storage/bouquet klasörüne kopyalandı." -ForegroundColor Green
 }
 
 # 4. Geçici Önbellekleri Temizle

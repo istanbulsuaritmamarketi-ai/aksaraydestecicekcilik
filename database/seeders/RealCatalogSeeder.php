@@ -782,6 +782,7 @@ Saksının altının delik olması fazla suyun tahliyesi için şarttır. Taban�
         ];
 
         foreach ($bouquetItems as $bi) {
+            $bi['image_path'] = "bouquet/{$bi['type']}_{$bi['key']}.webp";
             \App\Models\CustomBouquetItem::query()->updateOrCreate(
                 ['key' => $bi['key']],
                 $bi
