@@ -39,6 +39,10 @@
                     <img
                         :src="activeImage"
                         alt="{{ $product->name }}"
+                        width="1200"
+                        height="1200"
+                        fetchpriority="high"
+                        decoding="async"
                         class="w-full h-full object-cover transition-all duration-300"
                     >
 

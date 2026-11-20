@@ -17,31 +17,33 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view): void {
+            static $sharedGlobals = null;
             try {
-                $navCategories = \Illuminate\Support\Facades\Cache::remember('deste.nav_categories', now()->addHours(6), function () {
-                    return \App\Models\Category::query()
-                        ->where('is_active', true)
-                        ->orderBy('sort_order')
-                        ->orderBy('name')
-                        ->get();
-                });
+                if ($sharedGlobals === null) {
+                    $sharedGlobals = [
+                        'siteSettings' => Setting::allCached(),
+                        'featureFlags' => FeatureFlag::allCached(),
+                        'navCategories' => \Illuminate\Support\Facades\Cache::remember('deste.nav_categories', now()->addHours(6), function () {
+                            return \App\Models\Category::query()
+                                ->where('is_active', true)
+                                ->orderBy('sort_order')
+                                ->orderBy('name')
+                                ->get();
+                        }),
+                        'footerRegions' => \Illuminate\Support\Facades\Cache::remember('deste.footer_regions', now()->addHours(6), function () {
+                            return \App\Models\DeliveryRegion::query()
+                                ->where('is_active', true)
+                                ->whereNotNull('slug')
+                                ->orderBy('sort_order')
+                                ->take(6)
+                                ->get();
+                        }),
+                    ];
+                }
 
-                $footerRegions = \Illuminate\Support\Facades\Cache::remember('deste.footer_regions', now()->addHours(6), function () {
-                    return \App\Models\DeliveryRegion::query()
-                        ->where('is_active', true)
-                        ->whereNotNull('slug')
-                        ->orderBy('sort_order')
-                        ->take(6)
-                        ->get();
-                });
-
-                $view->with([
-                    'siteSettings' => Setting::allCached(),
-                    'featureFlags' => FeatureFlag::allCached(),
-                    'navCategories' => $navCategories,
-                    'footerRegions' => $footerRegions,
+                $view->with(array_merge($sharedGlobals, [
                     'cartCount' => app(\App\Services\CartService::class)->getCount(),
-                ]);
+                ]));
             } catch (\Throwable) {
                 $view->with([
                     'siteSettings' => [],

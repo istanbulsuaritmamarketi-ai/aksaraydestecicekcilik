@@ -69,6 +69,10 @@
                                 <img
                                     src="{{ $featuredProducts->first()->image_url }}"
                                     alt="{{ $featuredProducts->first()->name }}"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                    width="640"
+                                    height="480"
                                     class="w-full h-full object-cover"
                                 >
                             @else

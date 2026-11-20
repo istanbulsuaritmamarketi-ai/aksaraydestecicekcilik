@@ -57,7 +57,9 @@ Route::get('/iletisim', [LegalController::class, 'contact'])->name('legal.contac
 Route::get('/kart/{token}', [DigitalCardController::class, 'show'])->name('digital_card.show');
 Route::get('/kendi-buketini-tasarla', [CustomBouquetController::class, 'index'])->name('custom_bouquet.index');
 Route::post('/kendi-buketini-tasarla', [CustomBouquetController::class, 'addToCart'])->name('custom_bouquet.store');
-Route::post('/api/card-notes/generate', [AiCardNoteController::class, 'generate'])->name('api.card_notes.generate');
+Route::post('/api/card-notes/generate', [AiCardNoteController::class, 'generate'])
+    ->middleware('throttle:20,1')
+    ->name('api.card_notes.generate');
 
 // Sepet & Aksaray Teslimat & Kart Notu
 Route::prefix('sepet')->name('cart.')->group(function () {
@@ -72,7 +74,9 @@ Route::prefix('sepet')->name('cart.')->group(function () {
 
 // Sipariş Tamamlama & Ödeme (Misafir / Üye)
 Route::get('/siparis', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/siparis', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/siparis', [CheckoutController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('checkout.store');
 Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
 Route::get('/siparis/onay/{orderNumber}', [CheckoutController::class, 'photoApproval'])->name('checkout.approval');
@@ -82,9 +86,13 @@ Route::post('/odeme/paytr/callback', [CheckoutController::class, 'paytrCallback'
 // Kimlik Doğrulama
 Route::middleware('guest')->group(function () {
     Route::get('/giris', [LoginController::class, 'create'])->name('login');
-    Route::post('/giris', [LoginController::class, 'store'])->name('login.store');
+    Route::post('/giris', [LoginController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('login.store');
     Route::get('/kayit', [RegisterController::class, 'create'])->name('register');
-    Route::post('/kayit', [RegisterController::class, 'store'])->name('register.store');
+    Route::post('/kayit', [RegisterController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('register.store');
 });
 
 Route::post('/cikis', [LoginController::class, 'destroy'])

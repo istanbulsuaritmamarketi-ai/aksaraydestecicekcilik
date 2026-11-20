@@ -24,15 +24,86 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# HTML asla bayat önbellekte kalmasın (419 CSRF koruması); statik varlıklar agresif cache'lensin
+# ==============================================================================
+# HIZ ZIRHI: GZIP & DEFLATE SIKIŞTIRMA (PageSpeed 95+)
+# ==============================================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+
+# ==============================================================================
+# HIZ ZIRHI: STATİK VARLIK ÖNBELLEĞİ (Browser Caching)
+# ==============================================================================
 <IfModule mod_expires.c>
     ExpiresActive On
+
+    # HTML sayfaları asla bayat önbellekte kalmasın (CSRF 419 token zırhı)
     ExpiresByType text/html "access plus 0 seconds"
+
+    # Statik görseller (WebP, PNG, JPEG, SVG, Favicon)
     ExpiresByType image/webp "access plus 1 year"
     ExpiresByType image/png "access plus 1 year"
     ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/jpg "access plus 1 year"
     ExpiresByType image/svg+xml "access plus 1 year"
     ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType image/vnd.microsoft.icon "access plus 1 year"
+
+    # CSS ve JavaScript (Vite hash'li derleme varlıkları)
     ExpiresByType text/css "access plus 1 year"
     ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+
+    # Web Fontları
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+
+    # Veri & Beslemeler (Sitemap & Manifest)
+    ExpiresByType application/manifest+json "access plus 1 week"
+    ExpiresByType application/xml "access plus 1 hour"
 </IfModule>
+
+<IfModule mod_headers.c>
+    # Statik varlıklar için Cache-Control Header
+    <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|webp|js|css|swf|svg|woff|woff2|ttf)$">
+        Header set Cache-Control "max-age=31536000, public, immutable"
+    </FilesMatch>
+
+    # HTML sayfaları için dinamik doğrulama
+    <FilesMatch "\.(html|htm|php)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires 0
+    </FilesMatch>
+
+    # Güvenlik Başlıkları
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ==============================================================================
+# GÜVENLİK: HASSAS DOSYALARA ERİŞİMİ ENGELLE
+# ==============================================================================
+<FilesMatch "(^\.env|^\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|\.sqlite)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

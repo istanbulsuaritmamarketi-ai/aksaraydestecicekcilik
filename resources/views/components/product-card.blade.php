@@ -7,6 +7,9 @@
             src="{{ $product->image_url }}"
             alt="{{ $product->name }}"
             loading="lazy"
+            decoding="async"
+            width="640"
+            height="640"
             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         >
 
