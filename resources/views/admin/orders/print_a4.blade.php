@@ -514,6 +514,16 @@
                     @endif
                 </div>
 
+                @if($order->digitalCard)
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; padding: 4px 8px; background: #fff; border: 1px dashed #ecdcc4; border-radius: 6px;">
+                        <img src="{{ $order->digitalCard->qr_code_image_url }}" alt="QR Dijital Mesaj" style="width: 44px; height: 44px;">
+                        <div style="text-align: left; font-size: 8px; color: #4a3828; line-height: 1.25;">
+                            <strong>📱 Özel Dijital Sürpriz Mesajı</strong><br>
+                            Kameranızla QR kodu okutarak size bırakılan özel mektubu açabilirsiniz.
+                        </div>
+                    </div>
+                @endif
+
                 <div class="card-footer-note">
                     Deste Çiçekçilik • En Güzel Duygularınız İçin Özenle Hazırlandı
                 </div>

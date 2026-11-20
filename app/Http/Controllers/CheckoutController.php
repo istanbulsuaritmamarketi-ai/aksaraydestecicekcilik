@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Models\DigitalCard;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Setting;
@@ -87,7 +88,7 @@ class CheckoutController extends Controller
         $paymentMethod = PaymentMethod::from($validated['payment_method']);
         $paymentStatus = PaymentStatus::Pending;
 
-        $order = DB::transaction(function () use ($validated, $cart, $paymentMethod, $paymentStatus) {
+        $order = DB::transaction(function () use ($validated, $cart, $paymentMethod, $paymentStatus, $request) {
             $region = $cart->getSelectedRegion();
             $slot = $cart->getSelectedSlot();
 
@@ -132,6 +133,23 @@ class CheckoutController extends Controller
                     'line_total' => $item['price'] * $item['quantity'],
                     'product_image_url' => $item['image_url'] ?? null,
                 ]);
+            }
+
+            // QR Dijital Kart Oluşturma (Modül 2 - Feature Flag'li)
+            if ($request->boolean('has_digital_card') || $request->filled('digital_card_message')) {
+                $digitalMessage = $request->input('digital_card_message') ?: $order->card_note;
+                if (! empty($digitalMessage)) {
+                    DigitalCard::create([
+                        'order_id' => $order->id,
+                        'qr_token' => DigitalCard::generateToken(),
+                        'sender_name' => $order->is_anonymous ? 'Bir Dostunuz' : ($order->card_sender_name ?: $order->customer_name),
+                        'recipient_name' => $order->recipient_name,
+                        'title' => 'Sana Özel Bir Çiçek ve Mesaj Var 🌸',
+                        'message' => $digitalMessage,
+                        'media_url' => $request->input('digital_card_media_url'),
+                        'media_type' => $request->input('digital_card_media_url') ? 'video_link' : 'none',
+                    ]);
+                }
             }
 
             // Sepeti temizle

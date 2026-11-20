@@ -12,6 +12,43 @@
             activeNoteTab: 'Aşk & Sevgiliye',
             setTemplate(text) {
                 this.noteContent = text;
+            },
+            openAiModal: false,
+            aiCategory: 'romantik',
+            aiTone: 'samimi',
+            aiRecipient: '',
+            aiLoading: false,
+            aiGeneratedNote: '',
+            aiAlternatives: [],
+            async generateAiNote() {
+                this.aiLoading = true;
+                try {
+                    const res = await fetch('{{ route('api.card_notes.generate') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({
+                            category: this.aiCategory,
+                            tone: this.aiTone,
+                            recipient_name: this.aiRecipient
+                        })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        this.aiGeneratedNote = data.note;
+                        this.aiAlternatives = data.alternatives || [];
+                    }
+                } catch (e) {
+                    console.error('AI not uretme hatasi', e);
+                } finally {
+                    this.aiLoading = false;
+                }
+            },
+            useAiNote(text) {
+                this.noteContent = text;
+                this.openAiModal = false;
             }
         }"
     >
@@ -178,9 +215,20 @@
                             <form method="POST" action="{{ route('cart.note') }}" class="space-y-3 pt-2">
                                 @csrf
                                 <div>
-                                    <label for="card_note" class="block text-xs font-semibold text-ink mb-1">
-                                        Kart Üzerine Yazılacak Mesajınız
-                                    </label>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label for="card_note" class="block text-xs font-semibold text-ink">
+                                            Kart Üzerine Yazılacak Mesajınız
+                                        </label>
+                                        @if(\App\Models\FeatureFlag::enabled('ai_card_note', true))
+                                            <button
+                                                type="button"
+                                                @click="openAiModal = true; if (!aiGeneratedNote) generateAiNote();"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold transition cursor-pointer"
+                                            >
+                                                <span>✨ AI ile Not Yazdır</span>
+                                            </button>
+                                        @endif
+                                    </div>
                                     <textarea
                                         id="card_note"
                                         name="card_note"
@@ -382,6 +430,111 @@
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-leaf-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
                                 <span>Aksaray merkez ve ilçelerine doğrudan kendi kuryemizle.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- AI KART NOTU MODAL PENCERESİ --}}
+        @if(\App\Models\FeatureFlag::enabled('ai_card_note', true))
+            <div
+                x-show="openAiModal"
+                x-cloak
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+                @keydown.escape.window="openAiModal = false"
+            >
+                <div
+                    @click.away="openAiModal = false"
+                    class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-line max-h-[90vh] overflow-y-auto"
+                >
+                    <div class="flex items-center justify-between border-b border-line pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-bold">✨</span>
+                            <div>
+                                <h3 class="text-sm font-bold text-ink">AI Çiçek Kart Notu Asistanı</h3>
+                                <p class="text-[11px] text-muted">Doğal ve samimi Türkçe çiçekçi edebiyatı</p>
+                            </div>
+                        </div>
+                        <button type="button" @click="openAiModal = false" class="text-muted hover:text-ink text-sm font-bold">✕</button>
+                    </div>
+
+                    {{-- Ayarlar: Kategori, Ton, İsim --}}
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-ink mb-1">Duygu / Tema</label>
+                                <select x-model="aiCategory" @change="generateAiNote()" class="w-full h-10 px-2.5 rounded-xl border border-line text-xs font-medium text-ink focus:border-purple-600 focus:ring-purple-600">
+                                    <option value="romantik">🌹 Aşk & Sevgiliye</option>
+                                    <option value="dogum_gunu">🎂 Doğum Günü</option>
+                                    <option value="ozur">🕊️ Özür Dilerim</option>
+                                    <option value="tebrik">🎉 Tebrik & Yeni İş</option>
+                                    <option value="anne_baba">💐 Anneye / Babaya</option>
+                                    <option value="gecmis_olsun">🌿 Geçmiş Olsun</option>
+                                    <option value="tesekkur">🤍 Teşekkür Ederim</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-ink mb-1">Hitap & Ton</label>
+                                <select x-model="aiTone" @change="generateAiNote()" class="w-full h-10 px-2.5 rounded-xl border border-line text-xs font-medium text-ink focus:border-purple-600 focus:ring-purple-600">
+                                    <option value="samimi">Sıcak & Samimi</option>
+                                    <option value="siirsel">Şiirsel & Duygusal</option>
+                                    <option value="kisa">Kısa & Öz</option>
+                                    <option value="resmi">Saygılı & Resmi</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-ink mb-1">Alıcı İsmi (Opsiyonel)</label>
+                            <input
+                                type="text"
+                                x-model="aiRecipient"
+                                placeholder="Örn: Ayşe, Sevgilim..."
+                                class="w-full h-10 px-3 rounded-xl border border-line text-xs font-medium text-ink focus:border-purple-600 focus:ring-purple-600"
+                            >
+                        </div>
+
+                        <button
+                            type="button"
+                            @click="generateAiNote()"
+                            :disabled="aiLoading"
+                            class="w-full h-10 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                        >
+                            <span x-show="!aiLoading">✨ Yeniden Not Üret</span>
+                            <span x-show="aiLoading">Hazırlanıyor...</span>
+                        </button>
+                    </div>
+
+                    {{-- Üretilen Ana Not --}}
+                    <div x-show="aiGeneratedNote" class="space-y-3 pt-2">
+                        <div class="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 text-purple-950 font-serif italic text-sm leading-relaxed text-center relative">
+                            "<span x-text="aiGeneratedNote"></span>"
+                        </div>
+
+                        <button
+                            type="button"
+                            @click="useAiNote(aiGeneratedNote)"
+                            class="w-full h-11 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition cursor-pointer flex items-center justify-center gap-2"
+                        >
+                            <span>✓ Bu Notu Karta Ekle</span>
+                        </button>
+
+                        {{-- Alternatifler --}}
+                        <div x-show="aiAlternatives.length > 0" class="pt-2 space-y-2">
+                            <span class="text-[11px] font-bold text-muted uppercase tracking-wider block">Farklı Alternatifler:</span>
+                            <div class="space-y-1.5">
+                                <template x-for="(alt, idx) in aiAlternatives" :key="idx">
+                                    <div
+                                        @click="useAiNote(alt)"
+                                        class="p-2.5 rounded-xl border border-line hover:border-purple-300 hover:bg-purple-50/30 text-xs text-ink cursor-pointer transition flex items-center justify-between gap-2"
+                                    >
+                                        <p class="font-serif italic truncate" x-text="'&ldquo;' + alt + '&rdquo;'"></p>
+                                        <span class="text-[10px] text-purple-700 font-bold shrink-0">Seç ↗</span>
+                                    </div>
+                                </template>
                             </div>
                         </div>
                     </div>

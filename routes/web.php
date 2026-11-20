@@ -9,13 +9,16 @@ use App\Http\Controllers\Admin\FeatureFlagController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Api\AiCardNoteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Craftsman\WorkshopController;
+use App\Http\Controllers\CustomBouquetController;
 use App\Http\Controllers\Customer\AccountController;
+use App\Http\Controllers\DigitalCardController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +27,12 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kategori/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/cicek/{slug}', [CatalogController::class, 'product'])->name('catalog.product');
 Route::get('/ara', [CatalogController::class, 'search'])->name('catalog.search');
+
+// Yenilikçi Modüller (Faz 7 - Feature Flag'li)
+Route::get('/kart/{token}', [DigitalCardController::class, 'show'])->name('digital_card.show');
+Route::get('/kendi-buketini-tasarla', [CustomBouquetController::class, 'index'])->name('custom_bouquet.index');
+Route::post('/kendi-buketini-tasarla', [CustomBouquetController::class, 'addToCart'])->name('custom_bouquet.store');
+Route::post('/api/card-notes/generate', [AiCardNoteController::class, 'generate'])->name('api.card_notes.generate');
 
 // Sepet & Aksaray Teslimat & Kart Notu
 Route::prefix('sepet')->name('cart.')->group(function () {

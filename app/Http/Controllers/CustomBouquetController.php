@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\FeatureFlag;
+use App\Models\Product;
+use App\Services\CartService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
+use Illuminate\View\View;
+
+class CustomBouquetController extends Controller
+{
+    /**
+     * Çiçek seçenekleri ve dal fiyatlandırması
+     */
+    public const FLOWER_OPTIONS = [
+        'kirmizi_gul' => [
+            'name' => 'Ekvador Kırmızı Gül',
+            'stem_price' => 45.00,
+            'description' => 'İthal iri goncalı kadife kırmızı güller',
+            'icon' => '🌹',
+        ],
+        'beyaz_gul' => [
+            'name' => 'Saf Beyaz Gül',
+            'stem_price' => 45.00,
+            'description' => 'Zarafetin ve masumiyetin sembolü beyaz güller',
+            'icon' => '🤍',
+        ],
+        'pembe_gul' => [
+            'name' => 'Pudra Pembe Gül',
+            'stem_price' => 45.00,
+            'description' => 'Romantik ve zarif pudra tonlarında güller',
+            'icon' => '🌸',
+        ],
+        'kir_cicekleri' => [
+            'name' => 'Kır Çiçekleri & Papatya Karışımı',
+            'stem_price' => 30.00,
+            'description' => 'Taptaze mevsim kır çiçekleri ve papatyalar',
+            'icon' => '🌼',
+        ],
+        'lisyantus_lilyum' => [
+            'name' => 'Lisyantus & Kokulu Lilyum',
+            'stem_price' => 70.00,
+            'description' => 'Göz alıcı kokulu lilyum ve lisyantus dalları',
+            'icon' => '💐',
+        ],
+    ];
+
+    public const GREENERY_OPTIONS = [
+        'okaliptus' => ['name' => 'Doğal Okaliptüs Yaprakları', 'price' => 80.00, 'icon' => '🌿'],
+        'cipso' => ['name' => 'Beyaz Cipso (Bebek Nefesi)', 'price' => 90.00, 'icon' => '🌾'],
+        'cam_basak' => ['name' => 'Kurutulmuş Başak & Çam Yeşilliği', 'price' => 60.00, 'icon' => '🌱'],
+        'none' => ['name' => 'Yalnızca Çiçek (Yeşilliksiz Minimal)', 'price' => 0.00, 'icon' => '✨'],
+    ];
+
+    public const WRAPPING_OPTIONS = [
+        'mat_siyah' => ['name' => 'Mat Lüks Siyah Kağıt', 'price' => 0.00, 'color' => '#18181b'],
+        'kraft_dogal' => ['name' => 'Kraft Doğal Saman Kağıdı', 'price' => 0.00, 'color' => '#d4b994'],
+        'pudra_pembe' => ['name' => 'Pastel Pudra Pembe', 'price' => 0.00, 'color' => '#fbcfe8'],
+        'bordo_kadife' => ['name' => 'Bordo Kadife Doku Ambalaj', 'price' => 50.00, 'color' => '#7f1d1d'],
+        'kar_beyaz' => ['name' => 'Saf Kar Beyazı Kağıt', 'price' => 0.00, 'color' => '#ffffff'],
+    ];
+
+    public const RIBBON_OPTIONS = [
+        'bordo_saten' => ['name' => 'Bordo Saten Kurdele', 'price' => 0.00],
+        'altin_varak' => ['name' => 'Altın Yaldızlı Varak Kurdele', 'price' => 25.00],
+        'zumrut_yesil' => ['name' => 'Zümrüt Yeşili Saten', 'price' => 0.00],
+        'pudra_ipek' => ['name' => 'Pudra Pembe İpek Doku', 'price' => 0.00],
+    ];
+
+    public function index(): View
+    {
+        if (! FeatureFlag::enabled('custom_bouquet', true)) {
+            abort(404, 'Kendi buketini tasarla modülü şu anda aktif değildir.');
+        }
+
+        return view('storefront.custom_bouquet.index', [
+            'flowers' => self::FLOWER_OPTIONS,
+            'greeneries' => self::GREENERY_OPTIONS,
+            'wrappings' => self::WRAPPING_OPTIONS,
+            'ribbons' => self::RIBBON_OPTIONS,
+        ]);
+    }
+
+    public function addToCart(Request $request, CartService $cart): RedirectResponse
+    {
+        if (! FeatureFlag::enabled('custom_bouquet', true)) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'flower_type' => ['required', 'string', 'in:' . implode(',', array_keys(self::FLOWER_OPTIONS))],
+            'stem_count' => ['required', 'integer', 'min:7', 'max:101'],
+            'greenery' => ['required', 'string', 'in:' . implode(',', array_keys(self::GREENERY_OPTIONS))],
+            'wrapping' => ['required', 'string', 'in:' . implode(',', array_keys(self::WRAPPING_OPTIONS))],
+            'ribbon' => ['required', 'string', 'in:' . implode(',', array_keys(self::RIBBON_OPTIONS))],
+        ]);
+
+        $flower = self::FLOWER_OPTIONS[$validated['flower_type']];
+        $greenery = self::GREENERY_OPTIONS[$validated['greenery']];
+        $wrapping = self::WRAPPING_OPTIONS[$validated['wrapping']];
+        $ribbon = self::RIBBON_OPTIONS[$validated['ribbon']];
+
+        $stemCount = (int) $validated['stem_count'];
+        $baseTotal = $stemCount * $flower['stem_price'];
+        $finalPrice = round($baseTotal + $greenery['price'] + $wrapping['price'] + $ribbon['price'], 2);
+
+        $customTitle = "Özel Tasarım Buket ({$stemCount} Dal {$flower['name']})";
+        $variantDetails = "{$greenery['name']} • {$wrapping['name']} • {$ribbon['name']}";
+
+        // Sepete ekle
+        $cartKey = 'custom_' . md5($customTitle . $variantDetails . time());
+        $items = $cart->getItems();
+
+        $items[$cartKey] = [
+            'cart_key' => $cartKey,
+            'product_id' => null,
+            'variant_id' => null,
+            'name' => $customTitle,
+            'variant_name' => $variantDetails,
+            'slug' => 'kendi-buketini-tasarla',
+            'price' => $finalPrice,
+            'quantity' => 1,
+            'image_url' => asset('images/logo.png'),
+            'category_name' => 'Özel Atölye Tasarımı',
+            'is_custom_bouquet' => true,
+        ];
+
+        Session::put(CartService::SESSION_ITEMS, $items);
+
+        return redirect()->route('cart.index')
+            ->with('status', "Özel tasarım buketiniz hazırlandı ve sepetinize eklendi! ({$stemCount} Dal {$flower['name']})");
+    }
+}

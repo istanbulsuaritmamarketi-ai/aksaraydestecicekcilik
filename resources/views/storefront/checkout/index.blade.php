@@ -180,6 +180,50 @@
                     </div>
                 </div>
 
+                {{-- QR Dijital Kart Mesajı (Modül 2 - Feature Flag'li) --}}
+                @if(\App\Models\FeatureFlag::enabled('qr_digital_card', true))
+                    <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4 shadow-xs" x-data="{ enableQr: false }">
+                        <div class="flex items-center justify-between border-b border-line pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center">📱</span>
+                                <div>
+                                    <h2 class="text-sm font-bold text-brand-900">QR Dijital Sürpriz Kart Mesajı (Ücretsiz)</h2>
+                                    <p class="text-xs text-muted">Çiçeğin kartına QR kod basılır; alıcı kamerasıyla okutunca özel sürpriz sayfanız açılır.</p>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="has_digital_card" value="1" x-model="enableQr" class="sr-only peer">
+                                <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-600"></div>
+                            </label>
+                        </div>
+
+                        <div x-show="enableQr" x-cloak class="space-y-3 pt-1">
+                            <div>
+                                <label for="digital_card_message" class="block text-xs font-semibold text-ink mb-1.5">Dijital Kart Özel Mesajı</label>
+                                <textarea
+                                    id="digital_card_message"
+                                    name="digital_card_message"
+                                    rows="3"
+                                    placeholder="Alıcının QR kodu okuttuğunda ekranda göreceği özel mektup..."
+                                    class="w-full p-3 rounded-xl border border-line text-xs font-medium text-ink focus:border-purple-600 focus:ring-purple-600"
+                                >{{ $cardNote }}</textarea>
+                            </div>
+
+                            <div>
+                                <label for="digital_card_media_url" class="block text-xs font-semibold text-ink mb-1.5">Şarkı veya Video Bağlantısı (Opsiyonel)</label>
+                                <input
+                                    type="url"
+                                    id="digital_card_media_url"
+                                    name="digital_card_media_url"
+                                    placeholder="Örn: YouTube şarkı linki veya Spotify parça linki"
+                                    class="w-full h-11 px-3.5 rounded-xl border border-line text-xs font-medium text-ink focus:border-purple-600 focus:ring-purple-600"
+                                >
+                                <p class="text-[10px] text-muted mt-1">Alıcı sayfayı açtığında sizin seçtiğiniz özel şarkı veya video mektup arkasında çalabilir.</p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 {{-- 4. Ödeme Yöntemi Seçimi --}}
                 <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4 shadow-xs" x-data="{ method: 'cash_on_delivery' }">
                     <div class="flex items-center gap-2.5 border-b border-line pb-3">

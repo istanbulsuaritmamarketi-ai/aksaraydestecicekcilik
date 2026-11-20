@@ -184,6 +184,14 @@
                         >
                             Tüm Çiçekler
                         </a>
+                        @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
+                            <a
+                                href="{{ route('custom_bouquet.index') }}"
+                                class="px-3 py-1.5 rounded-lg transition shrink-0 flex items-center gap-1.5 {{ request()->routeIs('custom_bouquet.*') ? 'bg-purple-700 text-white' : 'text-purple-700 hover:bg-purple-50 hover:text-purple-900 font-bold' }}"
+                            >
+                                <span>✂️ Kendi Buketini Tasarla</span>
+                            </a>
+                        @endif
                         @foreach($navCategories as $cat)
                             <a
                                 href="{{ route('catalog.category', $cat->slug) }}"
@@ -209,6 +217,18 @@
                 >
                 <button type="submit" class="px-4 h-10 rounded-xl bg-brand-600 text-white text-xs font-bold">Ara</button>
             </form>
+
+            @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
+                <div>
+                    <a
+                        href="{{ route('custom_bouquet.index') }}"
+                        class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200 transition"
+                    >
+                        <span>✂️ Kendi Buketini Tasarla</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-200 text-purple-900 font-extrabold ml-auto">Yeni</span>
+                    </a>
+                </div>
+            @endif
 
             @if(isset($navCategories) && $navCategories->count() > 0)
                 <div class="space-y-1 pt-1 border-t border-line">
