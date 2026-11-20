@@ -10,9 +10,14 @@ class DeliveryRegion extends Model
     protected $fillable = [
         'city',
         'name',
+        'slug',
         'fee',
         'min_order_amount',
         'estimated_delivery_time',
+        'seo_title',
+        'seo_description',
+        'seo_content',
+        'landmarks',
         'is_active',
         'sort_order',
     ];
@@ -25,6 +30,17 @@ class DeliveryRegion extends Model
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public static function boot(): void
+    {
+        parent::boot();
+
+        static::saving(function (DeliveryRegion $region) {
+            if (empty($region->slug)) {
+                $region->slug = \Illuminate\Support\Str::slug($region->name);
+            }
+        });
     }
 
     public function scopeActive(Builder $query): Builder

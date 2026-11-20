@@ -8,6 +8,14 @@
 
     <title>@yield('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' — ' . ($siteSettings['site_tagline'] ?? 'Aksaray Aynı Gün Taze Çiçek'))</title>
     <meta name="description" content="@yield('meta_description', 'Aksaray içi aynı gün taze çiçek siparişi, buket, orkide, saksı ve aranjmanlar. Deste Çiçekçilik.')">
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    <meta property="og:site_name" content="{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}">
+    <meta property="og:title" content="@yield('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))">
+    <meta property="og:description" content="@yield('meta_description', 'Aksaray içi aynı gün taze çiçek siparişi.')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="{{ asset('images/logo.png') }}">
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ @filemtime(public_path('favicon.ico')) ?: 1 }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v={{ @filemtime(public_path('favicon-32x32.png')) ?: 1 }}">
@@ -20,6 +28,35 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/storefront.css', 'resources/js/storefront.js'])
+
+    @if(!empty($siteSettings['google_analytics_id']))
+        <!-- Google Analytics 4 (GA4) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $siteSettings['google_analytics_id'] }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '{{ $siteSettings['google_analytics_id'] }}');
+        </script>
+    @endif
+
+    @if(!empty($siteSettings['meta_pixel_id']))
+        <!-- Meta Pixel Code -->
+        <script>
+            !function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', '{{ $siteSettings['meta_pixel_id'] }}');
+            fbq('track', 'PageView');
+        </script>
+    @endif
+
+    {!! $siteSettings['header_scripts'] ?? '' !!}
 </head>
 <body class="min-h-screen flex flex-col bg-white text-ink pb-16 md:pb-0">
     {{-- Üst Bilgi / Kampanya Bandı --}}
@@ -189,7 +226,8 @@
                                 href="{{ route('custom_bouquet.index') }}"
                                 class="px-3 py-1.5 rounded-lg transition shrink-0 flex items-center gap-1.5 {{ request()->routeIs('custom_bouquet.*') ? 'bg-purple-700 text-white' : 'text-purple-700 hover:bg-purple-50 hover:text-purple-900 font-bold' }}"
                             >
-                                <span>✂️ Kendi Buketini Tasarla</span>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m7.848 8.25 1.536.887M7.848 8.25a3 3 0 1 1-5.196-3 3 3 0 0 1 5.196 3Zm1.536.887a2.165 2.165 0 0 1 1.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l2.078 1.2m0 0 6.39 3.69m-6.39-3.69-1.2 2.078m0 0a2.165 2.165 0 0 1-1.84 1.083 2.165 2.165 0 0 1-1.024-.14m3.04-1.024 1.2-2.078m0 0 3.69-6.39m0 0a3 3 0 1 1 5.196 3 3 3 0 0 1-5.196-3Z"/></svg>
+                                <span>Kendi Buketini Tasarla</span>
                             </a>
                         @endif
                         @foreach($navCategories as $cat)
@@ -200,6 +238,18 @@
                                 {{ $cat->name }}
                             </a>
                         @endforeach
+                        <a
+                            href="{{ route('blog.index') }}"
+                            class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('blog.*') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
+                        >
+                            Bakım Rehberi &amp; Blog
+                        </a>
+                        <a
+                            href="{{ route('legal.contact') }}"
+                            class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('legal.contact') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
+                        >
+                            İletişim &amp; Atölye
+                        </a>
                     </nav>
                 </div>
             </div>
@@ -224,11 +274,23 @@
                         href="{{ route('custom_bouquet.index') }}"
                         class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200 transition"
                     >
-                        <span>✂️ Kendi Buketini Tasarla</span>
+                        <svg class="w-4 h-4 text-purple-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m7.848 8.25 1.536.887M7.848 8.25a3 3 0 1 1-5.196-3 3 3 0 0 1 5.196 3Zm1.536.887a2.165 2.165 0 0 1 1.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l2.078 1.2m0 0 6.39 3.69m-6.39-3.69-1.2 2.078m0 0a2.165 2.165 0 0 1-1.84 1.083 2.165 2.165 0 0 1-1.024-.14m3.04-1.024 1.2-2.078m0 0 3.69-6.39m0 0a3 3 0 1 1 5.196 3 3 3 0 0 1-5.196-3Z"/></svg>
+                        <span>Kendi Buketini Tasarla</span>
                         <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-200 text-purple-900 font-extrabold ml-auto">Yeni</span>
                     </a>
                 </div>
             @endif
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line">
+                <a href="{{ route('blog.index') }}" class="px-3 py-2 rounded-xl bg-surface border border-line text-xs font-bold text-ink hover:text-brand-700 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+                    <span>Bakım Rehberi</span>
+                </a>
+                <a href="{{ route('legal.contact') }}" class="px-3 py-2 rounded-xl bg-surface border border-line text-xs font-bold text-ink hover:text-brand-700 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
+                    <span>İletişim &amp; Harita</span>
+                </a>
+            </div>
 
             @if(isset($navCategories) && $navCategories->count() > 0)
                 <div class="space-y-1 pt-1 border-t border-line">
@@ -331,42 +393,75 @@
 
     {{-- Alt Bilgi (Footer) --}}
     <footer class="bg-brand-900 text-white mt-20 border-t-4 border-leaf-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div class="space-y-4 md:col-span-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+            {{-- 1. Marka & Ustalık --}}
+            <div class="space-y-4 lg:col-span-2">
                 <img
                     src="{{ asset('images/logo-light.png') }}?v={{ @filemtime(public_path('images/logo-light.png')) ?: 1 }}"
                     alt="{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}"
                     class="h-12 w-auto object-contain"
                 >
-                <p class="text-sm text-white/75 leading-relaxed max-w-md">
-                    {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }} güvencesiyle Aksaray'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı.
+                <p class="text-xs text-white/75 leading-relaxed max-w-sm">
+                    {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }} güvencesiyle Aksaray'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı. Yola çıkmadan önce WhatsApp fotoğraf onayı.
                 </p>
-                <div class="flex items-center gap-3 pt-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-white">
+                <div class="flex items-center gap-2 pt-1 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
                         <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                        Taze Çiçek Garantisi
+                        Taze Mezat Çiçeği
                     </span>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-white">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
                         <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
                         Fotoğraf Onayı
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        Aksaray Kurye
                     </span>
                 </div>
             </div>
 
+            {{-- 2. Hızlı Menü & Rehber --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">İletişim &amp; Atölye</h3>
-                <p class="text-xs text-white/80 leading-relaxed">{{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray' }}</p>
-                <p class="text-xs text-white/80 font-mono">Telefon: {{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</p>
-                <p class="text-xs text-white/80">{{ $siteSettings['working_hours'] ?? 'Haftanın Her Günü 08:30 - 22:30' }}</p>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Hızlı Menü</h3>
+                <ul class="space-y-2 text-xs text-white/80 font-medium">
+                    <li><a href="{{ route('home') }}" class="hover:text-leaf-500 transition">Ana Sayfa</a></li>
+                    @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
+                        <li><a href="{{ route('custom_bouquet.index') }}" class="hover:text-leaf-500 transition">Kendi Buketini Tasarla</a></li>
+                    @endif
+                    <li><a href="{{ route('blog.index') }}" class="hover:text-leaf-500 transition">Bakım Rehberi &amp; Blog</a></li>
+                    <li><a href="{{ route('checkout.track') }}" class="hover:text-leaf-500 transition">Canlı Sipariş Takip</a></li>
+                    <li><a href="{{ route('legal.contact') }}" class="hover:text-leaf-500 transition">İletişim &amp; Harita</a></li>
+                </ul>
             </div>
 
+            {{-- 3. Hukuki & Güvenlik --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Popüler Kategoriler</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Hukuki &amp; Güvenlik</h3>
                 <ul class="space-y-2 text-xs text-white/80 font-medium">
-                    @if(isset($navCategories))
-                        @foreach($navCategories->take(5) as $cat)
-                            <li><a href="{{ route('catalog.category', $cat->slug) }}" class="hover:text-leaf-500 transition">{{ $cat->name }}</a></li>
+                    <li><a href="{{ route('legal.distance_sales') }}" class="hover:text-leaf-500 transition">Mesafeli Satış Sözleşmesi</a></li>
+                    <li><a href="{{ route('legal.pre_information') }}" class="hover:text-leaf-500 transition">Ön Bilgilendirme Formu</a></li>
+                    <li><a href="{{ route('legal.kvkk') }}" class="hover:text-leaf-500 transition">KVKK Aydınlatma Metni</a></li>
+                    <li><a href="{{ route('legal.delivery_returns') }}" class="hover:text-leaf-500 transition">Teslimat &amp; İade Şartları</a></li>
+                </ul>
+            </div>
+
+            {{-- 4. Aksaray Teslimat Bölgeleri --}}
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Aksaray Teslimat</h3>
+                <ul class="space-y-2 text-xs text-white/80 font-medium">
+                    @if(isset($footerRegions) && $footerRegions->isNotEmpty())
+                        @foreach($footerRegions as $fr)
+                            <li>
+                                <a href="{{ route('seo.region', $fr->slug) }}" class="hover:text-leaf-500 transition">
+                                    {{ $fr->name }}
+                                </a>
+                            </li>
                         @endforeach
+                    @else
+                        <li><a href="{{ route('seo.region', 'aksaray-merkez') }}" class="hover:text-leaf-500 transition">Aksaray Merkez</a></li>
+                        <li><a href="{{ route('seo.region', 'toki-asu-kampus') }}" class="hover:text-leaf-500 transition">ASÜ Kampüs &amp; TOKİ</a></li>
+                        <li><a href="{{ route('seo.region', 'organize-sanayi') }}" class="hover:text-leaf-500 transition">Organize Sanayi (OSB)</a></li>
+                        <li><a href="{{ route('seo.region', 'sultanhanı') }}" class="hover:text-leaf-500 transition">Sultanhanı</a></li>
                     @endif
                 </ul>
             </div>
@@ -375,9 +470,17 @@
         <div class="border-t border-white/10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
                 <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — Yunus Kargın. Tüm hakları saklıdır.</span>
-                <span>Aksaray Yerel Butik Çiçekçilik</span>
+                <span class="flex items-center gap-2">
+                    <span>256-Bit SSL Koruma</span>
+                    <span>•</span>
+                    <span>BDDK Lisanslı PayTR</span>
+                    <span>•</span>
+                    <span>Aksaray Butik Çiçekçilik</span>
+                </span>
             </div>
         </div>
     </footer>
+
+    {!! $siteSettings['footer_scripts'] ?? '' !!}
 </body>
 </html>

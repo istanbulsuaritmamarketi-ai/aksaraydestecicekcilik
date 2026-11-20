@@ -94,6 +94,20 @@
                 </a>
 
                 <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                    İçerik, SEO &amp; Sosyal Kanıt
+                </div>
+
+                <a href="{{ route('admin.reviews.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.reviews.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>
+                    <span>Müşteri Yorumları</span>
+                </a>
+
+                <a href="{{ route('admin.blog.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.blog.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+                    <span>Bakım Rehberi &amp; Blog</span>
+                </a>
+
+                <div class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/40">
                     Sistem Ayarları
                 </div>
 

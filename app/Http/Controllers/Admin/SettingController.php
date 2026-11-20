@@ -32,6 +32,15 @@ class SettingController extends Controller
             'paytr_mode',
             'cash_on_delivery_enabled',
             'min_order_amount',
+            'google_analytics_id',
+            'meta_pixel_id',
+            'google_ads_id',
+            'header_scripts',
+            'footer_scripts',
+            'meta_title',
+            'meta_description',
+            'shop_lat',
+            'shop_lng',
         ];
 
         foreach ($allowed as $key) {

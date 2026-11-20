@@ -45,11 +45,19 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
+        // Müşteri & Google Yorumları (Faz 8)
+        $reviews = \App\Models\Review::query()->active()->take(6)->get();
+
+        // Son Blog & Bakım Yazıları (Faz 8)
+        $latestBlogPosts = \App\Models\BlogPost::query()->published()->take(3)->get();
+
         return view('storefront.home', compact(
             'campaignProducts',
             'featuredProducts',
             'categories',
-            'regions'
+            'regions',
+            'reviews',
+            'latestBlogPosts'
         ));
     }
 }

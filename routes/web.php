@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BatchPriceController;
@@ -8,10 +9,12 @@ use App\Http\Controllers\Admin\DeliveryTimeSlotController;
 use App\Http\Controllers\Admin\FeatureFlagController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Api\AiCardNoteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
@@ -19,7 +22,10 @@ use App\Http\Controllers\Craftsman\WorkshopController;
 use App\Http\Controllers\CustomBouquetController;
 use App\Http\Controllers\Customer\AccountController;
 use App\Http\Controllers\DigitalCardController;
+use App\Http\Controllers\FeedController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegalController;
+use App\Http\Controllers\SeoRegionController;
 use Illuminate\Support\Facades\Route;
 
 // Vitrin & Katalog
@@ -27,6 +33,25 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/kategori/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/cicek/{slug}', [CatalogController::class, 'product'])->name('catalog.product');
 Route::get('/ara', [CatalogController::class, 'search'])->name('catalog.search');
+
+// Aksaray Bölge SEO Sayfaları (Faz 8)
+Route::get('/cicek-gonder/{slug}', [SeoRegionController::class, 'show'])->name('seo.region');
+
+// Blog & Çiçek Bakım Rehberi (Faz 8)
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+
+// Google Merchant XML & Dinamik Sitemap (Faz 8)
+Route::get('/feeds/google-merchant.xml', [FeedController::class, 'googleMerchant'])->name('feed.google_merchant');
+Route::get('/google-merchant.xml', [FeedController::class, 'googleMerchant']);
+Route::get('/sitemap.xml', [FeedController::class, 'sitemap'])->name('feed.sitemap');
+
+// Çiçekçilik Hukuk & KVKK Sayfaları (Faz 8)
+Route::get('/mesafeli-satis-sozlesmesi', [LegalController::class, 'distanceSales'])->name('legal.distance_sales');
+Route::get('/on-bilgilendirme-formu', [LegalController::class, 'preInformation'])->name('legal.pre_information');
+Route::get('/kvkk-aydinlatma-metni', [LegalController::class, 'kvkk'])->name('legal.kvkk');
+Route::get('/teslimat-ve-iade', [LegalController::class, 'deliveryReturns'])->name('legal.delivery_returns');
+Route::get('/iletisim', [LegalController::class, 'contact'])->name('legal.contact');
 
 // Yenilikçi Modüller (Faz 7 - Feature Flag'li)
 Route::get('/kart/{token}', [DigitalCardController::class, 'show'])->name('digital_card.show');
@@ -125,6 +150,14 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('settings', [SettingController::class, 'store'])->name('settings.store');
         Route::get('feature-flags', [FeatureFlagController::class, 'index'])->name('feature-flags.index');
         Route::post('feature-flags/{flag}/toggle', [FeatureFlagController::class, 'toggle'])->name('feature-flags.toggle');
+
+        // Müşteri Yorumları (Faz 8)
+        Route::patch('reviews/{review}/toggle', [AdminReviewController::class, 'toggle'])->name('reviews.toggle');
+        Route::resource('reviews', AdminReviewController::class)->only(['index', 'store', 'destroy']);
+
+        // Blog & Rehber Yönetimi (Faz 8)
+        Route::patch('blog/{blog}/toggle', [AdminBlogController::class, 'toggle'])->name('blog.toggle');
+        Route::resource('blog', AdminBlogController::class);
     });
 
 // Güvenli Storage Fallback Rotası (Windows / Local / Apache Symlink garantisi)

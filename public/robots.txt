@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /usta/
+Disallow: /sepet/
+Disallow: /siparis/
+Disallow: /odeme/
+
+Sitemap: http://deste-cicekcilik.test/sitemap.xml

@@ -226,4 +226,112 @@
             <p class="text-xs font-bold text-brand-900 pt-2">— Yunus Kargın, Usta Çiçekçi</p>
         </div>
     </section>
+
+    {{-- Aksaray Google Müşteri Yorumları (Faz 8) --}}
+    @if(isset($reviews) && $reviews->isNotEmpty())
+        <section class="py-14 sm:py-20 bg-surface border-t border-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold mb-2 border border-amber-200">
+                            <span class="text-amber-500">★★★★★</span>
+                            <span>Google Puanımız: 4.9 / 5</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-display">
+                            Aksaray'ın Güvenini Kazanan Çiçekçi
+                        </h2>
+                        <p class="text-xs sm:text-sm text-muted mt-1">184+ Doğrulanmış müşteri deneyimi</p>
+                    </div>
+                    <a
+                        href="https://maps.google.com/?q=38.3687,34.0370"
+                        target="_blank"
+                        rel="noopener"
+                        class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-900 transition inline-flex items-center gap-1.5"
+                    >
+                        <span>Tüm Google Yorumlarını Oku</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach($reviews as $rev)
+                        <div class="bg-white rounded-2xl p-6 border border-line shadow-xs flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-1 text-amber-500 text-xs">
+                                        @for($i = 0; $i < $rev->rating; $i++)
+                                            ★
+                                        @endfor
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 text-[10px] text-muted font-medium">
+                                        <svg class="w-3 h-3 text-emerald-600" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                        Doğrulanmış
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-ink/85 leading-relaxed italic">
+                                    "{{ $rev->comment }}"
+                                </p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-line/60 flex items-center justify-between text-xs">
+                                <span class="font-bold text-ink">{{ $rev->customer_name }}</span>
+                                <span class="text-muted">{{ $rev->district ?: 'Aksaray' }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- Çiçek Bakım Rehberi & Blog (Faz 8) --}}
+    @if(isset($latestBlogPosts) && $latestBlogPosts->isNotEmpty())
+        <section class="py-14 sm:py-20 bg-white border-t border-line">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-leaf-500">Çiçek Bakım Rehberi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight font-display mt-1">
+                            Ustasından Çiçek Tavsiyeleri
+                        </h2>
+                    </div>
+                    <a href="{{ route('blog.index') }}" class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-900 transition">
+                        Tüm Yazılar &rarr;
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                    @foreach($latestBlogPosts as $post)
+                        <article class="group bg-surface rounded-2xl border border-line overflow-hidden hover:shadow-md transition flex flex-col">
+                            <a href="{{ route('blog.show', $post->slug) }}" class="block aspect-video bg-white overflow-hidden relative">
+                                @if($post->image_url)
+                                    <img
+                                        src="{{ asset($post->image_url) }}"
+                                        alt="{{ $post->title }}"
+                                        loading="lazy"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                                    >
+                                @endif
+                                <span class="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-brand-900/80 text-white text-[10px] font-bold">
+                                    {{ $post->category }}
+                                </span>
+                            </a>
+                            <div class="p-5 flex flex-col flex-1">
+                                <span class="text-[11px] text-muted mb-1 block">{{ $post->read_time }} okuma</span>
+                                <h3 class="text-sm sm:text-base font-bold text-ink leading-snug group-hover:text-brand-700 transition">
+                                    <a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a>
+                                </h3>
+                                <p class="text-xs text-muted mt-2 line-clamp-2 leading-relaxed">
+                                    {{ $post->summary }}
+                                </p>
+                                <div class="mt-auto pt-4 flex items-center justify-between border-t border-line/60">
+                                    <span class="text-xs font-bold text-brand-600 group-hover:underline">Devamını Oku &rarr;</span>
+                                    <span class="text-[11px] text-muted">{{ $post->published_at ? $post->published_at->format('d.m.Y') : '' }}</span>
+                                </div>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection

@@ -26,10 +26,20 @@ class AppServiceProvider extends ServiceProvider
                         ->get();
                 });
 
+                $footerRegions = \Illuminate\Support\Facades\Cache::remember('deste.footer_regions', now()->addHours(6), function () {
+                    return \App\Models\DeliveryRegion::query()
+                        ->where('is_active', true)
+                        ->whereNotNull('slug')
+                        ->orderBy('sort_order')
+                        ->take(6)
+                        ->get();
+                });
+
                 $view->with([
                     'siteSettings' => Setting::allCached(),
                     'featureFlags' => FeatureFlag::allCached(),
                     'navCategories' => $navCategories,
+                    'footerRegions' => $footerRegions,
                     'cartCount' => app(\App\Services\CartService::class)->getCount(),
                 ]);
             } catch (\Throwable) {
@@ -37,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
                     'siteSettings' => [],
                     'featureFlags' => [],
                     'navCategories' => collect(),
+                    'footerRegions' => collect(),
                     'cartCount' => 0,
                 ]);
             }

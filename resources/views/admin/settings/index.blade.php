@@ -177,6 +177,76 @@
             </div>
         </div>
 
+        {{-- SEO, Analitik & Takip Kodları (Faz 8) --}}
+        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
+            <div class="border-b border-[#e5e9e4] pb-3">
+                <h3 class="text-sm font-bold text-[#18201a]">SEO, Google Analitik &amp; Takip Kodları</h3>
+                <p class="text-xs text-[#59645b]">Google Analytics 4, Meta Pixel ve özel header/footer script entegrasyonu</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="google_analytics_id" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Google Analytics 4 (GA4)</label>
+                    <input
+                        type="text"
+                        id="google_analytics_id"
+                        name="google_analytics_id"
+                        value="{{ old('google_analytics_id', $settings['google_analytics_id'] ?? '') }}"
+                        placeholder="Örn: G-XXXXXXXXXX"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="meta_pixel_id" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Meta / Facebook Pixel ID</label>
+                    <input
+                        type="text"
+                        id="meta_pixel_id"
+                        name="meta_pixel_id"
+                        value="{{ old('meta_pixel_id', $settings['meta_pixel_id'] ?? '') }}"
+                        placeholder="Örn: 123456789012345"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="google_ads_id" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Google Ads ID</label>
+                    <input
+                        type="text"
+                        id="google_ads_id"
+                        name="google_ads_id"
+                        value="{{ old('google_ads_id', $settings['google_ads_id'] ?? '') }}"
+                        placeholder="Örn: AW-XXXXXXXXX"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                    >
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="header_scripts" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Özel Header Kodları (&lt;head&gt; içine)</label>
+                    <textarea
+                        id="header_scripts"
+                        name="header_scripts"
+                        rows="3"
+                        placeholder="&lt;!-- Doğrulama meta etiketleri veya takip kodları --&gt;"
+                        class="w-full p-3 rounded-lg border border-[#e5e9e4] font-mono text-xs text-[#18201a]"
+                    >{{ old('header_scripts', $settings['header_scripts'] ?? '') }}</textarea>
+                </div>
+
+                <div>
+                    <label for="footer_scripts" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Özel Footer Kodları (&lt;/body&gt; öncesi)</label>
+                    <textarea
+                        id="footer_scripts"
+                        name="footer_scripts"
+                        rows="3"
+                        placeholder="&lt;!-- Canlı destek veya ek analitik scriptleri --&gt;"
+                        class="w-full p-3 rounded-lg border border-[#e5e9e4] font-mono text-xs text-[#18201a]"
+                    >{{ old('footer_scripts', $settings['footer_scripts'] ?? '') }}</textarea>
+                </div>
+            </div>
+        </div>
+
         <div class="flex items-center justify-end gap-3 pt-3">
             <button
                 type="submit"

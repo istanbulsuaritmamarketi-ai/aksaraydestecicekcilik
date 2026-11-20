@@ -62,7 +62,8 @@ class CatalogFoundationSeeder extends Seeder
         $regions = [
             [
                 'city' => 'Aksaray',
-                'name' => 'Aksaray Merkez (Tüm Merkez Mahalleler)',
+                'name' => 'Aksaray Merkez',
+                'slug' => 'aksaray-merkez',
                 'fee' => 0.00,
                 'min_order_amount' => 0.00,
                 'estimated_delivery_time' => '45 – 60 dk',
@@ -71,6 +72,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'TOKİ & ASÜ Kampüs Bölgesi',
+                'slug' => 'toki-asu-kampus',
                 'fee' => 50.00,
                 'min_order_amount' => 350.00,
                 'estimated_delivery_time' => '60 – 90 dk',
@@ -79,6 +81,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Organize Sanayi Bölgesi (OSB)',
+                'slug' => 'organize-sanayi',
                 'fee' => 75.00,
                 'min_order_amount' => 400.00,
                 'estimated_delivery_time' => '60 – 90 dk',
@@ -87,6 +90,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Sultanhanı',
+                'slug' => 'sultanhanı',
                 'fee' => 150.00,
                 'min_order_amount' => 600.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -95,6 +99,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Ortaköy',
+                'slug' => 'ortakoy',
                 'fee' => 200.00,
                 'min_order_amount' => 750.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -103,6 +108,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Güzelyurt',
+                'slug' => 'guzelyurt',
                 'fee' => 200.00,
                 'min_order_amount' => 750.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -111,6 +117,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Gülağaç',
+                'slug' => 'gulagac',
                 'fee' => 200.00,
                 'min_order_amount' => 750.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -119,6 +126,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Eskil',
+                'slug' => 'eskil',
                 'fee' => 250.00,
                 'min_order_amount' => 900.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -127,6 +135,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Ağaçören',
+                'slug' => 'agacoren',
                 'fee' => 250.00,
                 'min_order_amount' => 900.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -135,6 +144,7 @@ class CatalogFoundationSeeder extends Seeder
             [
                 'city' => 'Aksaray',
                 'name' => 'Sarıyahşi',
+                'slug' => 'sariyahsi',
                 'fee' => 250.00,
                 'min_order_amount' => 900.00,
                 'estimated_delivery_time' => 'Aynı Gün Planlı',
@@ -144,7 +154,7 @@ class CatalogFoundationSeeder extends Seeder
 
         foreach ($regions as $reg) {
             DeliveryRegion::query()->updateOrCreate(
-                ['city' => $reg['city'], 'name' => $reg['name']],
+                ['slug' => $reg['slug']],
                 $reg + ['is_active' => true]
             );
         }
