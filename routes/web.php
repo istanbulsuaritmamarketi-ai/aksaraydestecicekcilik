@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomBouquetItemController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BatchPriceController;
 use App\Http\Controllers\Admin\DeliveryRegionController;
@@ -133,6 +134,13 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('product-images/{image}/primary', [ProductController::class, 'setPrimaryImage'])->name('product-images.primary');
         Route::resource('products', ProductController::class);
 
+        // Kendi Buketini Tasarla Bileşenleri (Mezat Stoğu & Dal Fiyatı)
+        Route::get('custom-bouquet', [CustomBouquetItemController::class, 'index'])->name('custom_bouquet.index');
+        Route::post('custom-bouquet', [CustomBouquetItemController::class, 'store'])->name('custom_bouquet.store');
+        Route::put('custom-bouquet/{item}', [CustomBouquetItemController::class, 'update'])->name('custom_bouquet.update');
+        Route::patch('custom-bouquet/{item}/toggle', [CustomBouquetItemController::class, 'toggle'])->name('custom_bouquet.toggle');
+        Route::delete('custom-bouquet/{item}', [CustomBouquetItemController::class, 'destroy'])->name('custom_bouquet.destroy');
+
         // Aksaray Teslimat Bölgeleri
         Route::patch('regions/{region}/toggle', [DeliveryRegionController::class, 'toggle'])->name('regions.toggle');
         Route::resource('regions', DeliveryRegionController::class);
@@ -160,6 +168,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('feature-flags/{flag}/toggle', [FeatureFlagController::class, 'toggle'])->name('feature-flags.toggle');
 
         // Müşteri Yorumları (Faz 8)
+        Route::post('reviews/sync-google', [AdminReviewController::class, 'syncGoogle'])->name('reviews.sync_google');
         Route::patch('reviews/{review}/toggle', [AdminReviewController::class, 'toggle'])->name('reviews.toggle');
         Route::resource('reviews', AdminReviewController::class)->only(['index', 'store', 'destroy']);
 

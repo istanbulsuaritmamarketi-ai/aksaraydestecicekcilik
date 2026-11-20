@@ -175,6 +175,205 @@
                     </select>
                 </div>
             </div>
+
+            <div class="border-t border-[#e5e9e4] pt-4">
+                <h4 class="text-xs font-bold text-[#18201a] uppercase tracking-wider mb-3">Havale / EFT Banka Hesap Bilgileri</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="bank_name" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Banka &amp; Şube Adı</label>
+                        <input
+                            type="text"
+                            id="bank_name"
+                            name="bank_name"
+                            value="{{ old('bank_name', $settings['bank_name'] ?? 'Ziraat Bankası — Aksaray Şubesi') }}"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="bank_account_holder" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Hesap Sahibi (Alıcı)</label>
+                        <input
+                            type="text"
+                            id="bank_account_holder"
+                            name="bank_account_holder"
+                            value="{{ old('bank_account_holder', $settings['bank_account_holder'] ?? 'Yunus Kargın (Deste Çiçekçilik)') }}"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="bank_iban" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">IBAN Numarası</label>
+                        <input
+                            type="text"
+                            id="bank_iban"
+                            name="bank_iban"
+                            value="{{ old('bank_iban', $settings['bank_iban'] ?? 'TR12 0001 0002 0003 0004 0005 06') }}"
+                            placeholder="TRXX XXXX XXXX XXXX XXXX XXXX XX"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Yasal & Resmi Şirket Bilgileri (Maliye & ETBİS) --}}
+        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
+            <div class="border-b border-[#e5e9e4] pb-3">
+                <h3 class="text-sm font-bold text-[#18201a]">Yasal &amp; Resmi Şirket Bilgileri</h3>
+                <p class="text-xs text-[#59645b]">Mesafeli Satış Sözleşmesi, Ön Bilgilendirme ve ETBİS yasal uyumluluk alanları</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="tax_office" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Bağlı Olduğu Vergi Dairesi</label>
+                    <input
+                        type="text"
+                        id="tax_office"
+                        name="tax_office"
+                        value="{{ old('tax_office', $settings['tax_office'] ?? 'Aksaray Vergi Dairesi') }}"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="tax_number" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Vergi Kimlik No / TCKN</label>
+                    <input
+                        type="text"
+                        id="tax_number"
+                        name="tax_number"
+                        value="{{ old('tax_number', $settings['tax_number'] ?? '1234567890') }}"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="mersis_number" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">MERSİS Numarası</label>
+                    <input
+                        type="text"
+                        id="mersis_number"
+                        name="mersis_number"
+                        value="{{ old('mersis_number', $settings['mersis_number'] ?? '0123456789000001') }}"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="trade_registry_number" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Ticaret Sicil No</label>
+                    <input
+                        type="text"
+                        id="trade_registry_number"
+                        name="trade_registry_number"
+                        value="{{ old('trade_registry_number', $settings['trade_registry_number'] ?? 'Aksaray TSO - 12345') }}"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                    >
+                </div>
+            </div>
+        </div>
+
+        {{-- Duyuru Bandı, Harita & Sosyal Medya --}}
+        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
+            <div class="border-b border-[#e5e9e4] pb-3">
+                <h3 class="text-sm font-bold text-[#18201a]">Duyuru Bandı, Harita &amp; Sosyal Medya</h3>
+                <p class="text-xs text-[#59645b]">Sitenin en üst duyuru bandı metni, Google Maps ve sosyal hesap linkleri</p>
+            </div>
+
+            <div>
+                <label for="announcement_text" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Üst Duyuru / Kampanya Bandı Metni</label>
+                <input
+                    type="text"
+                    id="announcement_text"
+                    name="announcement_text"
+                    value="{{ old('announcement_text', $settings['announcement_text'] ?? 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı') }}"
+                    class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                >
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="instagram_url" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Instagram Profil Linki</label>
+                    <input
+                        type="url"
+                        id="instagram_url"
+                        name="instagram_url"
+                        value="{{ old('instagram_url', $settings['instagram_url'] ?? 'https://instagram.com/destecicekcilik') }}"
+                        placeholder="https://instagram.com/kullaniciadi"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="facebook_url" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Facebook Sayfa Linki</label>
+                    <input
+                        type="url"
+                        id="facebook_url"
+                        name="facebook_url"
+                        value="{{ old('facebook_url', $settings['facebook_url'] ?? 'https://facebook.com/destecicekcilik') }}"
+                        placeholder="https://facebook.com/sayfaadi"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                    >
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="google_maps_url" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Google Haritalar Yol Tarifi / İşletme Linki</label>
+                    <input
+                        type="url"
+                        id="google_maps_url"
+                        name="google_maps_url"
+                        value="{{ old('google_maps_url', $settings['google_maps_url'] ?? 'https://maps.google.com/?q=Deste+Cicekcilik+Aksaray') }}"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                    >
+                </div>
+
+                <div>
+                    <label for="google_maps_embed" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Google Harita Yerleştirme (Embed) URL</label>
+                    <input
+                        type="text"
+                        id="google_maps_embed"
+                        name="google_maps_embed"
+                        value="{{ old('google_maps_embed', $settings['google_maps_embed'] ?? '') }}"
+                        placeholder="https://www.google.com/maps/embed?pb=..."
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-xs text-[#18201a]"
+                    >
+                </div>
+            </div>
+        </div>
+
+        {{-- Google İşletme Profil & Yorum API --}}
+        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
+            <div class="border-b border-[#e5e9e4] pb-3">
+                <h3 class="text-sm font-bold text-[#18201a]">Google İşletme Profili &amp; Canlı Yorum Entegrasyonu</h3>
+                <p class="text-xs text-[#59645b]">Google Haritalar işletme yorumlarınızı sitede senkronize etmek için kullanılır</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="google_place_id" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Google Place ID</label>
+                    <input
+                        type="text"
+                        id="google_place_id"
+                        name="google_place_id"
+                        value="{{ old('google_place_id', $settings['google_place_id'] ?? '') }}"
+                        placeholder="Örn: ChIJN1t_tDeuEmsRUsoyG83frY4"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-xs text-[#18201a]"
+                    >
+                    <p class="text-[11px] text-[#59645b] mt-1">Google Haritalar işletmenizin benzersiz kimlik kodu.</p>
+                </div>
+
+                <div>
+                    <label for="google_places_api_key" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Google Places API Anahtarı (API Key)</label>
+                    <input
+                        type="password"
+                        id="google_places_api_key"
+                        name="google_places_api_key"
+                        value="{{ old('google_places_api_key', $settings['google_places_api_key'] ?? '') }}"
+                        placeholder="AIzaSy..."
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-xs text-[#18201a]"
+                    >
+                    <p class="text-[11px] text-[#59645b] mt-1">Google Cloud Console'dan alınan Places API anahtarı.</p>
+                </div>
+            </div>
         </div>
 
         {{-- SEO, Analitik & Takip Kodları (Faz 8) --}}

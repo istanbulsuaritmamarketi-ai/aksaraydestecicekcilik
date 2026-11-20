@@ -70,6 +70,103 @@ class CustomBouquetController extends Controller
         'pudra_ipek' => ['name' => 'Pudra Pembe İpek Doku', 'price' => 0.00],
     ];
 
+    public static function getFlowerOptions(): array
+    {
+        try {
+            $items = \App\Models\CustomBouquetItem::query()
+                ->active()
+                ->ofType('flower')
+                ->get();
+
+            if ($items->isNotEmpty()) {
+                $options = [];
+                foreach ($items as $item) {
+                    $options[$item->key] = [
+                        'name' => $item->name,
+                        'stem_price' => (float) $item->price,
+                        'description' => $item->description ?? '',
+                        'icon' => '🌸',
+                    ];
+                }
+                return $options;
+            }
+        } catch (\Throwable) {}
+
+        return self::FLOWER_OPTIONS;
+    }
+
+    public static function getGreeneryOptions(): array
+    {
+        try {
+            $items = \App\Models\CustomBouquetItem::query()
+                ->active()
+                ->ofType('greenery')
+                ->get();
+
+            if ($items->isNotEmpty()) {
+                $options = [];
+                foreach ($items as $item) {
+                    $options[$item->key] = [
+                        'name' => $item->name,
+                        'price' => (float) $item->price,
+                        'description' => $item->description ?? '',
+                        'icon' => '🌿',
+                    ];
+                }
+                return $options;
+            }
+        } catch (\Throwable) {}
+
+        return self::GREENERY_OPTIONS;
+    }
+
+    public static function getWrappingOptions(): array
+    {
+        try {
+            $items = \App\Models\CustomBouquetItem::query()
+                ->active()
+                ->ofType('wrapping')
+                ->get();
+
+            if ($items->isNotEmpty()) {
+                $options = [];
+                foreach ($items as $item) {
+                    $options[$item->key] = [
+                        'name' => $item->name,
+                        'price' => (float) $item->price,
+                        'color' => $item->color_code ?? '#18181b',
+                    ];
+                }
+                return $options;
+            }
+        } catch (\Throwable) {}
+
+        return self::WRAPPING_OPTIONS;
+    }
+
+    public static function getRibbonOptions(): array
+    {
+        try {
+            $items = \App\Models\CustomBouquetItem::query()
+                ->active()
+                ->ofType('ribbon')
+                ->get();
+
+            if ($items->isNotEmpty()) {
+                $options = [];
+                foreach ($items as $item) {
+                    $options[$item->key] = [
+                        'name' => $item->name,
+                        'price' => (float) $item->price,
+                    ];
+                }
+                return $options;
+            }
+        } catch (\Throwable) {}
+
+        return self::RIBBON_OPTIONS;
+    }
+
     public function index(): View
     {
         if (! FeatureFlag::enabled('custom_bouquet', true)) {
@@ -77,10 +174,10 @@ class CustomBouquetController extends Controller
         }
 
         return view('storefront.custom_bouquet.index', [
-            'flowers' => self::FLOWER_OPTIONS,
-            'greeneries' => self::GREENERY_OPTIONS,
-            'wrappings' => self::WRAPPING_OPTIONS,
-            'ribbons' => self::RIBBON_OPTIONS,
+            'flowers' => self::getFlowerOptions(),
+            'greeneries' => self::getGreeneryOptions(),
+            'wrappings' => self::getWrappingOptions(),
+            'ribbons' => self::getRibbonOptions(),
         ]);
     }
 
@@ -90,18 +187,23 @@ class CustomBouquetController extends Controller
             abort(404);
         }
 
+        $flowers = self::getFlowerOptions();
+        $greeneries = self::getGreeneryOptions();
+        $wrappings = self::getWrappingOptions();
+        $ribbons = self::getRibbonOptions();
+
         $validated = $request->validate([
-            'flower_type' => ['required', 'string', 'in:' . implode(',', array_keys(self::FLOWER_OPTIONS))],
+            'flower_type' => ['required', 'string', 'in:' . implode(',', array_keys($flowers))],
             'stem_count' => ['required', 'integer', 'min:7', 'max:101'],
-            'greenery' => ['required', 'string', 'in:' . implode(',', array_keys(self::GREENERY_OPTIONS))],
-            'wrapping' => ['required', 'string', 'in:' . implode(',', array_keys(self::WRAPPING_OPTIONS))],
-            'ribbon' => ['required', 'string', 'in:' . implode(',', array_keys(self::RIBBON_OPTIONS))],
+            'greenery' => ['required', 'string', 'in:' . implode(',', array_keys($greeneries))],
+            'wrapping' => ['required', 'string', 'in:' . implode(',', array_keys($wrappings))],
+            'ribbon' => ['required', 'string', 'in:' . implode(',', array_keys($ribbons))],
         ]);
 
-        $flower = self::FLOWER_OPTIONS[$validated['flower_type']];
-        $greenery = self::GREENERY_OPTIONS[$validated['greenery']];
-        $wrapping = self::WRAPPING_OPTIONS[$validated['wrapping']];
-        $ribbon = self::RIBBON_OPTIONS[$validated['ribbon']];
+        $flower = $flowers[$validated['flower_type']];
+        $greenery = $greeneries[$validated['greenery']];
+        $wrapping = $wrappings[$validated['wrapping']];
+        $ribbon = $ribbons[$validated['ribbon']];
 
         $stemCount = (int) $validated['stem_count'];
         $baseTotal = $stemCount * $flower['stem_price'];

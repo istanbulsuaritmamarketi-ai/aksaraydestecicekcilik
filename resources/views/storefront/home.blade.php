@@ -246,15 +246,17 @@
                         </h2>
                         <p class="text-xs sm:text-sm text-muted mt-1">184+ Doğrulanmış müşteri deneyimi</p>
                     </div>
-                    <a
-                        href="https://maps.google.com/?q=38.3687,34.0370"
-                        target="_blank"
-                        rel="noopener"
-                        class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-900 transition inline-flex items-center gap-1.5"
-                    >
-                        <span>Tüm Google Yorumlarını Oku</span>
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
-                    </a>
+                    <div class="flex items-center gap-3">
+                        <a
+                            href="{{ $siteSettings['google_maps_url'] ?? 'https://maps.google.com/?q=Deste+Cicekcilik+Aksaray' }}"
+                            target="_blank"
+                            rel="noopener"
+                            class="text-xs sm:text-sm font-bold text-brand-700 hover:text-brand-900 transition inline-flex items-center gap-1.5"
+                        >
+                            <span>Google Haritalarda İncele</span>
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                        </a>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

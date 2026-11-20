@@ -41,6 +41,20 @@ class SettingController extends Controller
             'meta_description',
             'shop_lat',
             'shop_lng',
+            'bank_name',
+            'bank_account_holder',
+            'bank_iban',
+            'tax_office',
+            'tax_number',
+            'mersis_number',
+            'trade_registry_number',
+            'announcement_text',
+            'instagram_url',
+            'facebook_url',
+            'google_maps_url',
+            'google_maps_embed',
+            'google_place_id',
+            'google_places_api_key',
         ];
 
         foreach ($allowed as $key) {

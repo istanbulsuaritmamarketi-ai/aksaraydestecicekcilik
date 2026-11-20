@@ -21,10 +21,16 @@
         <section>
             <h2 class="text-base font-bold text-ink mb-2">1. SATICI BİLGİLERİ</h2>
             <div class="bg-surface p-4 rounded-xl border border-line text-xs space-y-1">
-                <p><strong>Unvan:</strong> Deste Çiçekçilik — Yunus Kargın</p>
+                <p><strong>Unvan:</strong> {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }}</p>
                 <p><strong>Adres:</strong> {{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray' }}</p>
                 <p><strong>Telefon / WhatsApp:</strong> {{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</p>
                 <p><strong>E-posta:</strong> {{ $siteSettings['email'] ?? 'info@destecicekcilik.com' }}</p>
+                @if(!empty($siteSettings['tax_office']))
+                    <p><strong>Vergi Dairesi &amp; No:</strong> {{ $siteSettings['tax_office'] }} @if(!empty($siteSettings['tax_number'])) ({{ $siteSettings['tax_number'] }}) @endif</p>
+                @endif
+                @if(!empty($siteSettings['mersis_number']))
+                    <p><strong>MERSİS No:</strong> {{ $siteSettings['mersis_number'] }}</p>
+                @endif
             </div>
         </section>
 

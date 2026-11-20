@@ -25,6 +25,15 @@
                 <p><strong>Adres:</strong> {{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray' }}</p>
                 <p><strong>Telefon:</strong> {{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</p>
                 <p><strong>E-posta:</strong> {{ $siteSettings['email'] ?? 'info@destecicekcilik.com' }}</p>
+                @if(!empty($siteSettings['tax_office']))
+                    <p><strong>Vergi Dairesi:</strong> {{ $siteSettings['tax_office'] }} @if(!empty($siteSettings['tax_number'])) (VKN: {{ $siteSettings['tax_number'] }}) @endif</p>
+                @endif
+                @if(!empty($siteSettings['mersis_number']))
+                    <p><strong>MERSİS No:</strong> {{ $siteSettings['mersis_number'] }}</p>
+                @endif
+                @if(!empty($siteSettings['trade_registry_number']))
+                    <p><strong>Ticaret Sicil No:</strong> {{ $siteSettings['trade_registry_number'] }}</p>
+                @endif
             </div>
             <p class="mt-2 text-xs text-muted"><strong>ALICI:</strong> deste-cicekcilik.test veya alan adı üzerinden sipariş veren gerçek veya tüzel kişi (Müşteri).</p>
         </section>

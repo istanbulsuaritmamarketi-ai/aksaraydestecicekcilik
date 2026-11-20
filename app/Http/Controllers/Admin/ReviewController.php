@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Services\GooglePlacesReviewService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,17 @@ class ReviewController extends Controller
         Review::create($validated);
 
         return redirect()->route('admin.reviews.index')->with('status', 'Müşteri yorumu başarıyla eklendi.');
+    }
+
+    public function syncGoogle(GooglePlacesReviewService $service): RedirectResponse
+    {
+        $result = $service->sync();
+
+        if (! $result['success']) {
+            return back()->with('error', $result['message']);
+        }
+
+        return back()->with('status', $result['message']);
     }
 
     public function toggle(Review $review): RedirectResponse

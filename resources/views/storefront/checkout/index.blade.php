@@ -349,6 +349,36 @@
                         </div>
                     </div>
 
+                    {{-- Yasal Onaylar (KVKK & 6502 Canlı Çiçek Cayma İstisnası) --}}
+                    <div class="space-y-2 pt-2 border-t border-line">
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                name="terms_accepted"
+                                value="1"
+                                required
+                                class="mt-0.5 rounded border-line text-brand-600 focus:ring-brand-600 cursor-pointer"
+                            >
+                            <span class="text-[11px] text-ink/80 leading-snug">
+                                <a href="{{ route('legal.pre_information') }}" target="_blank" class="underline hover:text-brand-700 font-semibold">Ön Bilgilendirme Formu</a>'nu ve
+                                <a href="{{ route('legal.distance_sales') }}" target="_blank" class="underline hover:text-brand-700 font-semibold">Mesafeli Satış Sözleşmesi</a>'ni okudum, kabul ediyorum.
+                            </span>
+                        </label>
+
+                        <label class="flex items-start gap-2.5 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                name="flower_freshness_accepted"
+                                value="1"
+                                required
+                                class="mt-0.5 rounded border-line text-brand-600 focus:ring-brand-600 cursor-pointer"
+                            >
+                            <span class="text-[11px] text-ink/80 leading-snug">
+                                6502 sayılı Kanun m.15/ç uyarınca canlı kesme çiçeklerin <strong>çabuk bozulabilen ürün</strong> kapsamında olduğunu ve keyfi cayma hakkı bulunmadığını onaylıyorum.
+                            </span>
+                        </label>
+                    </div>
+
                     {{-- Siparişi Onayla Butonu --}}
                     <button
                         type="submit"

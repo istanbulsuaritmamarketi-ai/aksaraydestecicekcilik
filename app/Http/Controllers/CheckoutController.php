@@ -76,6 +76,8 @@ class CheckoutController extends Controller
             'delivery_building_no' => ['nullable', 'string', 'max:40'],
             'delivery_notes' => ['nullable', 'string', 'max:500'],
             'payment_method' => ['required', 'in:cash_on_delivery,bank_transfer,paytr'],
+            'terms_accepted' => ['sometimes', 'accepted'],
+            'flower_freshness_accepted' => ['sometimes', 'accepted'],
         ], [
             'customer_name.required' => 'Lütfen adınızı ve soyadınızı giriniz.',
             'customer_phone.required' => 'Lütfen telefon numaranızı giriniz.',

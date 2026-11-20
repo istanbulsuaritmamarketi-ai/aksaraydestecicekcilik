@@ -74,16 +74,28 @@
                     Atölyemiz Aksaray'ın merkezinde, Taşpazar Mahallesi Atatürk Bulvarı üzerindedir. Tüm merkez mahallelere kuryelerimiz ortalama 45 dakika içerisinde ulaşmaktadır.
                 </p>
 
+            @if(!empty($siteSettings['google_maps_embed']))
+                <div class="mt-4 rounded-xl overflow-hidden border border-line aspect-video bg-surface shadow-xs">
+                    <iframe
+                        src="{{ $siteSettings['google_maps_embed'] }}"
+                        class="w-full h-full border-0"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        title="Deste Çiçekçilik Aksaray Harita Konumu"
+                    ></iframe>
+                </div>
+            @else
                 <div class="mt-4 rounded-xl overflow-hidden border border-line aspect-video bg-surface flex flex-col items-center justify-center p-6 text-center">
                     <div class="w-12 h-12 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center mb-3">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>
                     </div>
-                    <h4 class="text-sm font-bold text-ink">Deste Çiçekçilik — Taşpazar / Aksaray</h4>
+                    <h4 class="text-sm font-bold text-ink">{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — {{ $siteSettings['city'] ?? 'Aksaray' }}</h4>
                     <p class="text-xs text-muted mt-1 max-w-md">
-                        Enlem: 38.3687, Boylam: 34.0370 • Atatürk Bulvarı No:42/A, Aksaray
+                        {{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Aksaray' }}
                     </p>
                     <a
-                        href="https://maps.google.com/?q=38.3687,34.0370"
+                        href="{{ $siteSettings['google_maps_url'] ?? 'https://maps.google.com/?q=Deste+Cicekcilik+Aksaray' }}"
                         target="_blank"
                         rel="noopener"
                         class="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition inline-flex items-center gap-2"
@@ -92,6 +104,7 @@
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25"/></svg>
                     </a>
                 </div>
+            @endif
             </div>
 
             <div class="mt-6 pt-4 border-t border-line/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">

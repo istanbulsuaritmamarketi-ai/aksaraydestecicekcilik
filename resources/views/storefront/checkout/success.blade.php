@@ -49,9 +49,9 @@
                     Lütfen toplam <strong>{{ $order->formatted_total }}</strong> tutarındaki ödemeyi aşağıdaki IBAN hesabına, açıklama kısmına <strong>{{ $order->order_number }}</strong> sipariş numaranızı yazarak gönderiniz.
                 </p>
                 <div class="p-3 bg-white rounded-xl border border-amber-200/80 font-mono text-xs space-y-1">
-                    <p><span class="text-muted">Banka:</span> <strong>Ziraat Bankası — Aksaray Şubesi</strong></p>
-                    <p><span class="text-muted">Alıcı:</span> <strong>Yunus Kargın (Deste Çiçekçilik)</strong></p>
-                    <p><span class="text-muted">IBAN:</span> <strong class="select-all">TR12 0001 0002 0003 0004 0005 06</strong></p>
+                    <p><span class="text-muted">Banka:</span> <strong>{{ $siteSettings['bank_name'] ?? 'Ziraat Bankası — Aksaray Şubesi' }}</strong></p>
+                    <p><span class="text-muted">Alıcı:</span> <strong>{{ $siteSettings['bank_account_holder'] ?? 'Yunus Kargın (Deste Çiçekçilik)' }}</strong></p>
+                    <p><span class="text-muted">IBAN:</span> <strong class="select-all">{{ $siteSettings['bank_iban'] ?? 'TR12 0001 0002 0003 0004 0005 06' }}</strong></p>
                     <p><span class="text-muted">Açıklama:</span> <strong>{{ $order->order_number }}</strong></p>
                 </div>
             </div>

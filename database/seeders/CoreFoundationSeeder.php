@@ -71,6 +71,20 @@ class CoreFoundationSeeder extends Seeder
             ['key' => 'working_hours', 'value' => 'Her gün 08:30 – 22:00', 'group' => 'contact', 'type' => 'text'],
             ['key' => 'paytr_mode', 'value' => 'test', 'group' => 'payment', 'type' => 'text'],
             ['key' => 'cash_on_delivery_enabled', 'value' => '1', 'group' => 'payment', 'type' => 'boolean'],
+            ['key' => 'bank_name', 'value' => 'Ziraat Bankası — Aksaray Şubesi', 'group' => 'payment', 'type' => 'text'],
+            ['key' => 'bank_account_holder', 'value' => 'Yunus Kargın (Deste Çiçekçilik)', 'group' => 'payment', 'type' => 'text'],
+            ['key' => 'bank_iban', 'value' => 'TR12 0001 0002 0003 0004 0005 06', 'group' => 'payment', 'type' => 'text'],
+            ['key' => 'tax_office', 'value' => 'Aksaray Vergi Dairesi', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'tax_number', 'value' => '1234567890', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'mersis_number', 'value' => '0123456789000001', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'trade_registry_number', 'value' => 'Aksaray TSO - 12345', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'announcement_text', 'value' => 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı', 'group' => 'general', 'type' => 'text'],
+            ['key' => 'instagram_url', 'value' => 'https://instagram.com/destecicekcilik', 'group' => 'social', 'type' => 'text'],
+            ['key' => 'facebook_url', 'value' => 'https://facebook.com/destecicekcilik', 'group' => 'social', 'type' => 'text'],
+            ['key' => 'google_maps_url', 'value' => 'https://maps.google.com/?q=Deste+Cicekcilik+Aksaray', 'group' => 'contact', 'type' => 'text'],
+            ['key' => 'google_maps_embed', 'value' => '', 'group' => 'contact', 'type' => 'textarea'],
+            ['key' => 'google_place_id', 'value' => '', 'group' => 'google', 'type' => 'text'],
+            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text'],
         ];
 
         foreach ($settings as $item) {

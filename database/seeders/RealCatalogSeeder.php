@@ -732,10 +732,60 @@ Saksının altının delik olması fazla suyun tahliyesi için şarttır. Taban�
             ['key' => 'address', 'value' => 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray', 'group' => 'contact', 'type' => 'textarea'],
             ['key' => 'shop_lat', 'value' => '38.3687', 'group' => 'contact', 'type' => 'text'],
             ['key' => 'shop_lng', 'value' => '34.0370', 'group' => 'contact', 'type' => 'text'],
+            ['key' => 'bank_name', 'value' => 'Ziraat Bankası — Aksaray Şubesi', 'group' => 'payment', 'type' => 'text'],
+            ['key' => 'bank_account_holder', 'value' => 'Yunus Kargın (Deste Çiçekçilik)', 'group' => 'payment', 'type' => 'text'],
+            ['key' => 'bank_iban', 'value' => 'TR12 0001 0002 0003 0004 0005 06', 'group' => 'payment', 'type' => 'text'],
+            ['key' => 'tax_office', 'value' => 'Aksaray Vergi Dairesi', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'tax_number', 'value' => '1234567890', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'mersis_number', 'value' => '0123456789000001', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'trade_registry_number', 'value' => 'Aksaray TSO - 12345', 'group' => 'legal', 'type' => 'text'],
+            ['key' => 'announcement_text', 'value' => 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı', 'group' => 'general', 'type' => 'text'],
+            ['key' => 'instagram_url', 'value' => 'https://instagram.com/destecicekcilik', 'group' => 'social', 'type' => 'text'],
+            ['key' => 'facebook_url', 'value' => 'https://facebook.com/destecicekcilik', 'group' => 'social', 'type' => 'text'],
+            ['key' => 'google_maps_url', 'value' => 'https://maps.google.com/?q=Deste+Cicekcilik+Aksaray', 'group' => 'contact', 'type' => 'text'],
+            ['key' => 'google_maps_embed', 'value' => '', 'group' => 'contact', 'type' => 'textarea'],
+            ['key' => 'google_place_id', 'value' => '', 'group' => 'google', 'type' => 'text'],
+            ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text'],
         ];
 
         foreach ($settings as $s) {
             Setting::setValue($s['key'], $s['value'], $s['group'], $s['type']);
+        }
+
+        // 7. Kendi Buketini Tasarla Bileşenleri (Yönetim Paneli Mezat Stoğu)
+        $bouquetItems = [
+            // Çiçekler & Dal Fiyatları
+            ['type' => 'flower', 'key' => 'kirmizi_gul', 'name' => 'Ekvador Kırmızı Gül', 'price' => 45.00, 'description' => 'İthal iri goncalı kadife kırmızı güller', 'color_code' => '#9e1f1f', 'sort_order' => 1],
+            ['type' => 'flower', 'key' => 'beyaz_gul', 'name' => 'Saf Beyaz Gül', 'price' => 45.00, 'description' => 'Zarafetin ve masumiyetin sembolü beyaz güller', 'color_code' => '#ffffff', 'sort_order' => 2],
+            ['type' => 'flower', 'key' => 'pembe_gul', 'name' => 'Pudra Pembe Gül', 'price' => 45.00, 'description' => 'Romantik ve zarif pudra tonlarında güller', 'color_code' => '#f472b6', 'sort_order' => 3],
+            ['type' => 'flower', 'key' => 'kir_cicekleri', 'name' => 'Kır Çiçekleri & Papatya Karışımı', 'price' => 30.00, 'description' => 'Taptaze mevsim kır çiçekleri ve papatyalar', 'color_code' => '#facc15', 'sort_order' => 4],
+            ['type' => 'flower', 'key' => 'lisyantus_lilyum', 'name' => 'Lisyantus & Kokulu Lilyum', 'price' => 70.00, 'description' => 'Göz alıcı kokulu lilyum ve lisyantus dalları', 'color_code' => '#c084fc', 'sort_order' => 5],
+
+            // Yeşillik & Dolgular
+            ['type' => 'greenery', 'key' => 'okaliptus', 'name' => 'Doğal Okaliptüs Yaprakları', 'price' => 80.00, 'description' => 'Ferahlatıcı kokulu ithal okaliptüs yaprakları', 'color_code' => '#4d7c0f', 'sort_order' => 1],
+            ['type' => 'greenery', 'key' => 'cipso', 'name' => 'Beyaz Cipso (Bebek Nefesi)', 'price' => 90.00, 'description' => 'Buketlere bulutsu zarafet katan beyaz cipsofilyalar', 'color_code' => '#e2e8f0', 'sort_order' => 2],
+            ['type' => 'greenery', 'key' => 'cam_basak', 'name' => 'Kurutulmuş Başak & Çam Yeşilliği', 'price' => 60.00, 'description' => 'Rustik ve doğal Anadolu kır esintisi', 'color_code' => '#a16207', 'sort_order' => 3],
+            ['type' => 'greenery', 'key' => 'none', 'name' => 'Yalnızca Çiçek (Yeşilliksiz Minimal)', 'price' => 0.00, 'description' => 'Sade ve net çiçek dizimi', 'color_code' => null, 'sort_order' => 4],
+
+            // Ambalaj & Paket Kağıtları
+            ['type' => 'wrapping', 'key' => 'mat_siyah', 'name' => 'Mat Lüks Siyah Kağıt', 'price' => 0.00, 'description' => 'İthal su geçirmez mat siyah tasarım ambalaj', 'color_code' => '#18181b', 'sort_order' => 1],
+            ['type' => 'wrapping', 'key' => 'kraft_dogal', 'name' => 'Kraft Doğal Saman Kağıdı', 'price' => 0.00, 'description' => 'Rustik ve çevre dostu saman kraft kağıdı', 'color_code' => '#d4b994', 'sort_order' => 2],
+            ['type' => 'wrapping', 'key' => 'pudra_pembe', 'name' => 'Pastel Pudra Pembe', 'price' => 0.00, 'description' => 'Yumuşak romantik pudra tonlu ambalaj', 'color_code' => '#fbcfe8', 'sort_order' => 3],
+            ['type' => 'wrapping', 'key' => 'bordo_kadife', 'name' => 'Bordo Kadife Doku Ambalaj', 'price' => 50.00, 'description' => 'Özel günlere layık ağır kadife doku', 'color_code' => '#7f1d1d', 'sort_order' => 4],
+            ['type' => 'wrapping', 'key' => 'kar_beyaz', 'name' => 'Saf Kar Beyazı Kağıt', 'price' => 0.00, 'description' => 'Sade ve aydınlık çift kat beyaz ambalaj', 'color_code' => '#ffffff', 'sort_order' => 5],
+
+            // Kurdele Çeşitleri
+            ['type' => 'ribbon', 'key' => 'bordo_saten', 'name' => 'Bordo Saten Kurdele', 'price' => 0.00, 'description' => 'Klasik parlak bordo saten', 'color_code' => '#7f1d1d', 'sort_order' => 1],
+            ['type' => 'ribbon', 'key' => 'altin_varak', 'name' => 'Altın Yaldızlı Varak Kurdele', 'price' => 25.00, 'description' => 'Lüks ışıltılı altın yaldız kurdele', 'color_code' => '#eab308', 'sort_order' => 2],
+            ['type' => 'ribbon', 'key' => 'zumrut_yesil', 'name' => 'Zümrüt Yeşili Saten', 'price' => 0.00, 'description' => 'Doğal botanik yeşil saten doku', 'color_code' => '#005008', 'sort_order' => 3],
+            ['type' => 'ribbon', 'key' => 'pudra_ipek', 'name' => 'Pudra Pembe İpek Doku', 'price' => 0.00, 'description' => 'Zarif pastel pembe şifon kurdele', 'color_code' => '#fbcfe8', 'sort_order' => 4],
+        ];
+
+        foreach ($bouquetItems as $bi) {
+            \App\Models\CustomBouquetItem::query()->updateOrCreate(
+                ['key' => $bi['key']],
+                $bi
+            );
         }
     }
 }

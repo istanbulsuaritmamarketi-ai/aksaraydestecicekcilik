@@ -40,6 +40,7 @@ class ExportToMysqlCommand extends Command
             'feature_flags',
             'reviews',
             'blog_posts',
+            'custom_bouquet_items',
         ];
 
         $sql = "-- ========================================================\n";
