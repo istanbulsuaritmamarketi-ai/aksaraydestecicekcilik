@@ -42,6 +42,9 @@ class Order extends Model
         'total_amount',
         'status',
         'proof_photo_path',
+        'approval_token',
+        'customer_revision_note',
+        'photo_approved_at',
         'workshop_notes',
         'admin_notes',
     ];
@@ -58,6 +61,7 @@ class Order extends Model
             'delivery_fee' => 'decimal:2',
             'slot_fee' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'photo_approved_at' => 'datetime',
         ];
     }
 
@@ -126,6 +130,41 @@ class Order extends Model
             . "Siparişimin hazırlık durumunu onaylamanızı rica ederim.";
 
         return "https://wa.me/{$phone}?text=" . urlencode($msg);
+    }
+
+    public function ensureApprovalToken(): string
+    {
+        if (! $this->approval_token) {
+            $this->approval_token = Str::random(32);
+            $this->saveQuietly();
+        }
+
+        return $this->approval_token;
+    }
+
+    public function getPhotoApprovalUrlAttribute(): string
+    {
+        return route('checkout.approval', [
+            'orderNumber' => $this->order_number,
+            'token' => $this->ensureApprovalToken(),
+        ]);
+    }
+
+    public function getCustomerWhatsAppPhotoApprovalUrlAttribute(): string
+    {
+        $cleanPhone = preg_replace('/\D/', '', $this->customer_phone);
+        if (! str_starts_with($cleanPhone, '90') && strlen($cleanPhone) === 10) {
+            $cleanPhone = '90' . $cleanPhone;
+        }
+
+        $link = $this->photo_approval_url;
+        $msg = "🌸 Merhaba Sayın {$this->customer_name},\n\n"
+            . "Deste Çiçekçilik atölyemizde #{$this->order_number} numaralı siparişinizi özenle hazırladık!\n\n"
+            . "Hazırlanan çiçeğinizin gerçek fotoğrafını görmek ve tek tıkla onaylamak için lütfen aşağıdaki bağlantıya tıklayınız:\n"
+            . "👉 {$link}\n\n"
+            . "Onayınızın hemen ardından çiçeğiniz Aksaray içi dağıtıma çıkarılacaktır.";
+
+        return "https://wa.me/{$cleanPhone}?text=" . urlencode($msg);
     }
 
     public function scopeActiveOrders(Builder $query): Builder

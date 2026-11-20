@@ -41,6 +41,8 @@ Route::get('/siparis', [CheckoutController::class, 'index'])->name('checkout.ind
 Route::post('/siparis', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
+Route::get('/siparis/onay/{orderNumber}', [CheckoutController::class, 'photoApproval'])->name('checkout.approval');
+Route::post('/siparis/onay/{orderNumber}', [CheckoutController::class, 'processPhotoApproval'])->name('checkout.approval.process');
 Route::post('/odeme/paytr/callback', [CheckoutController::class, 'paytrCallback'])->name('checkout.paytr.callback');
 
 // Kimlik Doğrulama
@@ -61,9 +63,16 @@ Route::middleware(['auth', 'role:customer,admin'])->group(function () {
 });
 
 // Usta KDS Ekranı (Admin & Atölye Ustası)
-Route::middleware(['auth', 'role:admin,craftsman'])->group(function () {
-    Route::get('/usta', [WorkshopController::class, 'index'])->name('craftsman.index');
-});
+Route::middleware(['auth', 'role:admin,craftsman'])
+    ->prefix('usta')
+    ->name('craftsman.')
+    ->group(function () {
+        Route::get('/', [WorkshopController::class, 'index'])->name('index');
+        Route::get('/api/poll', [WorkshopController::class, 'poll'])->name('poll');
+        Route::post('/{order}/start', [WorkshopController::class, 'startPreparing'])->name('start');
+        Route::post('/{order}/proof', [WorkshopController::class, 'uploadProof'])->name('proof');
+        Route::post('/{order}/dispatch', [WorkshopController::class, 'dispatchToCourier'])->name('dispatch');
+    });
 
 // Yönetim Paneli (Sadece Admin)
 Route::middleware(['auth', 'role:admin'])

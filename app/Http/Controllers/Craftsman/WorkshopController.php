@@ -2,13 +2,129 @@
 
 namespace App\Http\Controllers\Craftsman;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Services\ImageService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class WorkshopController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('craftsman.index');
+        $statusFilter = $request->input('status');
+
+        $query = Order::with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
+            ->whereNotIn('status', [OrderStatus::Delivered, OrderStatus::Cancelled]);
+
+        if ($statusFilter && $enumStatus = OrderStatus::tryFrom($statusFilter)) {
+            $query->where('status', $enumStatus);
+        }
+
+        // Sıralama: Önce bugünün ve acil siparişler, ardından oluşturulma tarihi
+        $orders = $query->orderBy('delivery_date', 'asc')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        // Sekme sayaçları
+        $allCount = Order::activeOrders()->count();
+        $pendingCount = Order::where('status', OrderStatus::Pending)->count();
+        $preparingCount = Order::where('status', OrderStatus::Preparing)->count();
+        $photoReviewCount = Order::where('status', OrderStatus::PhotoReview)->count();
+        $approvedCount = Order::where('status', OrderStatus::Approved)->count();
+        $onDeliveryCount = Order::where('status', OrderStatus::OnDelivery)->count();
+
+        $latestId = Order::max('id') ?? 0;
+
+        return view('craftsman.index', compact(
+            'orders',
+            'statusFilter',
+            'allCount',
+            'pendingCount',
+            'preparingCount',
+            'photoReviewCount',
+            'approvedCount',
+            'onDeliveryCount',
+            'latestId'
+        ));
+    }
+
+    /**
+     * KDS Tablet Canlı Polling & Yeni Sipariş Kontrol Endpoint'i
+     */
+    public function poll(Request $request): JsonResponse
+    {
+        $lastId = (int) $request->input('last_id', 0);
+
+        $newOrders = Order::where('id', '>', $lastId)
+            ->whereNotIn('status', [OrderStatus::Delivered, OrderStatus::Cancelled])
+            ->latest('id')
+            ->get();
+
+        $latestOrder = $newOrders->first();
+
+        return response()->json([
+            'has_new' => $newOrders->isNotEmpty(),
+            'new_count' => $newOrders->count(),
+            'latest_id' => $latestOrder?->id ?? $lastId,
+            'latest_order_number' => $latestOrder?->order_number,
+            'latest_time_slot' => $latestOrder?->delivery_time_slot,
+            'counts' => [
+                'pending' => Order::where('status', OrderStatus::Pending)->count(),
+                'preparing' => Order::where('status', OrderStatus::Preparing)->count(),
+                'photo_review' => Order::where('status', OrderStatus::PhotoReview)->count(),
+                'approved' => Order::where('status', OrderStatus::Approved)->count(),
+                'on_delivery' => Order::where('status', OrderStatus::OnDelivery)->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * Usta Çiçeği Hazırlamaya Başlar
+     */
+    public function startPreparing(Order $order): RedirectResponse
+    {
+        if ($order->status === OrderStatus::Pending) {
+            $order->update(['status' => OrderStatus::Preparing]);
+        }
+
+        return back()->with('status', "#{$order->order_number} hazırlanıyor durumuna alındı.");
+    }
+
+    /**
+     * Usta Hazırlanan Çiçeğin Fotoğrafını Çeker / Yükler (Müşteri Onayına Çıkar)
+     */
+    public function uploadProof(Request $request, Order $order, ImageService $imageService): RedirectResponse
+    {
+        $request->validate([
+            'proof_photo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+        ]);
+
+        $path = $imageService->processSingleImage($request->file('proof_photo'), 'proofs');
+
+        $order->update([
+            'proof_photo_path' => $path,
+            'status' => OrderStatus::PhotoReview,
+            'customer_revision_note' => null, // Yeni fotoğraf yüklendiğinde eski revizyon notunu temizle
+        ]);
+
+        $order->ensureApprovalToken();
+
+        return back()->with('status', "#{$order->order_number} için çiçek fotoğrafı yüklendi ve Müşteri Onayına sunuldu.");
+    }
+
+    /**
+     * Çiçek Kuryeye Teslim Edilir
+     */
+    public function dispatchToCourier(Order $order): RedirectResponse
+    {
+        if (in_array($order->status, [OrderStatus::Approved, OrderStatus::PhotoReview, OrderStatus::Preparing], true)) {
+            $order->update(['status' => OrderStatus::OnDelivery]);
+        }
+
+        return back()->with('status', "#{$order->order_number} kuryeye teslim edildi ve dağıtıma çıktı.");
     }
 }

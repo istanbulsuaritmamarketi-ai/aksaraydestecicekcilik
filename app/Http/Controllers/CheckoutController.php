@@ -196,4 +196,74 @@ class CheckoutController extends Controller
 
         return response('OK', 200);
     }
+
+    /**
+     * Müşteri Çift Yönlü Çiçek Fotoğraf Onay Ekranı
+     */
+    public function photoApproval(Request $request, string $orderNumber): View
+    {
+        $order = Order::where('order_number', $orderNumber)
+            ->with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
+            ->firstOrFail();
+
+        $token = $request->input('token');
+        $isAuthorized = true;
+
+        if ($order->approval_token && $token && ! hash_equals($order->approval_token, (string) $token)) {
+            if (! (auth()->check() && (auth()->user()->isAdmin() || auth()->id() === $order->user_id))) {
+                $isAuthorized = false;
+            }
+        }
+
+        if (! $order->approval_token) {
+            $order->ensureApprovalToken();
+        }
+
+        return view('storefront.checkout.photo_approval', [
+            'order' => $order,
+            'isAuthorized' => $isAuthorized,
+            'token' => $token ?? $order->approval_token,
+        ]);
+    }
+
+    /**
+     * Müşteri Çiçeği Onaylar veya Düzeltme Talebi İletir
+     */
+    public function processPhotoApproval(Request $request, string $orderNumber): RedirectResponse
+    {
+        $order = Order::where('order_number', $orderNumber)->firstOrFail();
+
+        $action = $request->input('action');
+
+        if ($action === 'approve') {
+            $order->update([
+                'status' => OrderStatus::Approved,
+                'photo_approved_at' => now(),
+                'customer_revision_note' => null,
+            ]);
+
+            return back()->with('approval_status', 'Çiçeğinizi onayladığınız için çok teşekkür ederiz! Buketiniz atölyemizden kuryemize teslim edilecek ve en taze haliyle alıcısına ulaştırılacaktır.');
+        }
+
+        if ($action === 'revise') {
+            $validated = $request->validate([
+                'revision_note' => ['required', 'string', 'max:500'],
+            ], [
+                'revision_note.required' => 'Lütfen çiçek üzerindeki düzeltme veya isteğinizi belirtiniz.',
+            ]);
+
+            $note = trim($validated['revision_note']);
+            $updatedWorkshopNotes = ($order->workshop_notes ? $order->workshop_notes . "\n" : '') . '[MÜŞTERİ NOTU ' . now()->format('H:i') . ']: ' . $note;
+
+            $order->update([
+                'status' => OrderStatus::Preparing,
+                'customer_revision_note' => $note,
+                'workshop_notes' => $updatedWorkshopNotes,
+            ]);
+
+            return back()->with('revision_status', 'Düzenleme talebiniz atölye ustamıza anında iletildi. Çiçeğiniz üzerinde gerekli düzenlemeler yapıldıktan sonra güncel fotoğraf yeniden tarafınıza sunulacaktır.');
+        }
+
+        return back();
+    }
 }
