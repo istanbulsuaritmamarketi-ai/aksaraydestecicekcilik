@@ -65,6 +65,7 @@ class CustomBouquetController extends Controller
 
     public const RIBBON_OPTIONS = [
         'bordo_saten' => ['name' => 'Bordo Saten Kurdele', 'price' => 0.00],
+        'beyaz_saten' => ['name' => 'Saf Beyaz Saten Kurdele', 'price' => 0.00],
         'altin_varak' => ['name' => 'Altın Yaldızlı Varak Kurdele', 'price' => 25.00],
         'zumrut_yesil' => ['name' => 'Zümrüt Yeşili Saten', 'price' => 0.00],
         'pudra_ipek' => ['name' => 'Pudra Pembe İpek Doku', 'price' => 0.00],
@@ -224,6 +225,78 @@ class CustomBouquetController extends Controller
         $wrappings = self::getWrappingOptions();
         $ribbons = self::getRibbonOptions();
 
+        // 1. Çoklu Çiçek Seçimi (Örn: 5 Gül, 3 Lilyum)
+        if ($request->has('flower_counts') && is_array($request->input('flower_counts'))) {
+            $flowerCounts = $request->input('flower_counts');
+            $selectedFlowers = [];
+            $totalStems = 0;
+            $flowersTotal = 0;
+            $primaryFlowerImage = null;
+            $flowerDescriptions = [];
+
+            foreach ($flowerCounts as $key => $count) {
+                $count = (int) $count;
+                if ($count > 0 && isset($flowers[$key])) {
+                    $flower = $flowers[$key];
+                    $selectedFlowers[$key] = [
+                        'name' => $flower['name'],
+                        'count' => $count,
+                        'stem_price' => $flower['stem_price'],
+                        'subtotal' => $count * $flower['stem_price'],
+                        'image_url' => $flower['image_url'],
+                    ];
+                    $totalStems += $count;
+                    $flowersTotal += $count * $flower['stem_price'];
+                    $flowerDescriptions[] = "{$count} Dal {$flower['name']}";
+                    if (! $primaryFlowerImage) {
+                        $primaryFlowerImage = $flower['image_url'];
+                    }
+                }
+            }
+
+            if ($totalStems < 5) {
+                return back()->withErrors(['flower_counts' => 'Buketinizin hazırlanabilmesi için lütfen en az 5 dal çiçek seçiniz.'])->withInput();
+            }
+
+            $validated = $request->validate([
+                'greenery' => ['required', 'string', 'in:' . implode(',', array_keys($greeneries))],
+                'wrapping' => ['required', 'string', 'in:' . implode(',', array_keys($wrappings))],
+                'ribbon' => ['required', 'string', 'in:' . implode(',', array_keys($ribbons))],
+            ]);
+
+            $greenery = $greeneries[$validated['greenery']];
+            $wrapping = $wrappings[$validated['wrapping']];
+            $ribbon = $ribbons[$validated['ribbon']];
+
+            $finalPrice = round($flowersTotal + $greenery['price'] + $wrapping['price'] + $ribbon['price'], 2);
+
+            $customTitle = "Özel Tasarım Buket (" . implode(', ', $flowerDescriptions) . ")";
+            $variantDetails = "{$greenery['name']} • {$wrapping['name']} • {$ribbon['name']}";
+
+            $cartKey = 'custom_' . md5($customTitle . $variantDetails . time());
+            $items = $cart->getItems();
+
+            $items[$cartKey] = [
+                'cart_key' => $cartKey,
+                'product_id' => null,
+                'variant_id' => null,
+                'name' => $customTitle,
+                'variant_name' => $variantDetails,
+                'slug' => 'kendi-buketini-tasarla',
+                'price' => $finalPrice,
+                'quantity' => 1,
+                'image_url' => $primaryFlowerImage ?? asset('images/logo.png'),
+                'category_name' => 'Özel Atölye Tasarımı',
+                'is_custom_bouquet' => true,
+            ];
+
+            Session::put(CartService::SESSION_ITEMS, $items);
+
+            return redirect()->route('cart.index')
+                ->with('status', "Özel tasarım buketiniz hazırlandı ve sepetinize eklendi! ({$totalStems} Dal Çiçek)");
+        }
+
+        // 2. Tek Çiçek Seçimi (Geriye Uyumluluk)
         $validated = $request->validate([
             'flower_type' => ['required', 'string', 'in:' . implode(',', array_keys($flowers))],
             'stem_count' => ['required', 'integer', 'min:7', 'max:101'],

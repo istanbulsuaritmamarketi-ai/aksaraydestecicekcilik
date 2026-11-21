@@ -776,9 +776,10 @@ Saksının altının delik olması fazla suyun tahliyesi için şarttır. Taban�
 
             // Kurdele Çeşitleri
             ['type' => 'ribbon', 'key' => 'bordo_saten', 'name' => 'Bordo Saten Kurdele', 'price' => 0.00, 'description' => 'Klasik parlak bordo saten', 'color_code' => '#7f1d1d', 'sort_order' => 1],
-            ['type' => 'ribbon', 'key' => 'altin_varak', 'name' => 'Altın Yaldızlı Varak Kurdele', 'price' => 25.00, 'description' => 'Lüks ışıltılı altın yaldız kurdele', 'color_code' => '#eab308', 'sort_order' => 2],
-            ['type' => 'ribbon', 'key' => 'zumrut_yesil', 'name' => 'Zümrüt Yeşili Saten', 'price' => 0.00, 'description' => 'Doğal botanik yeşil saten doku', 'color_code' => '#005008', 'sort_order' => 3],
-            ['type' => 'ribbon', 'key' => 'pudra_ipek', 'name' => 'Pudra Pembe İpek Doku', 'price' => 0.00, 'description' => 'Zarif pastel pembe şifon kurdele', 'color_code' => '#fbcfe8', 'sort_order' => 4],
+            ['type' => 'ribbon', 'key' => 'beyaz_saten', 'name' => 'Saf Beyaz Saten Kurdele', 'price' => 0.00, 'description' => 'Zarif saf beyaz saten kurdele', 'color_code' => '#ffffff', 'sort_order' => 2],
+            ['type' => 'ribbon', 'key' => 'altin_varak', 'name' => 'Altın Yaldızlı Varak Kurdele', 'price' => 25.00, 'description' => 'Lüks ışıltılı altın yaldız kurdele', 'color_code' => '#eab308', 'sort_order' => 3],
+            ['type' => 'ribbon', 'key' => 'zumrut_yesil', 'name' => 'Zümrüt Yeşili Saten', 'price' => 0.00, 'description' => 'Doğal botanik yeşil saten doku', 'color_code' => '#005008', 'sort_order' => 4],
+            ['type' => 'ribbon', 'key' => 'pudra_ipek', 'name' => 'Pudra Pembe İpek Doku', 'price' => 0.00, 'description' => 'Zarif pastel pembe şifon kurdele', 'color_code' => '#fbcfe8', 'sort_order' => 5],
         ];
 
         foreach ($bouquetItems as $bi) {

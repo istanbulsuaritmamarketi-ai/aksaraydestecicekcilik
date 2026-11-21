@@ -1,6 +1,6 @@
 -- ========================================================
 -- Deste Çiçekçilik — Canlı Hosting phpMyAdmin SQL İçe Aktarım
--- Tarih: 2026-11-20 17:14:04
+-- Tarih: 2026-11-21 13:20:42
 -- ========================================================
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -212,5 +212,6 @@ INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `descr
 INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (16, 'ribbon', 'altin_varak', 'Altın Yaldızlı Varak Kurdele', 25, 'Lüks ışıltılı altın yaldız kurdele', '#eab308', 1, 2, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/ribbon_altin_varak.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
 INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (17, 'ribbon', 'zumrut_yesil', 'Zümrüt Yeşili Saten', 0, 'Doğal botanik yeşil saten doku', '#005008', 1, 3, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/ribbon_zumrut_yesil.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
 INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (18, 'ribbon', 'pudra_ipek', 'Pudra Pembe İpek Doku', 0, 'Zarif pastel pembe şifon kurdele', '#fbcfe8', 1, 4, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/ribbon_pudra_ipek.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
+INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (19, 'ribbon', 'beyaz_saten', 'Saf Beyaz Saten Kurdele', 0, 'Zarif saf beyaz saten kurdele', '#ffffff', 1, 2, '2026-11-21 13:17:14', '2026-11-21 13:17:14', 'bouquet/ribbon_beyaz_saten.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
 
 SET FOREIGN_KEY_CHECKS=1;

@@ -116,6 +116,30 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
         $responseAfter->assertDontSee('Altın Yaldızlı Tasarım Ambalaj');
     }
 
+    public function test_custom_bouquet_builder_supports_multi_flower_stems_and_white_ribbon(): void
+    {
+        // 5 Kırmızı Gül (5 * 45 = 225) + 3 Lisyantus & Lilyum (3 * 70 = 210) + Okaliptüs (80) + Mat Siyah (0) + Saf Beyaz Saten (0) = 515.00 ₺
+        $response = $this->post(route('custom_bouquet.store'), [
+            'flower_counts' => [
+                'kirmizi_gul' => 5,
+                'lisyantus_lilyum' => 3,
+            ],
+            'greenery' => 'okaliptus',
+            'wrapping' => 'mat_siyah',
+            'ribbon' => 'beyaz_saten',
+        ]);
+
+        $response->assertRedirect(route('cart.index'));
+        $response->assertSessionHas('status');
+
+        $cartResponse = $this->get(route('cart.index'));
+        $cartResponse->assertStatus(200);
+        $cartResponse->assertSee('5 Dal Ekvador Kırmızı Gül');
+        $cartResponse->assertSee('3 Dal Lisyantus &amp; Kokulu Lilyum', false);
+        $cartResponse->assertSee('Saf Beyaz Saten Kurdele');
+        $cartResponse->assertSee('515,00');
+    }
+
     public function test_admin_settings_updates_bank_iban_tax_info_and_announcement(): void
     {
         $response = $this->actingAs($this->admin)->post(route('admin.settings.store'), [

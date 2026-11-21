@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'Kendi Buketini Tasarla — Deste Çiçekçilik Aksaray')
-@section('description', 'Aksaray atölyemizde hayalinizdeki buketi adım adım kendiniz tasarlayın. Taze çiçek dalı, ambalaj kağıdı ve kurdele rengini görsel olarak seçin.')
+@section('description', 'Aksaray atölyemizde hayalinizdeki buketi adım adım kendiniz tasarlayın. İstediğiniz adetlerde taze çiçek, yeşillik, ambalaj kağıdı ve kurdele rengini görsel olarak seçin.')
 
 @section('content')
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -22,11 +22,11 @@
                 Kendi Buketini Tasarla
             </h1>
             <p class="text-xs sm:text-sm text-muted max-w-2xl leading-relaxed">
-                Standart buketlerin ötesine geçin! Çiçek cinsinden dal sayısına, ambalaj kağıdından kurdele rengine kadar her detayı görsel kartlarla zevkinize göre seçin, Aksaray atölyemizde taptaze hazırlansın.
+                Standart buketlerin ötesine geçin! 5 kırmızı gül, 3 kokulu lilyum veya papatya... Dilediğiniz çiçeklerden dilediğiniz adetlerde ekleyin; ambalaj ve kurdelesini seçin, Aksaray atölyemizde taptaze hazırlansın.
             </p>
         </div>
 
-        {{-- Alpine.js Canlı Buket Tasarımcısı --}}
+        {{-- Alpine.js Çoklu Çiçek ve Malzeme Buket Tasarımcısı --}}
         <form
             method="POST"
             action="{{ route('custom_bouquet.store') }}"
@@ -35,113 +35,137 @@
         >
             @csrf
 
+            {{-- Geriye Dönük Uyumluluk Gizli Girdileri --}}
+            <input type="hidden" name="flower_type" :value="primaryFlowerKey">
+            <input type="hidden" name="stem_count" :value="totalStems > 0 ? totalStems : 7">
+
             {{-- SOL KOLON: ADIM ADIM SEÇİMLER (8 Kolon) --}}
             <div class="lg:col-span-8 space-y-8">
 
-                {{-- ADIM 1: ANA ÇİÇEK SEÇİMİ --}}
+                {{-- ADIM 1: ÇİÇEKLER VE DAL ADETLERİ --}}
                 <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-5 shadow-xs">
-                    <div class="flex items-center gap-3 border-b border-line pb-3">
-                        <span class="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-                        <div>
-                            <h2 class="text-sm font-bold text-brand-900">Ana Çiçek Türünü Seçin</h2>
-                            <p class="text-xs text-muted">Buketinizin ana gövdesini oluşturacak taze mezat çiçeği</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h2 class="text-sm font-bold text-brand-900">Çiçeklerinizi &amp; Dal Adetlerini Belirleyin</h2>
+                                <p class="text-xs text-muted">Buketinizde yer almasını istediğiniz çiçekleri ve dal sayılarını serbestçe seçin</p>
+                            </div>
+                        </div>
+
+                        {{-- Toplam Dal Sayacı Rozeti --}}
+                        <div class="flex items-center gap-2 self-start sm:self-auto px-3.5 py-1.5 rounded-xl border transition"
+                             :class="totalStems >= 5 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'">
+                            <span class="w-2 h-2 rounded-full" :class="totalStems >= 5 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'"></span>
+                            <span class="text-xs font-extrabold" x-text="'Seçilen: ' + totalStems + ' Dal'"></span>
+                            <span class="text-[10px] text-muted font-normal">(Min. 5 dal)</span>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {{-- Çiçek Kartları Listesi --}}
+                    <div class="space-y-3.5">
                         @foreach($flowers as $key => $flower)
-                            <label
-                                class="relative p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3.5 group select-none"
-                                :class="flowerType === '{{ $key }}' ? 'border-brand-600 bg-brand-50/40 shadow-sm ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
+                            <div
+                                class="p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                :class="(flowerCounts['{{ $key }}'] || 0) > 0 ? 'border-brand-600 bg-brand-50/20 shadow-xs ring-1 ring-brand-600/20' : 'border-line hover:border-brand-200 bg-white'"
                             >
-                                <input
-                                    type="radio"
-                                    name="flower_type"
-                                    value="{{ $key }}"
-                                    x-model="flowerType"
-                                    class="sr-only"
-                                >
-                                {{-- Çiçek Fotoğrafı --}}
-                                <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 border border-line bg-surface">
-                                    <img
-                                        src="{{ $flower['image_url'] }}"
-                                        alt="{{ $flower['name'] }}"
-                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                        loading="lazy"
-                                    >
-                                    {{-- Seçili İşareti --}}
-                                    <div
-                                        x-show="flowerType === '{{ $key }}'"
-                                        x-cloak
-                                        class="absolute top-1 right-1 w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-xs"
-                                    >
-                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                {{-- Çiçek Fotoğrafı ve Bilgisi --}}
+                                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                                    <div class="relative w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden shrink-0 border border-line bg-surface">
+                                        <img
+                                            src="{{ $flower['image_url'] }}"
+                                            alt="{{ $flower['name'] }}"
+                                            class="w-full h-full object-cover"
+                                            loading="lazy"
+                                        >
+                                        {{-- Seçildi Rozeti --}}
+                                        <div
+                                            x-show="(flowerCounts['{{ $key }}'] || 0) > 0"
+                                            x-cloak
+                                            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-brand-600 text-white flex items-center justify-center shadow-xs"
+                                        >
+                                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                        </div>
+                                    </div>
+
+                                    <div class="min-w-0 flex-1 space-y-1">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <h3 class="text-xs sm:text-sm font-bold text-ink">
+                                                {{ $flower['name'] }}
+                                            </h3>
+                                            <span class="text-xs font-extrabold text-brand-800 bg-brand-50 px-2 py-0.5 rounded-md border border-brand-100">
+                                                {{ number_format($flower['stem_price'], 0) }} ₺ <span class="text-[10px] text-muted font-normal">/dal</span>
+                                            </span>
+                                        </div>
+                                        <p class="text-[11px] text-muted leading-relaxed line-clamp-1 sm:line-clamp-2">
+                                            {{ $flower['description'] }}
+                                        </p>
+                                        <template x-if="(flowerCounts['{{ $key }}'] || 0) > 0">
+                                            <p class="text-[11px] font-bold text-brand-700">
+                                                Alt Toplam: <span x-text="formatMoney((flowerCounts['{{ $key }}'] || 0) * {{ $flower['stem_price'] }})"></span>
+                                            </p>
+                                        </template>
                                     </div>
                                 </div>
 
-                                {{-- Çiçek Bilgileri --}}
-                                <div class="min-w-0 flex-1 space-y-1">
-                                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5">
-                                        <h3 class="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-900 transition">
-                                            {{ $flower['name'] }}
-                                        </h3>
-                                        <span class="text-xs sm:text-sm font-extrabold text-brand-800 whitespace-nowrap">
-                                            {{ number_format($flower['stem_price'], 0) }} ₺ <span class="text-[10px] text-muted font-normal">/dal</span>
-                                        </span>
+                                {{-- Dal Adet Butonları & Stepper --}}
+                                <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                                    {{-- Gizli Input (Form Post için) --}}
+                                    <input
+                                        type="hidden"
+                                        name="flower_counts[{{ $key }}]"
+                                        :value="flowerCounts['{{ $key }}'] || 0"
+                                    >
+
+                                    {{-- Eksi Butonu --}}
+                                    <button
+                                        type="button"
+                                        @click="decrement('{{ $key }}')"
+                                        :disabled="(flowerCounts['{{ $key }}'] || 0) <= 0"
+                                        class="w-8 h-8 rounded-lg border border-line bg-surface hover:bg-white text-ink font-bold flex items-center justify-center transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                    >
+                                        -
+                                    </button>
+
+                                    {{-- Dal Sayısı Girişi --}}
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="101"
+                                        :value="flowerCounts['{{ $key }}'] || 0"
+                                        @input="setCount('{{ $key }}', $event.target.value)"
+                                        class="w-14 h-8 text-center rounded-lg border border-line text-xs font-bold text-brand-900 focus:border-brand-600 focus:ring-brand-600 bg-white"
+                                    >
+
+                                    {{-- Artı Butonu --}}
+                                    <button
+                                        type="button"
+                                        @click="increment('{{ $key }}')"
+                                        class="w-8 h-8 rounded-lg border border-line bg-surface hover:bg-white text-ink font-bold flex items-center justify-center transition cursor-pointer"
+                                    >
+                                        +
+                                    </button>
+
+                                    {{-- Hızlı Ekleme Butonları --}}
+                                    <div class="hidden sm:flex items-center gap-1 ml-1">
+                                        <button
+                                            type="button"
+                                            @click="increment('{{ $key }}', 5)"
+                                            class="px-2 py-1 rounded-md bg-surface hover:bg-brand-50 border border-line text-[10px] font-bold text-muted hover:text-brand-800 transition cursor-pointer"
+                                        >
+                                            +5
+                                        </button>
+                                        <button
+                                            type="button"
+                                            @click="increment('{{ $key }}', 10)"
+                                            class="px-2 py-1 rounded-md bg-surface hover:bg-brand-50 border border-line text-[10px] font-bold text-muted hover:text-brand-800 transition cursor-pointer"
+                                        >
+                                            +10
+                                        </button>
                                     </div>
-                                    <p class="text-[11px] text-muted leading-relaxed line-clamp-2">
-                                        {{ $flower['description'] }}
-                                    </p>
                                 </div>
-                            </label>
+                            </div>
                         @endforeach
-                    </div>
-
-                    {{-- Dal Sayısı Seçici --}}
-                    <div class="pt-4 border-t border-line space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <label for="stem_count" class="text-xs font-bold text-ink flex items-center gap-2">
-                                <span>Dal / Adet Sayısı:</span>
-                                <span class="text-[11px] font-normal text-muted">(Minimum 7 dal)</span>
-                            </label>
-                            <span class="text-sm font-extrabold text-brand-800">
-                                <span x-text="stemCount"></span> Dal
-                            </span>
-                        </div>
-
-                        {{-- Hızlı Dal Butonları --}}
-                        <div class="flex flex-wrap gap-2">
-                            <template x-for="count in [11, 21, 33, 51, 101]" :key="count">
-                                <button
-                                    type="button"
-                                    @click="stemCount = count"
-                                    class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition border cursor-pointer"
-                                    :class="stemCount === count ? 'bg-brand-600 text-white border-brand-600 shadow-xs' : 'bg-surface hover:bg-brand-50 text-ink border-line'"
-                                >
-                                    <span x-text="count + ' Dal'"></span>
-                                </button>
-                            </template>
-                        </div>
-
-                        <div class="flex items-center gap-4">
-                            <input
-                                type="range"
-                                min="7"
-                                max="101"
-                                step="2"
-                                x-model.number="stemCount"
-                                class="flex-1 accent-brand-600 cursor-pointer"
-                            >
-                            <input
-                                type="number"
-                                id="stem_count"
-                                name="stem_count"
-                                min="7"
-                                max="101"
-                                x-model.number="stemCount"
-                                class="w-18 h-9 px-2 text-center rounded-lg border border-line text-xs font-bold text-brand-900 focus:border-brand-600 focus:ring-brand-600"
-                            >
-                        </div>
                     </div>
                 </div>
 
@@ -151,7 +175,7 @@
                         <span class="w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
                         <div>
                             <h2 class="text-sm font-bold text-brand-900">Yeşillik &amp; Dolgu Seçimi</h2>
-                            <p class="text-xs text-muted">Çiçeklerin arasına hacim ve doğal zarafet katan botanik dokular</p>
+                            <p class="text-xs text-muted">Çiçeklerin arasına hacim ve doğal hava katan botanik dokular</p>
                         </div>
                     </div>
 
@@ -159,7 +183,7 @@
                         @foreach($greeneries as $key => $green)
                             <label
                                 class="relative p-3 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 group select-none"
-                                :class="greenery === '{{ $key }}' ? 'border-brand-600 bg-brand-50/40 shadow-sm ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
+                                :class="greenery === '{{ $key }}' ? 'border-brand-600 bg-brand-50/30 shadow-xs ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
                             >
                                 <input
                                     type="radio"
@@ -173,7 +197,7 @@
                                     <img
                                         src="{{ $green['image_url'] }}"
                                         alt="{{ $green['name'] }}"
-                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        class="w-full h-full object-cover"
                                         loading="lazy"
                                     >
                                     <div
@@ -214,7 +238,7 @@
                         @foreach($wrappings as $key => $wrap)
                             <label
                                 class="relative p-3 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 group select-none"
-                                :class="wrapping === '{{ $key }}' ? 'border-brand-600 bg-brand-50/40 shadow-sm ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
+                                :class="wrapping === '{{ $key }}' ? 'border-brand-600 bg-brand-50/30 shadow-xs ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
                             >
                                 <input
                                     type="radio"
@@ -228,7 +252,7 @@
                                     <img
                                         src="{{ $wrap['image_url'] }}"
                                         alt="{{ $wrap['name'] }}"
-                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        class="w-full h-full object-cover"
                                         loading="lazy"
                                     >
                                     <div
@@ -265,11 +289,11 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                         @foreach($ribbons as $key => $rib)
                             <label
                                 class="relative p-3 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3 group select-none"
-                                :class="ribbon === '{{ $key }}' ? 'border-brand-600 bg-brand-50/40 shadow-sm ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
+                                :class="ribbon === '{{ $key }}' ? 'border-brand-600 bg-brand-50/30 shadow-xs ring-1 ring-brand-600/30' : 'border-line hover:border-brand-300 bg-white'"
                             >
                                 <input
                                     type="radio"
@@ -283,7 +307,7 @@
                                     <img
                                         src="{{ $rib['image_url'] }}"
                                         alt="{{ $rib['name'] }}"
-                                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        class="w-full h-full object-cover"
                                         loading="lazy"
                                     >
                                     <div
@@ -312,47 +336,94 @@
 
             </div>
 
-            {{-- SAĞ KOLON: CANLI GÖRSEL ÖNİZLEME & FİYAT VE SEPETE EKLEME KARTI (Sticky, 4 Kolon) --}}
+            {{-- SAĞ KOLON: SEÇİLEN MALZEMELER LİSTESİ VE SİPARİŞ ÖZETİ (Sticky, 4 Kolon) --}}
             <div class="lg:col-span-4 sticky top-24 space-y-5">
                 <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-sm space-y-5">
 
-                    {{-- Canlı Buket Önizleme Görseli --}}
-                    <div class="relative aspect-4/3 rounded-xl overflow-hidden border border-line bg-surface group">
-                        <img
-                            :src="flowerImage"
-                            :alt="flowerName"
-                            class="w-full h-full object-cover transition duration-300"
-                        >
-                        {{-- Dal Sayısı Rozeti --}}
-                        <div class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-xs font-extrabold bg-white/95 text-brand-900 shadow-sm border border-line backdrop-blur-xs flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span x-text="stemCount + ' Dal'"></span>
+                    <h3 class="text-sm font-bold text-brand-900 border-b border-line pb-3 flex items-center justify-between">
+                        <span>Buketinizin Parçaları</span>
+                        <span class="text-xs font-bold text-brand-700" x-text="totalStems + ' Dal Çiçek'"></span>
+                    </h3>
+
+                    {{-- Seçilen Çiçeklerin ve Malzemelerin Görselli Listesi --}}
+                    <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
+
+                        {{-- Çiçekler --}}
+                        <div class="space-y-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-muted block">Çiçek Karışımı</span>
+                            <template x-for="item in selectedFlowersList" :key="item.key">
+                                <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-surface/70 border border-line/60">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <img :src="item.imageUrl" :alt="item.name" class="w-10 h-10 rounded-lg object-cover border border-line shrink-0">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-ink truncate" x-text="item.name"></p>
+                                            <p class="text-[11px] text-muted" x-text="item.count + ' Dal × ' + item.stemPrice + ' ₺'"></p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-extrabold text-brand-900 whitespace-nowrap" x-text="formatMoney(item.subtotal)"></span>
+                                </div>
+                            </template>
+
+                            <template x-if="selectedFlowersList.length === 0">
+                                <div class="p-3 text-center rounded-xl bg-amber-50 text-amber-800 text-xs border border-amber-200">
+                                    Henüz çiçek seçmediniz. Lütfen en az 5 dal ekleyiniz.
+                                </div>
+                            </template>
                         </div>
 
-                        {{-- Seçili Kombinasyon Etiketi --}}
-                        <div class="absolute bottom-2.5 inset-x-2.5 p-2 rounded-lg bg-black/60 text-white backdrop-blur-xs text-[11px] space-y-0.5">
-                            <div class="font-bold truncate" x-text="flowerName"></div>
-                            <div class="text-[10px] text-gray-200 truncate" x-text="wrappingName + ' • ' + ribbonName"></div>
+                        {{-- Ambalaj, Yeşillik ve Kurdele --}}
+                        <div class="space-y-2 pt-2 border-t border-line/60">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-muted block">Buket Sunumu</span>
+
+                            {{-- Yeşillik --}}
+                            <template x-if="selectedGreenery">
+                                <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-surface/70 border border-line/60">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <img :src="selectedGreenery.image_url" :alt="selectedGreenery.name" class="w-10 h-10 rounded-lg object-cover border border-line shrink-0">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-ink truncate" x-text="selectedGreenery.name"></p>
+                                            <p class="text-[11px] text-muted">Yeşillik &amp; Dolgu</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-muted whitespace-nowrap" x-text="selectedGreenery.price > 0 ? formatMoney(selectedGreenery.price) : 'Dahil'"></span>
+                                </div>
+                            </template>
+
+                            {{-- Ambalaj Kağıdı --}}
+                            <template x-if="selectedWrapping">
+                                <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-surface/70 border border-line/60">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <img :src="selectedWrapping.image_url" :alt="selectedWrapping.name" class="w-10 h-10 rounded-lg object-cover border border-line shrink-0">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-ink truncate" x-text="selectedWrapping.name"></p>
+                                            <p class="text-[11px] text-muted">Ambalaj Kağıdı</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-muted whitespace-nowrap" x-text="selectedWrapping.price > 0 ? formatMoney(selectedWrapping.price) : 'Dahil'"></span>
+                                </div>
+                            </template>
+
+                            {{-- Kurdele --}}
+                            <template x-if="selectedRibbon">
+                                <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-surface/70 border border-line/60">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <img :src="selectedRibbon.image_url" :alt="selectedRibbon.name" class="w-10 h-10 rounded-lg object-cover border border-line shrink-0">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-ink truncate" x-text="selectedRibbon.name"></p>
+                                            <p class="text-[11px] text-muted">Kurdele</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-muted whitespace-nowrap" x-text="selectedRibbon.price > 0 ? formatMoney(selectedRibbon.price) : 'Dahil'"></span>
+                                </div>
+                            </template>
                         </div>
                     </div>
 
-                    <h3 class="text-sm font-bold text-brand-900 border-b border-line pb-3 flex items-center justify-between">
-                        <span>Tasarım Özeti</span>
-                        <span class="text-xs font-semibold text-brand-700">Canlı Hesap</span>
-                    </h3>
-
-                    <div class="space-y-2.5 text-xs">
+                    {{-- Fiyat Hesap Özeti --}}
+                    <div class="pt-3 border-t border-line space-y-2 text-xs">
                         <div class="flex justify-between items-center text-muted">
-                            <span>Çiçek:</span>
-                            <span class="font-bold text-ink truncate max-w-[180px]" x-text="flowerName"></span>
-                        </div>
-                        <div class="flex justify-between items-center text-muted">
-                            <span>Dal Adedi:</span>
-                            <span class="font-bold text-ink" x-text="stemCount + ' Dal'"></span>
-                        </div>
-                        <div class="flex justify-between items-center text-muted">
-                            <span>Çiçek Tutarı:</span>
-                            <span class="font-semibold text-ink" x-text="formatMoney(stemCount * stemPrice)"></span>
+                            <span>Çiçekler Tutarı:</span>
+                            <span class="font-semibold text-ink" x-text="formatMoney(flowersTotalPrice)"></span>
                         </div>
                         <div class="flex justify-between items-center text-muted">
                             <span>Yeşillik &amp; Dolgu:</span>
@@ -373,12 +444,15 @@
                         </div>
                     </div>
 
+                    {{-- Sepete Ekle Butonu --}}
                     <button
                         type="submit"
-                        class="w-full h-13 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
+                        :disabled="totalStems < 5"
+                        class="w-full h-13 rounded-2xl font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                        :class="totalStems >= 5 ? 'bg-brand-600 hover:bg-brand-700 text-white hover:shadow-lg' : 'bg-gray-200 text-gray-500 cursor-not-allowed'"
                     >
                         <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                        <span>Özel Buketi Sepete Ekle</span>
+                        <span x-text="totalStems >= 5 ? 'Özel Buketi Sepete Ekle' : 'En Az 5 Dal Çiçek Seçiniz'"></span>
                     </button>
 
                     <div class="pt-3 border-t border-line space-y-2 text-[11px] text-muted">
@@ -401,7 +475,7 @@
         </form>
     </div>
 
-    {{-- Alpine.js Reaktif Fiyat ve Görsel Hesaplayıcı --}}
+    {{-- Alpine.js Çoklu Çiçek ve Malzeme Hesaplayıcı --}}
     <script>
         function customBouquetBuilder() {
             const flowersData = @json($flowers);
@@ -409,44 +483,103 @@
             const wrappingsData = @json($wrappings);
             const ribbonsData = @json($ribbons);
 
-            return {
-                flowerType: 'kirmizi_gul',
-                stemCount: 25,
-                greenery: 'okaliptus',
-                wrapping: 'mat_siyah',
-                ribbon: 'bordo_saten',
+            // Varsayılan olarak ilk çiçeğe 5 dal ata
+            const initialCounts = {};
+            const flowerKeys = Object.keys(flowersData);
+            flowerKeys.forEach((key, index) => {
+                initialCounts[key] = (index === 0) ? 5 : 0;
+            });
 
-                get flowerName() {
-                    return flowersData[this.flowerType]?.name || '';
+            return {
+                flowerCounts: initialCounts,
+                greenery: Object.keys(greeneriesData)[0] || 'okaliptus',
+                wrapping: Object.keys(wrappingsData)[0] || 'mat_siyah',
+                ribbon: ('beyaz_saten' in ribbonsData) ? 'beyaz_saten' : (Object.keys(ribbonsData)[0] || 'bordo_saten'),
+
+                increment(key, delta = 1) {
+                    const current = this.flowerCounts[key] || 0;
+                    this.flowerCounts[key] = Math.max(0, Math.min(101, current + delta));
                 },
-                get flowerImage() {
-                    return flowersData[this.flowerType]?.image_url || '{{ asset('images/logo.png') }}';
+
+                decrement(key, delta = 1) {
+                    const current = this.flowerCounts[key] || 0;
+                    this.flowerCounts[key] = Math.max(0, current - delta);
                 },
-                get stemPrice() {
-                    return flowersData[this.flowerType]?.stem_price || 0;
+
+                setCount(key, value) {
+                    const num = parseInt(value, 10);
+                    this.flowerCounts[key] = isNaN(num) ? 0 : Math.max(0, Math.min(101, num));
                 },
-                get greeneryName() {
-                    return greeneriesData[this.greenery]?.name || '';
+
+                get totalStems() {
+                    let sum = 0;
+                    for (const key in this.flowerCounts) {
+                        sum += (this.flowerCounts[key] || 0);
+                    }
+                    return sum;
                 },
+
+                get primaryFlowerKey() {
+                    for (const key in this.flowerCounts) {
+                        if ((this.flowerCounts[key] || 0) > 0) {
+                            return key;
+                        }
+                    }
+                    return flowerKeys[0] || 'kirmizi_gul';
+                },
+
+                get selectedFlowersList() {
+                    const list = [];
+                    for (const key in this.flowerCounts) {
+                        const count = this.flowerCounts[key] || 0;
+                        if (count > 0 && flowersData[key]) {
+                            list.push({
+                                key: key,
+                                name: flowersData[key].name,
+                                count: count,
+                                stemPrice: flowersData[key].stem_price,
+                                subtotal: count * flowersData[key].stem_price,
+                                imageUrl: flowersData[key].image_url
+                            });
+                        }
+                    }
+                    return list;
+                },
+
+                get selectedGreenery() {
+                    return greeneriesData[this.greenery] || null;
+                },
+
+                get selectedWrapping() {
+                    return wrappingsData[this.wrapping] || null;
+                },
+
+                get selectedRibbon() {
+                    return ribbonsData[this.ribbon] || null;
+                },
+
+                get flowersTotalPrice() {
+                    let sum = 0;
+                    for (const item of this.selectedFlowersList) {
+                        sum += item.subtotal;
+                    }
+                    return sum;
+                },
+
                 get greeneryPrice() {
-                    return greeneriesData[this.greenery]?.price || 0;
+                    return this.selectedGreenery?.price || 0;
                 },
-                get wrappingName() {
-                    return wrappingsData[this.wrapping]?.name || '';
-                },
+
                 get wrappingPrice() {
-                    return wrappingsData[this.wrapping]?.price || 0;
+                    return this.selectedWrapping?.price || 0;
                 },
-                get ribbonName() {
-                    return ribbonsData[this.ribbon]?.name || '';
-                },
+
                 get ribbonPrice() {
-                    return ribbonsData[this.ribbon]?.price || 0;
+                    return this.selectedRibbon?.price || 0;
                 },
 
                 calculateTotal() {
-                    const flowerTotal = this.stemCount * this.stemPrice;
-                    return flowerTotal + this.greeneryPrice + this.wrappingPrice + this.ribbonPrice;
+                    return this.flowersTotalPrice + this.greeneryPrice + this.wrappingPrice + this.ribbonPrice;
                 },
 
                 formatMoney(amount) {
