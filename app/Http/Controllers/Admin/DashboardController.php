@@ -71,8 +71,8 @@ class DashboardController extends Controller
         // Katalog ve Atölye Özetleri
         $productCount = Product::count();
         $bouquetItemCount = CustomBouquetItem::where('is_active', true)->count();
-        $pendingReviewsCount = Review::where('is_approved', false)->count();
-        $totalReviewsCount = Review::where('is_approved', true)->count();
+        $pendingReviewsCount = Review::where('is_active', false)->count();
+        $totalReviewsCount = Review::where('is_active', true)->count();
         $customerCount = User::where('role', 'customer')->count();
         $minBouquetStems = (int) Setting::getValue('custom_bouquet_min_stems', 5);
 
