@@ -607,7 +607,7 @@ Elma, muz gibi olgunlaşan meyveler çevreye 'etilen gazı' yayar. Bu gaz çiçe
 
 ### 5. Deste Çiçekçilik Taze Çiçek Besini
 Buketimizle birlikte gönderilen çiçek besinini ilk vazo suyuna karıştırarak çiçeklerinizin beslenmesini sağlayabilirsiniz.",
-                'image_url' => 'storage/products/p01_101_kirmizi_gul_card.webp',
+                'image_url' => 'storage/products/15-adetli-gul-buketi-ayicikli_1_card.webp',
                 'read_time' => '4 dk',
                 'meta_title' => 'Güllerin Ömrünü Uzatmanın 5 Püf Noktası | Deste Çiçekçilik Aksaray',
                 'meta_description' => 'Gül buketinizin vazo ömrünü uzatmanın yolları. Çiçekçi ustasından sap kesimi, su değişimi ve bakım tavsiyeleri.',
@@ -621,7 +621,7 @@ Buketimizle birlikte gönderilen çiçek besinini ilk vazo suyuna karıştırara
                 'category' => 'Aksaray Rehberi',
                 'summary' => "Aksaray içi hastane, üniversite, organize sanayi ve ilçelere aynı gün güvenilir çiçek siparişi verirken bilmeniz gerekenler.",
                 'content' => "## Aksaray'da Güvenilir Yerel Çiçekçi Deneyimi
-İnternet üzerinden verilen çiçek siparişlerinde en büyük endişe, sitede görülen görsel ile alıcıya giden çiçeğin uyuşmamasıdır. Deste Çiçekçilik olarak bu endişeyi **Fotoğraf Onaylı Teslimat** sistemi ile tamamen ortadan kaldırıyoruz.
+İnternet üzerinden verilen çiçek siparişlerinde en büyük endişe, sitede görülen görsel ile alıcıya giden çiçiğin uyuşmamasıdır. Deste Çiçekçilik olarak bu endişeyi **Fotoğraf Onaylı Teslimat** sistemi ile tamamen ortadan kaldırıyoruz.
 
 ### Hangi Bölgelere Aynı Gün Teslimat Var?
 - **Merkez Mahalleler (45-60 Dk):** Taşpazar, Paşacık, Hacılar Harmanı, Meydan, Ereğlikapı, Pamucak.
@@ -631,7 +631,7 @@ Buketimizle birlikte gönderilen çiçek besinini ilk vazo suyuna karıştırara
 
 ### Sipariş Verirken Nelere Dikkat Edilmeli?
 Alıcının telefon numarasını ve mahalle bilgisini doğru girmek, kuryemizin alıcıyı bulmasını ve sürprizinizin bozulmamasını sağlar.",
-                'image_url' => 'storage/products/p05_vazoda_lilyum_gul_card.webp',
+                'image_url' => 'storage/products/karisik-buket-1_1_card.webp',
                 'read_time' => '5 dk',
                 'meta_title' => 'Aksaray Aynı Gün Çiçek Siparişi Nasıl Verilir? | Deste Çiçekçilik',
                 'meta_description' => 'Aksaray merkez ve ilçelerine aynı gün taze çiçek gönderimi. Fotoğraf onayı ve hızlı kurye avantajları.',
@@ -655,7 +655,7 @@ Orkide aydınlık ortamı çok sever ancak cam arkasından gelen dik öğle gün
 
 ### Çiçekler Döküldükten Sonra Ne Yapmalı?
 Çiçekler döküldükten sonra sap sararmadıysa dipten itibaren 3. boğumun (gözün) 1 cm üzerinden verev kesiniz. Buradan birkaç ay sonra yeni çiçek sürgünü verecektir.",
-                'image_url' => 'storage/products/p11_beyaz_orkide_cift_card.webp',
+                'image_url' => 'storage/products/cift-dalli-asil-phalaenopsis-orkide_1_card.webp',
                 'read_time' => '6 dk',
                 'meta_title' => 'Evde Kolay Orkide Bakımı ve Çiçek Açtırma | Deste Çiçekçilik',
                 'meta_description' => 'Orkide nasıl sulanır, kökleri neden çürür? Deste Çiçekçilik ustasından orkide bakım rehberi.',
@@ -681,7 +681,7 @@ Aksaray ve Anadolu kültüründe kız isteme çiçeği için en prestijli format
 
 ### Çikolata ile Uyum
 Çiçeğin tül ve kurdele rengi ile çikolata tepsisinin süslemesi birbirine uyumlu olmalıdır. Deste Çiçekçilik atölyesinde isteme çiçeğinizi teslim alırken çikolatanızı da getirirseniz aynı tonlarda uyumlu kurdele süslemesini hediye olarak yapıyoruz.",
-                'image_url' => 'storage/products/p18_gondol_isteme_cicegi_card.webp',
+                'image_url' => 'storage/products/pembe-karisik-buket_1_card.webp',
                 'read_time' => '5 dk',
                 'meta_title' => 'Kız İsteme Çiçeği Nasıl Seçilir? Gül Sayıları ve Gelenekler | Deste Çiçekçilik',
                 'meta_description' => 'Söz ve nişan için çiçek rehberi. Gondol çiçek modelleri ve gül adeti anlamları.',
@@ -705,7 +705,7 @@ Eski saksıdan yalnızca 1-2 boy (çap olarak 3-5 cm) büyük saksı seçiniz. �
 
 ### Drenaj Delikleri Hayatidir
 Saksının altının delik olması fazla suyun tahliyesi için şarttır. Tabanına 2 parmak kil bilyesi veya ponza taşı koymak bitkinizin ömrünü iki katına çıkarır.",
-                'image_url' => 'storage/products/p13_baris_cicegi_saksi_card.webp',
+                'image_url' => 'storage/products/benjamin-salon-bitkisi_1_card.webp',
                 'read_time' => '4 dk',
                 'meta_title' => 'Saksı ve Toprak Değişimi Rehberi | Deste Çiçekçilik',
                 'meta_description' => 'Ev bitkilerinde toprak değişimi ne zaman yapılır? Çiçekçi ustasından toprak hazırlama ipuçları.',

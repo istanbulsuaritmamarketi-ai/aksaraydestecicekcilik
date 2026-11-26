@@ -14,6 +14,8 @@ use Database\Seeders\CatalogFoundationSeeder;
 use Database\Seeders\CoreFoundationSeeder;
 use Database\Seeders\RealCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PhaseEightCatalogSeoLegalTest extends TestCase
@@ -211,9 +213,13 @@ class PhaseEightCatalogSeoLegalTest extends TestCase
         $this->patch(route('admin.reviews.toggle', $review));
         $this->assertFalse($review->fresh()->is_active);
 
-        // Blog listeleme ve oluşturma
+        // Blog listeleme, oluşturma ve görsel yükleme
+        Storage::fake('public');
+
         $blogIndex = $this->get(route('admin.blog.index'));
         $blogIndex->assertStatus(200);
+
+        $fakeImage = UploadedFile::fake()->image('aksaray_cicek.jpg', 600, 400);
 
         $createBlogResponse = $this->post(route('admin.blog.store'), [
             'title' => 'Aksaray Çiçek Bakımı Özel Tüyoları',
@@ -221,9 +227,46 @@ class PhaseEightCatalogSeoLegalTest extends TestCase
             'summary' => 'Aksaray iklimine özel çiçek bakım tüyoları.',
             'content' => 'Aksaray kışında evdeki salon çiçeklerinizi kaloriferden uzak tutunuz.',
             'read_time' => '3 dk',
+            'image' => $fakeImage,
             'is_published' => 1,
         ]);
         $createBlogResponse->assertRedirect(route('admin.blog.index'));
         $this->assertDatabaseHas('blog_posts', ['title' => 'Aksaray Çiçek Bakımı Özel Tüyoları']);
+
+        $newPost = BlogPost::where('title', 'Aksaray Çiçek Bakımı Özel Tüyoları')->first();
+        $this->assertNotNull($newPost->image_url);
+        $this->assertStringStartsWith('storage/blog/', $newPost->image_url);
+
+        // Edit sayfası ve görsel güncelleme
+        $editResponse = $this->get(route('admin.blog.edit', $newPost));
+        $editResponse->assertStatus(200);
+        $editResponse->assertSee('Kapak Görseli');
+
+        // Görseli güncelleme (yeni dosya ile)
+        $updatedFakeImage = UploadedFile::fake()->image('aksaray_yeni.webp', 800, 600);
+        $updateResponse = $this->put(route('admin.blog.update', $newPost), [
+            'title' => 'Aksaray Çiçek Bakımı Özel Tüyoları (Güncel)',
+            'category' => 'Bakım Rehberi',
+            'summary' => 'Güncellenmiş özet.',
+            'content' => 'Güncellenmiş içerik metni.',
+            'read_time' => '4 dk',
+            'image' => $updatedFakeImage,
+            'is_published' => 1,
+        ]);
+        $updateResponse->assertRedirect(route('admin.blog.index'));
+        $this->assertEquals('Aksaray Çiçek Bakımı Özel Tüyoları (Güncel)', $newPost->fresh()->title);
+
+        // Görseli kaldırma testi
+        $removeImageResponse = $this->put(route('admin.blog.update', $newPost), [
+            'title' => 'Aksaray Çiçek Bakımı Özel Tüyoları (Güncel)',
+            'category' => 'Bakım Rehberi',
+            'summary' => 'Güncellenmiş özet.',
+            'content' => 'Güncellenmiş içerik metni.',
+            'read_time' => '4 dk',
+            'remove_image' => 1,
+            'is_published' => 1,
+        ]);
+        $removeImageResponse->assertRedirect(route('admin.blog.index'));
+        $this->assertNull($newPost->fresh()->image_url);
     }
 }

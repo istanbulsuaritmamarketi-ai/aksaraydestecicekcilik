@@ -21,6 +21,7 @@
         <table class="w-full text-left text-xs">
             <thead class="bg-[#f7f9f6] text-[#59645b] font-semibold border-b border-[#e5e9e4]">
                 <tr>
+                    <th class="py-3 px-4 w-16">Görsel</th>
                     <th class="py-3 px-4">Başlık &amp; Kategori</th>
                     <th class="py-3 px-4">Okunma / Süre</th>
                     <th class="py-3 px-4">Tarih</th>
@@ -31,6 +32,15 @@
             <tbody class="divide-y divide-[#eef1ed]">
                 @foreach($posts as $post)
                     <tr class="hover:bg-[#fafbfa]">
+                        <td class="py-3 px-4">
+                            @if($post->image_url)
+                                <img src="{{ asset($post->image_url) }}" alt="{{ $post->title }}" class="w-12 h-12 object-cover rounded-lg border border-[#e5e9e4] shadow-2xs">
+                            @else
+                                <div class="w-12 h-12 rounded-lg bg-[#f0f4f0] text-brand-700 flex items-center justify-center text-[10px] font-bold border border-[#e5e9e4]">
+                                    Yok
+                                </div>
+                            @endif
+                        </td>
                         <td class="py-3 px-4">
                             <span class="font-bold text-[#18201a] block text-sm">{{ $post->title }}</span>
                             <span class="text-[11px] text-[#59645b]">{{ $post->category }} • /blog/{{ $post->slug }}</span>

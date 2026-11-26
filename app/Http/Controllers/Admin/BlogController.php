@@ -7,6 +7,7 @@ use App\Models\BlogPost;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class BlogController extends Controller
@@ -31,11 +32,18 @@ class BlogController extends Controller
             'summary' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string'],
             'read_time' => ['nullable', 'string', 'max:20'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
             'image_url' => ['nullable', 'string', 'max:255'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'is_published' => ['nullable', 'boolean'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('blog', 'public');
+            $validated['image_url'] = 'storage/' . $path;
+        }
+        unset($validated['image']);
 
         $validated['slug'] = Str::slug($validated['title']);
         $validated['is_published'] = $request->boolean('is_published', true);
@@ -59,11 +67,32 @@ class BlogController extends Controller
             'summary' => ['nullable', 'string', 'max:500'],
             'content' => ['required', 'string'],
             'read_time' => ['nullable', 'string', 'max:20'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:5120'],
             'image_url' => ['nullable', 'string', 'max:255'],
+            'remove_image' => ['nullable', 'boolean'],
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'is_published' => ['nullable', 'boolean'],
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($blog->image_url && str_starts_with($blog->image_url, 'storage/blog/')) {
+                $oldPath = str_replace('storage/', '', $blog->image_url);
+                Storage::disk('public')->delete($oldPath);
+            }
+            $path = $request->file('image')->store('blog', 'public');
+            $validated['image_url'] = 'storage/' . $path;
+        } elseif ($request->boolean('remove_image')) {
+            if ($blog->image_url && str_starts_with($blog->image_url, 'storage/blog/')) {
+                $oldPath = str_replace('storage/', '', $blog->image_url);
+                Storage::disk('public')->delete($oldPath);
+            }
+            $validated['image_url'] = null;
+        } elseif ($request->filled('image_url')) {
+            $validated['image_url'] = $request->input('image_url');
+        }
+
+        unset($validated['image'], $validated['remove_image']);
 
         $validated['is_published'] = $request->boolean('is_published', true);
 
