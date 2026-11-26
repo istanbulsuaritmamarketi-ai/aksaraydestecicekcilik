@@ -1,6 +1,6 @@
 -- ========================================================
 -- Deste Çiçekçilik — Canlı Hosting phpMyAdmin SQL İçe Aktarım
--- Tarih: 2026-11-21 13:20:42
+-- Tarih: 2026-11-26 07:32:35
 -- ========================================================
 
 SET FOREIGN_KEY_CHECKS=0;
@@ -194,7 +194,7 @@ INSERT INTO `blog_posts` (`id`, `title`, `slug`, `category`, `summary`, `content
 -- --------------------------------------------------------
 -- Tablo verileri: custom_bouquet_items
 -- --------------------------------------------------------
-INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (1, 'flower', 'kirmizi_gul', 'Ekvador Kırmızı Gül', 45, 'İthal iri goncalı kadife kırmızı güller', '#9e1f1f', 1, 1, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/flower_kirmizi_gul.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
+INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (1, 'flower', 'kirmizi_gul', 'Ekvador Kırmızı Gül', 45, 'İthal iri goncalı kadife kırmızı güller', '#9e1f1f', 1, 1, '2026-11-20 16:38:33', '2026-11-26 07:20:27', 'bouquet/01M8BBM7T3JPHTCXHZ4GWXS8ER.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
 INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (2, 'flower', 'beyaz_gul', 'Saf Beyaz Gül', 45, 'Zarafetin ve masumiyetin sembolü beyaz güller', '#ffffff', 1, 2, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/flower_beyaz_gul.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
 INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (3, 'flower', 'pembe_gul', 'Pudra Pembe Gül', 45, 'Romantik ve zarif pudra tonlarında güller', '#f472b6', 1, 3, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/flower_pembe_gul.webp') ON DUPLICATE KEY UPDATE `id`=`id`;
 INSERT INTO `custom_bouquet_items` (`id`, `type`, `key`, `name`, `price`, `description`, `color_code`, `is_active`, `sort_order`, `created_at`, `updated_at`, `image_path`) VALUES (4, 'flower', 'kir_cicekleri', 'Kır Çiçekleri & Papatya Karışımı', 30, 'Taptaze mevsim kır çiçekleri ve papatyalar', '#facc15', 1, 4, '2026-11-20 16:38:33', '2026-11-20 17:08:44', 'bouquet/flower_kir_cicekleri.webp') ON DUPLICATE KEY UPDATE `id`=`id`;

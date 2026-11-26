@@ -21,7 +21,20 @@ class CustomBouquetItemController extends Controller
             ->get()
             ->groupBy('type');
 
-        return view('admin.custom_bouquet.index', compact('items'));
+        $minStems = (int) \App\Models\Setting::getValue('custom_bouquet_min_stems', 5);
+
+        return view('admin.custom_bouquet.index', compact('items', 'minStems'));
+    }
+
+    public function updateMinStems(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'min_stems' => ['required', 'integer', 'min:1', 'max:101'],
+        ]);
+
+        \App\Models\Setting::setValue('custom_bouquet_min_stems', (string) $validated['min_stems'], 'bouquet', 'number');
+
+        return back()->with('status', "Buket tasarımı için minimum dal adedi {$validated['min_stems']} olarak güncellendi.");
     }
 
     public function store(Request $request, ImageService $imageService): RedirectResponse

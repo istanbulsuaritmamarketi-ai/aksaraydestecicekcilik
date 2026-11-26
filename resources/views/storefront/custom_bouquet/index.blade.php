@@ -55,10 +55,10 @@
 
                         {{-- Toplam Dal Sayacı Rozeti --}}
                         <div class="flex items-center gap-2 self-start sm:self-auto px-3.5 py-1.5 rounded-xl border transition"
-                             :class="totalStems >= 5 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'">
-                            <span class="w-2 h-2 rounded-full" :class="totalStems >= 5 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'"></span>
+                             :class="totalStems >= minStems ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'">
+                            <span class="w-2 h-2 rounded-full" :class="totalStems >= minStems ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'"></span>
                             <span class="text-xs font-extrabold" x-text="'Seçilen: ' + totalStems + ' Dal'"></span>
-                            <span class="text-[10px] text-muted font-normal">(Min. 5 dal)</span>
+                            <span class="text-[10px] text-muted font-normal" x-text="'(Min. ' + minStems + ' dal)'"></span>
                         </div>
                     </div>
 
@@ -365,8 +365,7 @@
                             </template>
 
                             <template x-if="selectedFlowersList.length === 0">
-                                <div class="p-3 text-center rounded-xl bg-amber-50 text-amber-800 text-xs border border-amber-200">
-                                    Henüz çiçek seçmediniz. Lütfen en az 5 dal ekleyiniz.
+                                <div class="p-3 text-center rounded-xl bg-amber-50 text-amber-800 text-xs border border-amber-200" x-text="'Henüz çiçek seçmediniz. Lütfen en az ' + minStems + ' dal ekleyiniz.'">
                                 </div>
                             </template>
                         </div>
@@ -447,12 +446,12 @@
                     {{-- Sepete Ekle Butonu --}}
                     <button
                         type="submit"
-                        :disabled="totalStems < 5"
+                        :disabled="totalStems < minStems"
                         class="w-full h-13 rounded-2xl font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
-                        :class="totalStems >= 5 ? 'bg-brand-600 hover:bg-brand-700 text-white hover:shadow-lg' : 'bg-gray-200 text-gray-500 cursor-not-allowed'"
+                        :class="totalStems >= minStems ? 'bg-brand-600 hover:bg-brand-700 text-white hover:shadow-lg' : 'bg-gray-200 text-gray-500 cursor-not-allowed'"
                     >
                         <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                        <span x-text="totalStems >= 5 ? 'Özel Buketi Sepete Ekle' : 'En Az 5 Dal Çiçek Seçiniz'"></span>
+                        <span x-text="totalStems >= minStems ? 'Özel Buketi Sepete Ekle' : 'En Az ' + minStems + ' Dal Çiçek Seçiniz'"></span>
                     </button>
 
                     <div class="pt-3 border-t border-line space-y-2 text-[11px] text-muted">
@@ -482,15 +481,17 @@
             const greeneriesData = @json($greeneries);
             const wrappingsData = @json($wrappings);
             const ribbonsData = @json($ribbons);
+            const minStems = {{ $minStems ?? 5 }};
 
-            // Varsayılan olarak ilk çiçeğe 5 dal ata
+            // Varsayılan olarak ilk çiçeğe minStems kadar dal ata
             const initialCounts = {};
             const flowerKeys = Object.keys(flowersData);
             flowerKeys.forEach((key, index) => {
-                initialCounts[key] = (index === 0) ? 5 : 0;
+                initialCounts[key] = (index === 0) ? minStems : 0;
             });
 
             return {
+                minStems: minStems,
                 flowerCounts: initialCounts,
                 greenery: Object.keys(greeneriesData)[0] || 'okaliptus',
                 wrapping: Object.keys(wrappingsData)[0] || 'mat_siyah',

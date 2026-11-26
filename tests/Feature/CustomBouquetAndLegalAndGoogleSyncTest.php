@@ -240,4 +240,46 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
         $successGet->assertSee('Ziraat Bankası');
         $successGet->assertSee('TR12 0001 0002 0003 0004 0005 06');
     }
+
+    public function test_admin_can_update_custom_bouquet_min_stems_and_storefront_reflects_it(): void
+    {
+        // 1. Admin minimum dal adedini 7 olarak günceller
+        $postRes = $this->actingAs($this->admin)->post(route('admin.custom_bouquet.min_stems'), [
+            'min_stems' => 7,
+        ]);
+        $postRes->assertStatus(302);
+        $this->assertEquals('7', Setting::getValue('custom_bouquet_min_stems'));
+
+        // 2. Vitrinde Kendi Buketini Tasarla sayfası Min. 7 dal şartını göstermeli ve sade WhatsApp butonunu içermeli
+        $pageRes = $this->get(route('custom_bouquet.index'));
+        $pageRes->assertStatus(200);
+        $pageRes->assertSee('minStems = 7', false);
+        $pageRes->assertSee("WhatsApp'tan Ulaş", false);
+
+        // 3. Alt bilgide (footer) vergi/mersis alt şeridi gösterilmemeli
+        $pageRes->assertDontSee('MERSİS:');
+        $pageRes->assertDontSee('Sicil No:');
+
+        // 4. Müşteri 5 dal seçtiğinde 7\'den az olduğu için hata almalı
+        $cartPost = $this->post(route('custom_bouquet.store'), [
+            'flower_counts' => [
+                'kirmizi_gul' => 5,
+            ],
+            'greenery' => 'okaliptus',
+            'wrapping' => 'mat_siyah',
+            'ribbon' => 'bordo_saten',
+        ]);
+        $cartPost->assertSessionHasErrors('flower_counts');
+
+        // 5. 7 dal seçtiğinde başarıyla sepete eklenmeli
+        $validPost = $this->post(route('custom_bouquet.store'), [
+            'flower_counts' => [
+                'kirmizi_gul' => 7,
+            ],
+            'greenery' => 'okaliptus',
+            'wrapping' => 'mat_siyah',
+            'ribbon' => 'bordo_saten',
+        ]);
+        $validPost->assertRedirect(route('cart.index'));
+    }
 }

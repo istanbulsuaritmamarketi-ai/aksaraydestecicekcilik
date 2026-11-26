@@ -138,15 +138,28 @@
                 <p class="text-xs text-[#59645b]">Online ödeme ağ geçidi ve sipariş limitleri</p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
-                    <label for="min_order_amount" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Genel Min. Sepet Tutarı (₺)</label>
+                    <label for="min_order_amount" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Genel Min. Sepet (₺)</label>
                     <input
                         type="number"
                         step="0.01"
                         id="min_order_amount"
                         name="min_order_amount"
                         value="{{ old('min_order_amount', $settings['min_order_amount'] ?? '250.00') }}"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm font-semibold text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                    >
+                </div>
+
+                <div>
+                    <label for="custom_bouquet_min_stems" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Buket Min. Dal Adedi</label>
+                    <input
+                        type="number"
+                        id="custom_bouquet_min_stems"
+                        name="custom_bouquet_min_stems"
+                        min="1"
+                        max="101"
+                        value="{{ old('custom_bouquet_min_stems', $settings['custom_bouquet_min_stems'] ?? '5') }}"
                         class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm font-semibold text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
                     >
                 </div>

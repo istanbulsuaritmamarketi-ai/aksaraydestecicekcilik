@@ -55,6 +55,7 @@ class SettingController extends Controller
             'google_maps_embed',
             'google_place_id',
             'google_places_api_key',
+            'custom_bouquet_min_stems',
         ];
 
         foreach ($allowed as $key) {

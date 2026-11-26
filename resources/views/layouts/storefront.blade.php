@@ -388,18 +388,13 @@
     {{-- Masaüstü WhatsApp Yüzen Aksiyon Butonu --}}
     <aside class="hidden md:block fixed bottom-6 right-6 z-40">
         <a
-            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, Aksaray çiçek siparişi vermek istiyorum.') }}"
+            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
             target="_blank"
             rel="noopener"
-            class="group h-12 pl-4 pr-5 rounded-full bg-brand-900 text-white shadow-xl hover:bg-brand-800 transition flex items-center gap-3 border border-white/10"
+            class="group h-12 px-5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-xl hover:shadow-2xl transition-all duration-200 flex items-center gap-2.5 font-bold text-xs"
         >
-            <div class="w-7 h-7 rounded-full bg-leaf-500 text-white flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-            </div>
-            <div class="text-left">
-                <p class="text-[10px] font-semibold text-leaf-500 uppercase tracking-wider">Aksaray Butik Çiçek</p>
-                <p class="text-xs font-bold leading-none">Ustaya Danış &amp; Sipariş</p>
-            </div>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            <span>WhatsApp'tan Ulaş</span>
         </a>
     </aside>
 
@@ -501,20 +496,6 @@
                         @endif
                     </div>
                 </div>
-
-                @if(!empty($siteSettings['tax_office']) || !empty($siteSettings['mersis_number']))
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/40 pt-2 border-t border-white/5">
-                        @if(!empty($siteSettings['tax_office']))
-                            <span>VD: {{ $siteSettings['tax_office'] }} @if(!empty($siteSettings['tax_number'])) (VN: {{ $siteSettings['tax_number'] }}) @endif</span>
-                        @endif
-                        @if(!empty($siteSettings['mersis_number']))
-                            <span>MERSİS: {{ $siteSettings['mersis_number'] }}</span>
-                        @endif
-                        @if(!empty($siteSettings['trade_registry_number']))
-                            <span>Sicil No: {{ $siteSettings['trade_registry_number'] }}</span>
-                        @endif
-                    </div>
-                @endif
             </div>
         </div>
     </footer>

@@ -136,6 +136,7 @@ Route::middleware(['auth', 'role:admin'])
 
         // Kendi Buketini Tasarla Bileşenleri (Mezat Stoğu & Dal Fiyatı)
         Route::get('custom-bouquet', [CustomBouquetItemController::class, 'index'])->name('custom_bouquet.index');
+        Route::post('custom-bouquet/min-stems', [CustomBouquetItemController::class, 'updateMinStems'])->name('custom_bouquet.min_stems');
         Route::post('custom-bouquet', [CustomBouquetItemController::class, 'store'])->name('custom_bouquet.store');
         Route::put('custom-bouquet/{item}', [CustomBouquetItemController::class, 'update'])->name('custom_bouquet.update');
         Route::patch('custom-bouquet/{item}/toggle', [CustomBouquetItemController::class, 'toggle'])->name('custom_bouquet.toggle');

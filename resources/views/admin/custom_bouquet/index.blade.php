@@ -46,6 +46,42 @@
         </button>
     </div>
 
+    {{-- Minimum Dal Adedi Ayar Kartı --}}
+    <div class="bg-white p-4 rounded-2xl border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0">
+                🌱
+            </span>
+            <div>
+                <h4 class="text-xs font-bold text-ink">Buket Tasarımı Minimum Dal Şartı</h4>
+                <p class="text-[11px] text-muted">Müşterinin buket oluştururken seçmesi gereken minimum toplam çiçek dal sayısı.</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('admin.custom_bouquet.min_stems') }}" class="flex items-center gap-2 shrink-0">
+            @csrf
+            <div class="flex items-center gap-2 bg-surface px-3 py-1.5 rounded-xl border border-line">
+                <label for="min_stems" class="text-xs font-bold text-muted whitespace-nowrap">Min. Dal:</label>
+                <input
+                    type="number"
+                    id="min_stems"
+                    name="min_stems"
+                    min="1"
+                    max="101"
+                    value="{{ $minStems ?? 5 }}"
+                    required
+                    class="w-16 h-8 text-center rounded-lg border border-line bg-white text-xs font-bold text-brand-900 focus:border-brand-600 focus:ring-brand-600"
+                >
+            </div>
+            <button
+                type="submit"
+                class="h-9 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition cursor-pointer"
+            >
+                Kaydet
+            </button>
+        </form>
+    </div>
+
     {{-- Kategori Sekmeleri (Tabs) --}}
     <div class="flex items-center gap-2 border-b border-line overflow-x-auto pb-2">
         <button

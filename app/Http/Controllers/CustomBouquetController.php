@@ -206,11 +206,14 @@ class CustomBouquetController extends Controller
             abort(404, 'Kendi buketini tasarla modülü şu anda aktif değildir.');
         }
 
+        $minStems = (int) \App\Models\Setting::getValue('custom_bouquet_min_stems', 5);
+
         return view('storefront.custom_bouquet.index', [
             'flowers' => self::getFlowerOptions(),
             'greeneries' => self::getGreeneryOptions(),
             'wrappings' => self::getWrappingOptions(),
             'ribbons' => self::getRibbonOptions(),
+            'minStems' => $minStems,
         ]);
     }
 
@@ -224,6 +227,7 @@ class CustomBouquetController extends Controller
         $greeneries = self::getGreeneryOptions();
         $wrappings = self::getWrappingOptions();
         $ribbons = self::getRibbonOptions();
+        $minStems = (int) \App\Models\Setting::getValue('custom_bouquet_min_stems', 5);
 
         // 1. Çoklu Çiçek Seçimi (Örn: 5 Gül, 3 Lilyum)
         if ($request->has('flower_counts') && is_array($request->input('flower_counts'))) {
@@ -254,8 +258,8 @@ class CustomBouquetController extends Controller
                 }
             }
 
-            if ($totalStems < 5) {
-                return back()->withErrors(['flower_counts' => 'Buketinizin hazırlanabilmesi için lütfen en az 5 dal çiçek seçiniz.'])->withInput();
+            if ($totalStems < $minStems) {
+                return back()->withErrors(['flower_counts' => "Buketinizin hazırlanabilmesi için lütfen en az {$minStems} dal çiçek seçiniz."])->withInput();
             }
 
             $validated = $request->validate([

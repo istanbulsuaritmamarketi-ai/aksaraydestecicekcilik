@@ -746,6 +746,7 @@ Saksının altının delik olması fazla suyun tahliyesi için şarttır. Taban�
             ['key' => 'google_maps_embed', 'value' => '', 'group' => 'contact', 'type' => 'textarea'],
             ['key' => 'google_place_id', 'value' => '', 'group' => 'google', 'type' => 'text'],
             ['key' => 'google_places_api_key', 'value' => '', 'group' => 'google', 'type' => 'text'],
+            ['key' => 'custom_bouquet_min_stems', 'value' => '5', 'group' => 'bouquet', 'type' => 'number'],
         ];
 
         foreach ($settings as $s) {
