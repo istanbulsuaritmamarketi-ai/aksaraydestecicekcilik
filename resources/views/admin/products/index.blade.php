@@ -98,7 +98,7 @@
                         <tr class="hover:bg-[#fafbfa]">
                             <td class="py-3 px-4">
                                 <img
-                                    src="{{ $product->primary_image_thumb }}"
+                                    src="{{ $product->primary_image_thumb ?: $product->image_url }}"
                                     alt="{{ $product->name }}"
                                     class="w-12 h-12 rounded-lg object-cover bg-[#f7f9f6] border border-[#e5e9e4]"
                                     loading="lazy"

@@ -75,7 +75,8 @@ class ProductController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
-            'images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'images' => ['nullable'],
+            'images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:10240'],
             'variants' => ['nullable', 'array'],
             'variants.*.name' => ['required_with:variants', 'string', 'max:100'],
             'variants.*.price_difference' => ['required_with:variants', 'numeric'],
@@ -84,13 +85,16 @@ class ProductController extends Controller
             'name.required' => 'Ürün adı zorunludur.',
             'base_price.required' => 'Satış fiyatı zorunludur.',
             'campaign_price.lt' => 'Kampanya fiyatı normal satış fiyatından düşük olmalıdır.',
+            'images.*.image' => 'Yüklenen dosya geçerli bir resim formatında olmalıdır.',
+            'images.*.mimes' => 'Yüklenen görsel JPEG, PNG veya WebP formatında olmalıdır.',
+            'images.*.max' => 'Yüklenen görsel en fazla 10 MB olabilir.',
         ]);
 
         DB::transaction(function () use ($request, $validated) {
             $product = Product::create([
                 'category_id' => $validated['category_id'],
                 'name' => $validated['name'],
-                'slug' => $validated['slug'] ?: Str::slug($validated['name']),
+                'slug' => ! empty($validated['slug'] ?? null) ? $validated['slug'] : Str::slug($validated['name']),
                 'summary' => $validated['summary'] ?? null,
                 'description' => $validated['description'] ?? null,
                 'care_tips' => $validated['care_tips'] ?? null,
@@ -105,8 +109,15 @@ class ProductController extends Controller
 
             // Çoklu Fotoğraf İşleme (Otomatik WebP 3 Boyut)
             if ($request->hasFile('images')) {
+                $files = $request->file('images');
+                if (! is_array($files)) {
+                    $files = [$files];
+                }
                 $isFirst = true;
-                foreach ($request->file('images') as $idx => $file) {
+                foreach ($files as $idx => $file) {
+                    if (! $file || ! $file->isValid()) {
+                        continue;
+                    }
                     $paths = $this->imageService->processProductImage($file, 'products');
                     ProductImage::create([
                         'product_id' => $product->id,
@@ -167,17 +178,26 @@ class ProductController extends Controller
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
-            'images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'images' => ['nullable'],
+            'images.*' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:10240'],
             'variants' => ['nullable', 'array'],
             'variants.*.name' => ['required_with:variants', 'string', 'max:100'],
             'variants.*.price_difference' => ['required_with:variants', 'numeric'],
+        ], [
+            'category_id.required' => 'Lütfen bir kategori seçin.',
+            'name.required' => 'Ürün adı zorunludur.',
+            'base_price.required' => 'Satış fiyatı zorunludur.',
+            'campaign_price.lt' => 'Kampanya fiyatı normal satış fiyatından düşük olmalıdır.',
+            'images.*.image' => 'Yüklenen dosya geçerli bir resim formatında olmalıdır.',
+            'images.*.mimes' => 'Yüklenen görsel JPEG, PNG veya WebP formatında olmalıdır.',
+            'images.*.max' => 'Yüklenen görsel en fazla 10 MB olabilir.',
         ]);
 
         DB::transaction(function () use ($request, $product, $validated) {
             $product->update([
                 'category_id' => $validated['category_id'],
                 'name' => $validated['name'],
-                'slug' => $validated['slug'] ?: Str::slug($validated['name']),
+                'slug' => ! empty($validated['slug'] ?? null) ? $validated['slug'] : Str::slug($validated['name']),
                 'summary' => $validated['summary'] ?? null,
                 'description' => $validated['description'] ?? null,
                 'care_tips' => $validated['care_tips'] ?? null,
@@ -192,10 +212,17 @@ class ProductController extends Controller
 
             // Yeni yüklenen fotoğrafları ekle
             if ($request->hasFile('images')) {
+                $files = $request->file('images');
+                if (! is_array($files)) {
+                    $files = [$files];
+                }
                 $hasPrimary = $product->images()->where('is_primary', true)->exists();
                 $lastSort = (int) ($product->images()->max('sort_order') ?? 0);
 
-                foreach ($request->file('images') as $file) {
+                foreach ($files as $file) {
+                    if (! $file || ! $file->isValid()) {
+                        continue;
+                    }
                     $lastSort++;
                     $paths = $this->imageService->processProductImage($file, 'products');
                     ProductImage::create([

@@ -20,10 +20,51 @@
                 if (this.variants.length > 1) {
                     this.variants.splice(index, 1);
                 }
+            },
+            selectedFiles: [],
+            isDragging: false,
+            handleFileSelect(event) {
+                const files = Array.from(event.target.files || []);
+                this.selectedFiles = files.map(file => ({
+                    name: file.name,
+                    size: (file.size / 1024 / 1024).toFixed(2) + ' MB',
+                    preview: URL.createObjectURL(file)
+                }));
+            },
+            handleDrop(event) {
+                this.isDragging = false;
+                const dt = event.dataTransfer;
+                if (!dt || !dt.files || dt.files.length === 0) return;
+                const input = document.getElementById('images');
+                input.files = dt.files;
+                this.handleFileSelect({ target: { files: dt.files } });
+            },
+            removeFile(index) {
+                const dt = new DataTransfer();
+                const input = document.getElementById('images');
+                const { files } = input;
+                for (let i = 0; i < files.length; i++) {
+                    if (index !== i) {
+                        dt.items.add(files[i]);
+                    }
+                }
+                input.files = dt.files;
+                this.selectedFiles.splice(index, 1);
             }
         }"
     >
         @csrf
+
+        @if($errors->any())
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
+                <span class="font-bold block text-sm">Lütfen formdaki eksik veya hatalı alanları kontrol ediniz:</span>
+                <ul class="list-disc list-inside space-y-0.5 font-medium">
+                    @foreach($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {{-- Sol / Ana Kolon: Temel Bilgiler --}}
@@ -171,13 +212,66 @@
 
                 {{-- Fotoğraf Yükleme Kartı --}}
                 <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
-                    <h3 class="text-sm font-bold text-[#18201a] border-b border-[#e5e9e4] pb-3">Ürün Fotoğrafları</h3>
-                    <p class="text-xs text-[#59645b]">Birden fazla fotoğraf seçebilirsiniz. Yüklenen fotoğraflar sunucuda otomatik olarak <strong>WebP (Thumb: 320x320, Vitrin: 640x640, Detay: 1200px)</strong> formatına çevrilir.</p>
+                    <div class="flex items-center justify-between border-b border-[#e5e9e4] pb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#18201a]">Ürün Fotoğrafları</h3>
+                            <p class="text-xs text-[#59645b]">Birden fazla fotoğraf seçebilirsiniz. Yüklenen fotoğraflar sunucuda otomatik olarak <strong>WebP (Thumb: 320x320, Vitrin: 640x640, Detay: 1200px)</strong> formatına çevrilir.</p>
+                        </div>
+                        <template x-if="selectedFiles.length > 0">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                                <span x-text="selectedFiles.length"></span> Fotoğraf Seçildi
+                            </span>
+                        </template>
+                    </div>
 
-                    <div class="border-2 border-dashed border-[#e5e9e4] hover:border-brand-600 rounded-xl p-6 text-center transition">
+                    {{-- Seçilen Fotoğrafların Canlı Önizleme Galerisi --}}
+                    <div x-show="selectedFiles.length > 0" class="space-y-3" style="display: none;">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <template x-for="(item, index) in selectedFiles" :key="index">
+                                <div class="relative rounded-lg border border-[#e5e9e4] overflow-hidden bg-[#fafbfa] group shadow-2xs">
+                                    <img :src="item.preview" :alt="item.name" class="w-full aspect-square object-cover">
+
+                                    {{-- 1. Fotoğraf Kapak Rozeti --}}
+                                    <template x-if="index === 0">
+                                        <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-bold bg-brand-600 text-white shadow-xs">
+                                            Ana Görsel (Kapak)
+                                        </span>
+                                    </template>
+                                    <template x-if="index > 0">
+                                        <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-black/60 text-white backdrop-blur-xs">
+                                            <span x-text="index + 1"></span>. Fotoğraf
+                                        </span>
+                                    </template>
+
+                                    {{-- Dosya Bilgisi ve Kaldır Butonu --}}
+                                    <div class="p-2 bg-white border-t border-[#e5e9e4] flex items-center justify-between gap-1 text-[11px]">
+                                        <span class="truncate text-[#59645b]" x-text="item.name" :title="item.name"></span>
+                                        <button
+                                            type="button"
+                                            @click="removeFile(index)"
+                                            class="text-rose-600 hover:text-rose-800 font-bold px-1 rounded cursor-pointer"
+                                            title="Bu fotoğrafı kaldır"
+                                        >
+                                            ✕
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    {{-- Yükleme Kutusu (Dropzone) --}}
+                    <div
+                        class="border-2 border-dashed rounded-xl p-6 text-center transition cursor-pointer"
+                        :class="isDragging ? 'border-brand-600 bg-brand-50/50' : 'border-[#e5e9e4] hover:border-brand-600 bg-[#fafbfa]'"
+                        @dragover.prevent="isDragging = true"
+                        @dragleave.prevent="isDragging = false"
+                        @drop.prevent="handleDrop($event)"
+                    >
                         <svg class="w-10 h-10 mx-auto text-brand-600 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <label for="images" class="cursor-pointer">
-                            <span class="text-xs font-semibold text-brand-600 hover:text-brand-700 underline">Fotoğrafları Seçin veya Sürükleyin</span>
+                        <label for="images" class="cursor-pointer block">
+                            <span class="text-xs font-bold text-brand-600 hover:text-brand-700 underline block" x-text="selectedFiles.length > 0 ? 'Fotoğrafları Değiştir veya Yenilerini Seç' : 'Fotoğrafları Seçin veya Sürükleyin'"></span>
+                            <span class="text-[11px] text-[#59645b] mt-1 block">JPEG, PNG veya WebP (Dosya başına maks 10 MB)</span>
                             <input
                                 type="file"
                                 id="images"
@@ -185,9 +279,9 @@
                                 multiple
                                 accept="image/jpeg,image/png,image/webp"
                                 class="hidden"
+                                @change="handleFileSelect($event)"
                             >
                         </label>
-                        <p class="text-[11px] text-[#59645b] mt-1">JPEG, PNG veya WebP (Dosya başına maks 10 MB)</p>
                     </div>
                 </div>
             </div>

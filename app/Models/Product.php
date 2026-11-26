@@ -69,6 +69,26 @@ class Product extends Model
         return $this->images->firstWhere('is_primary', true) ?: $this->images->first();
     }
 
+    public function getPrimaryImageThumbAttribute(): string
+    {
+        $primary = $this->primaryImage();
+        if ($primary && $primary->thumb_path) {
+            return $primary->thumb_url;
+        }
+
+        return $this->image_url;
+    }
+
+    public function getPrimaryImageCardAttribute(): string
+    {
+        $primary = $this->primaryImage();
+        if ($primary && $primary->card_path) {
+            return $primary->card_url;
+        }
+
+        return $this->image_url;
+    }
+
     public function getImageUrlAttribute(): string
     {
         $primary = $this->primaryImage();
