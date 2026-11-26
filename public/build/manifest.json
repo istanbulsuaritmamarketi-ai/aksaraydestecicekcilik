@@ -1,0 +1,34 @@
+{
+  "_module.esm-BYr4_wk3.js": {
+    "file": "assets/module.esm-BYr4_wk3.js",
+    "name": "module.esm"
+  },
+  "resources/css/admin.css": {
+    "file": "assets/admin-hsIAVqYD.css",
+    "src": "resources/css/admin.css",
+    "isEntry": true
+  },
+  "resources/css/storefront.css": {
+    "file": "assets/storefront-nEi1Av36.css",
+    "src": "resources/css/storefront.css",
+    "isEntry": true
+  },
+  "resources/js/admin.js": {
+    "file": "assets/admin-OkLQJ2qp.js",
+    "name": "admin",
+    "src": "resources/js/admin.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-BYr4_wk3.js"
+    ]
+  },
+  "resources/js/storefront.js": {
+    "file": "assets/storefront-OkLQJ2qp.js",
+    "name": "storefront",
+    "src": "resources/js/storefront.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-BYr4_wk3.js"
+    ]
+  }
+}
