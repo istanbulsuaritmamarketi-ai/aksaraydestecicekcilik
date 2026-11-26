@@ -24,14 +24,14 @@ class CatalogFoundationSeeder extends Seeder
                 'name' => 'Vazoda Çiçekler',
                 'slug' => 'vazoda-cicekler',
                 'description' => 'Cam ve seramik vazoda taze tasarım çiçek aranjmanları.',
-                'image_path' => 'products/p05_vazoda_lilyum_gul_card.webp',
+                'image_path' => 'products/karisik-buket-1_1_card.webp',
                 'sort_order' => 2,
             ],
             [
                 'name' => 'Kutuda Çiçekler',
                 'slug' => 'kutuda-cicekler',
                 'description' => 'Özel kadife ve silindir tasarım kutularda taze çiçekler.',
-                'image_path' => 'products/p08_kadife_kutu_gul_card.webp',
+                'image_path' => 'products/karisik-buket-2_1_card.webp',
                 'sort_order' => 3,
             ],
             [
@@ -45,7 +45,7 @@ class CatalogFoundationSeeder extends Seeder
                 'name' => 'Açılış & Düğün Çelengi',
                 'slug' => 'acilis-ve-dugun-celengi',
                 'description' => 'Kurumsal isim şeritli merasim, açılış ve tören çelenkleri.',
-                'image_path' => 'products/p15_ferforje_acilis_celengi_card.webp',
+                'image_path' => 'products/papatya-ve-gerbera-buketi_1_card.webp',
                 'sort_order' => 5,
             ],
             [

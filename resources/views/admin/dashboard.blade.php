@@ -100,7 +100,7 @@
         {{-- 4. Bu Ayki Toplam Ciro --}}
         <div class="bg-white rounded-2xl border border-line p-5 shadow-xs flex items-center justify-between gap-4">
             <div class="space-y-1">
-                <span class="text-xs font-semibold text-muted uppercase tracking-wider block">Bu Ayki Ciro ({{ date('F') }})</span>
+                <span class="text-xs font-semibold text-muted uppercase tracking-wider block">Bu Ayki Ciro ({{ \Illuminate\Support\Carbon::now()->locale('tr')->translatedFormat('F') }})</span>
                 <p class="text-xl sm:text-2xl font-extrabold text-ink">
                     {{ number_format($monthRevenue, 2, ',', '.') }} ₺
                 </p>

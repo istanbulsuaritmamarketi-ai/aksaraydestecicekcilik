@@ -58,7 +58,7 @@
 
     {{-- Makale Metni --}}
     <div class="prose prose-sm sm:prose-base max-w-none text-ink leading-relaxed space-y-4">
-        {!! nl2br(e($post->content)) !!}
+        {!! \Illuminate\Support\Str::markdown($post->content) !!}
     </div>
 
     {{-- Yazar Kartı & Atölye Notu --}}

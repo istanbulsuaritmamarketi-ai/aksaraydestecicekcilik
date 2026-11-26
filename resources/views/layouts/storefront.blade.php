@@ -226,7 +226,7 @@
         @if(isset($navCategories) && $navCategories->count() > 0)
             <div class="hidden md:block bg-surface border-t border-line/60">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <nav class="flex items-center justify-start gap-1 sm:gap-2 py-2 overflow-x-auto text-xs font-semibold">
+                    <nav class="flex items-center justify-start gap-1 sm:gap-2 py-2 overflow-x-auto text-xs font-semibold [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none;">
                         <a
                             href="{{ route('home') }}"
                             class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('home') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
@@ -475,7 +475,7 @@
         </div>
 
         <div class="border-t border-white/10">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-3">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-16 sm:pb-5 space-y-3">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
                     <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }}. Tüm hakları saklıdır.</span>
                     <div class="flex items-center gap-4">

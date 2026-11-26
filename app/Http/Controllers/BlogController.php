@@ -27,7 +27,7 @@ class BlogController extends Controller
         }
 
         $posts = $query->paginate(9)->withQueryString();
-        $categories = BlogPost::query()->published()->distinct()->pluck('category');
+        $categories = BlogPost::query()->where('is_published', true)->distinct()->pluck('category');
 
         return view('storefront.blog.index', compact('posts', 'categories'));
     }

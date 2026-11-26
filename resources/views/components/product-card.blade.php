@@ -32,11 +32,11 @@
             @endif
         </div>
 
-        {{-- Aynı Gün Teslimat Rozeti (Sağ Üst) --}}
-        <div class="absolute top-2.5 right-2.5 z-10">
-            <span class="px-2 py-1 rounded-md text-[10px] font-semibold bg-white/95 text-brand-900 shadow-xs border border-line/50 inline-flex items-center gap-1">
+        {{-- Aynı Gün Teslimat Rozeti (Sağ Alt / Mobilde Asla Çakışmaz) --}}
+        <div class="absolute bottom-2.5 right-2.5 z-10 pointer-events-none">
+            <span class="px-2 py-0.5 sm:py-1 rounded-md text-[10px] font-semibold bg-white/95 text-brand-900 shadow-xs border border-line/50 inline-flex items-center gap-1 backdrop-blur-xs">
                 <span class="w-1.5 h-1.5 rounded-full bg-leaf-500 animate-pulse"></span>
-                Aksaray Aynı Gün
+                <span>Aksaray Aynı Gün</span>
             </span>
         </div>
     </a>
