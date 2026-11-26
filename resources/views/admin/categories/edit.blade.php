@@ -59,21 +59,27 @@
                 </div>
 
                 <div>
-                    <label for="image" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Görsel Değiştir</label>
+                    <label for="image" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Kategori Görseli</label>
                     @if($category->image_path)
-                        <div class="mb-2 flex items-center gap-2">
-                            <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="w-12 h-12 rounded-lg object-contain bg-[#f7f9f6] border border-[#e5e9e4]">
-                            <span class="text-xs text-[#59645b]">Mevcut görsel (yeni seçilirse değişir)</span>
+                        <div class="mb-3 p-2.5 rounded-lg border border-[#e5e9e4] bg-[#fafbfa] flex items-center gap-3">
+                            <img src="{{ asset('storage/' . $category->image_path) }}" alt="{{ $category->name }}" class="w-14 h-14 rounded-lg object-cover bg-white border border-[#e5e9e4] shrink-0">
+                            <div class="space-y-1">
+                                <span class="text-xs font-semibold text-[#18201a] block">Mevcut Kategori Görseli</span>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                                    <input type="checkbox" name="remove_image" value="1" class="rounded text-rose-600 focus:ring-rose-500">
+                                    <span class="text-xs text-rose-600 font-semibold">Görseli kaldır</span>
+                                </label>
+                            </div>
                         </div>
                     @endif
                     <input
                         type="file"
                         id="image"
                         name="image"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         class="w-full text-xs text-[#59645b] file:mr-3 file:py-2.5 file:px-3 file:rounded-md file:border-0 file:bg-brand-50 file:text-brand-600 file:font-semibold hover:file:bg-brand-100"
                     >
-                    <p class="text-[11px] text-[#59645b] mt-1">Otomatik WebP formatına dönüştürülür.</p>
+                    <p class="text-[11px] text-[#59645b] mt-1">JPEG, PNG veya WebP. Otomatik WebP formatına dönüştürülür.</p>
                 </div>
             </div>
 

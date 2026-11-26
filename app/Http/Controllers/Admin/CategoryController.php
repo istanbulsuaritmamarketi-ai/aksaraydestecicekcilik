@@ -49,7 +49,7 @@ class CategoryController extends Controller
 
         Category::create([
             'name' => $validated['name'],
-            'slug' => $validated['slug'] ?: Str::slug($validated['name']),
+            'slug' => ! empty($validated['slug'] ?? null) ? $validated['slug'] : Str::slug($validated['name']),
             'description' => $validated['description'] ?? null,
             'image_path' => $imagePath,
             'sort_order' => $validated['sort_order'] ?? 0,
@@ -73,20 +73,29 @@ class CategoryController extends Controller
             'slug' => ['nullable', 'string', 'max:120', 'unique:categories,slug,' . $category->id],
             'description' => ['nullable', 'string', 'max:1000'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'remove_image' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $data = [
             'name' => $validated['name'],
-            'slug' => $validated['slug'] ?: Str::slug($validated['name']),
+            'slug' => ! empty($validated['slug'] ?? null) ? $validated['slug'] : Str::slug($validated['name']),
             'description' => $validated['description'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', true),
         ];
 
         if ($request->hasFile('image')) {
+            if ($category->image_path) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($category->image_path);
+            }
             $data['image_path'] = $this->imageService->processSingleImage($request->file('image'), 'categories');
+        } elseif ($request->boolean('remove_image')) {
+            if ($category->image_path) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($category->image_path);
+            }
+            $data['image_path'] = null;
         }
 
         $category->update($data);

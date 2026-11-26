@@ -129,13 +129,18 @@
                     @foreach($categories as $cat)
                         <a
                             href="{{ route('catalog.category', $cat->slug) }}"
-                            class="group p-4 rounded-2xl border border-line hover:border-brand-600/40 bg-surface hover:bg-white hover:shadow-md transition text-center flex flex-col items-center justify-center gap-2.5"
+                            class="group p-3.5 sm:p-4 rounded-2xl border border-line hover:border-brand-600/40 bg-white hover:shadow-md transition text-center flex flex-col items-center justify-center gap-2.5"
                         >
-                            <div class="w-12 h-12 rounded-xl bg-white group-hover:bg-brand-50 border border-line flex items-center justify-center text-brand-700 transition">
-                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-surface border border-line overflow-hidden group-hover:scale-105 transition duration-300 shadow-2xs">
+                                <img
+                                    src="{{ $cat->image_url }}"
+                                    alt="{{ $cat->name }}"
+                                    class="w-full h-full object-cover"
+                                    loading="lazy"
+                                >
                             </div>
                             <div>
-                                <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700 transition">{{ $cat->name }}</p>
+                                <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700 transition leading-snug">{{ $cat->name }}</p>
                                 <p class="text-[11px] text-muted">{{ $cat->products_count }} Ürün</p>
                             </div>
                         </a>

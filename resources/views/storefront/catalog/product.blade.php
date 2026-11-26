@@ -3,11 +3,50 @@
 @section('title', $product->name . ' — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
 @section('meta_description', $product->summary ?? ($product->name . ' - Aksaray içi aynı gün teslimat. Taze çiçek buketleri ve özel aranjmanlar.'))
 
+@php
+    $galleryImages = $product->images->isNotEmpty()
+        ? $product->images->map(fn($img) => [
+            'detail' => $img->detail_url ?? $img->card_url,
+            'thumb' => $img->thumb_url ?? $img->card_url,
+        ])->values()
+        : collect([
+            [
+                'detail' => $product->image_url,
+                'thumb' => $product->image_url,
+            ]
+        ]);
+@endphp
+
 @section('content')
     <div
         class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10"
         x-data="{
-            activeImage: '{{ $product->image_url }}',
+            gallery: {{ json_encode($galleryImages) }},
+            activeImageIndex: 0,
+            touchStartX: 0,
+            touchEndX: 0,
+            nextImage() {
+                if (this.gallery.length > 1) {
+                    this.activeImageIndex = (this.activeImageIndex + 1) % this.gallery.length;
+                }
+            },
+            prevImage() {
+                if (this.gallery.length > 1) {
+                    this.activeImageIndex = (this.activeImageIndex - 1 + this.gallery.length) % this.gallery.length;
+                }
+            },
+            handleTouchStart(e) {
+                this.touchStartX = e.changedTouches[0].screenX;
+            },
+            handleTouchEnd(e) {
+                this.touchEndX = e.changedTouches[0].screenX;
+                const diff = this.touchStartX - this.touchEndX;
+                if (diff > 40) {
+                    this.nextImage();
+                } else if (diff < -40) {
+                    this.prevImage();
+                }
+            },
             basePrice: {{ (float) $product->effective_price }},
             selectedPriceDiff: 0,
             selectedVariantId: {{ $product->variants->first()?->id ?? 'null' }},
@@ -33,11 +72,17 @@
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {{-- Sol: Fotoğraf Galerisi --}}
+            {{-- Sol: Fotoğraf Galerisi (Sağa Sola Kaydırılabilir / Swipe Destekli) --}}
             <div class="lg:col-span-6 space-y-4">
-                <div class="relative aspect-square rounded-3xl bg-surface border border-line overflow-hidden shadow-sm">
+                <div
+                    class="relative aspect-square rounded-3xl bg-surface border border-line overflow-hidden shadow-sm select-none"
+                    @touchstart.passive="handleTouchStart($event)"
+                    @touchend.passive="handleTouchEnd($event)"
+                    @keydown.right.window="nextImage()"
+                    @keydown.left.window="prevImage()"
+                >
                     <img
-                        :src="activeImage"
+                        :src="gallery[activeImageIndex].detail"
                         alt="{{ $product->name }}"
                         width="1200"
                         height="1200"
@@ -47,7 +92,7 @@
                     >
 
                     {{-- Rozetler --}}
-                    <div class="absolute top-4 left-4 flex flex-col gap-2 z-10">
+                    <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
                         @if($product->hasDiscount())
                             <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-brand-600 text-white shadow-sm">
                                 %{{ $product->discount_percent }} İndirim
@@ -61,27 +106,65 @@
                         @endif
                     </div>
 
-                    <div class="absolute top-4 right-4 z-10">
+                    <div class="absolute top-4 right-4 z-10 pointer-events-none">
                         <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/95 text-brand-900 shadow-xs border border-line inline-flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-leaf-500 animate-pulse"></span>
                             Aksaray Aynı Gün Teslimat
                         </span>
                     </div>
+
+                    {{-- Sağa / Sola Kaydırma Butonları (Sadece birden fazla fotoğraf varsa) --}}
+                    <template x-if="gallery.length > 1">
+                        <div>
+                            {{-- Sol Ok --}}
+                            <button
+                                type="button"
+                                @click.stop="prevImage()"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20"
+                                aria-label="Önceki Fotoğraf"
+                            >
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
+                            </button>
+
+                            {{-- Sağ Ok --}}
+                            <button
+                                type="button"
+                                @click.stop="nextImage()"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20"
+                                aria-label="Sonraki Fotoğraf"
+                            >
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+                            </button>
+
+                            {{-- Sayfa Gösterge Noktaları --}}
+                            <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-20">
+                                <template x-for="(img, idx) in gallery" :key="idx">
+                                    <button
+                                        type="button"
+                                        @click.stop="activeImageIndex = idx"
+                                        :class="activeImageIndex === idx ? 'w-6 bg-brand-600' : 'w-2 bg-white/80 hover:bg-white'"
+                                        class="h-2 rounded-full transition-all duration-200 shadow-xs cursor-pointer"
+                                        :aria-label="'Fotoğraf ' + (idx + 1)"
+                                    ></button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
                 </div>
 
                 {{-- Küçük Resimler (Thumbnails) --}}
                 @if($product->images->count() > 1)
                     <div class="flex items-center gap-3 overflow-x-auto pb-2">
-                        @foreach($product->images as $img)
+                        <template x-for="(img, idx) in gallery" :key="idx">
                             <button
                                 type="button"
-                                @click="activeImage = '{{ $img->detail_url ?? $img->card_url }}'"
-                                :class="activeImage === '{{ $img->detail_url ?? $img->card_url }}' ? 'ring-2 ring-brand-600 border-transparent' : 'border-line hover:border-brand-600/50'"
+                                @click="activeImageIndex = idx"
+                                :class="activeImageIndex === idx ? 'ring-2 ring-brand-600 border-transparent scale-102' : 'border-line hover:border-brand-600/50 opacity-80 hover:opacity-100'"
                                 class="w-18 h-18 rounded-xl bg-surface border overflow-hidden shrink-0 transition cursor-pointer"
                             >
-                                <img src="{{ $img->thumb_url ?? $img->card_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                <img :src="img.thumb" alt="{{ $product->name }}" class="w-full h-full object-cover">
                             </button>
-                        @endforeach
+                        </template>
                     </div>
                 @endif
             </div>

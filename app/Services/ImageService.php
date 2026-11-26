@@ -125,7 +125,7 @@ class ImageService
         $white = imagecolorallocate($dst, 255, 255, 255);
         imagefilledrectangle($dst, 0, 0, $targetSize, $targetSize, $white);
 
-        $scale = min($targetSize / $srcW, $targetSize / $srcH);
+        $scale = max($targetSize / $srcW, $targetSize / $srcH);
         $newW = (int) round($srcW * $scale);
         $newH = (int) round($srcH * $scale);
         $dstX = (int) round(($targetSize - $newW) / 2);

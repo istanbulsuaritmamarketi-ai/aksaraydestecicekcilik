@@ -35,7 +35,7 @@
                             <td class="py-3 px-4 text-center font-mono text-xs text-[#59645b]">{{ $category->sort_order }}</td>
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="w-9 h-9 rounded-lg object-contain bg-[#f7f9f6] border border-[#e5e9e4] shrink-0">
+                                    <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="w-10 h-10 rounded-lg object-cover bg-[#f7f9f6] border border-[#e5e9e4] shrink-0">
                                     <div>
                                         <p class="font-semibold text-[#18201a]">{{ $category->name }}</p>
                                         @if($category->description)

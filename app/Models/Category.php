@@ -57,8 +57,14 @@ class Category extends Model
 
     public function getImageUrlAttribute(): string
     {
-        if ($this->image_path && file_exists(public_path('storage/' . $this->image_path))) {
+        if ($this->image_path && (file_exists(public_path('storage/' . $this->image_path)) || file_exists(storage_path('app/public/' . $this->image_path)))) {
             return asset('storage/' . $this->image_path);
+        }
+
+        // Eğer kategoriye özel görsel yüklenmemişse, kategorideki ilk aktif ürünün görselini göster
+        $firstProduct = $this->products()->where('is_active', true)->with('images')->first();
+        if ($firstProduct && $firstProduct->primary_image_thumb) {
+            return $firstProduct->primary_image_thumb;
         }
 
         return asset('images/logo.png');
