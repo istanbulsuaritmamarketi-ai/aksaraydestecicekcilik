@@ -12,24 +12,28 @@
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/60 text-brand-700 text-xs font-bold">
                         <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
-                        <span>Aksaray'ın Yerel Butik Çiçekçisi</span>
+                        <span>{{ $siteSettings['hero_badge_text'] ?? "Aksaray'ın Yerel Butik Çiçekçisi" }}</span>
                     </div>
 
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-900 tracking-tight leading-[1.15]">
-                        En Taze Çiçekler, <br class="hidden sm:inline">
-                        <span class="text-rose-brand-600">Usta Eliyle</span> Hazırlanır.
+                        @if(!empty($siteSettings['hero_title']))
+                            {!! nl2br(e($siteSettings['hero_title'])) !!}
+                        @else
+                            En Taze Çiçekler, <br class="hidden sm:inline">
+                            <span class="text-rose-brand-600">Usta Eliyle</span> Hazırlanır.
+                        @endif
                     </h1>
 
                     <p class="text-base sm:text-lg text-ink/75 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                        Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. <strong>Kurye yola çıkmadan önce çiçeğinizin fotoğrafını WhatsApp'tan gönderip onayınızı alıyoruz.</strong>
+                        {{ $siteSettings['hero_subtitle'] ?? "Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin fotoğrafını WhatsApp'tan gönderip onayınızı alıyoruz." }}
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
                         <a
-                            href="#cicekler"
+                            href="{{ $siteSettings['hero_button_url'] ?? '#cicekler' }}"
                             class="w-full sm:w-auto h-12 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
                         >
-                            <span>Çiçekleri İncele</span>
+                            <span>{{ $siteSettings['hero_button_text'] ?? 'Çiçekleri İncele' }}</span>
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
                         </a>
 
@@ -65,7 +69,17 @@
                 <div class="lg:col-span-5 relative">
                     <div class="relative mx-auto max-w-md rounded-3xl bg-white p-3 shadow-xl border border-line">
                         <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-brand-50 flex items-center justify-center">
-                            @if($featuredProducts->count() > 0 && $featuredProducts->first()->images->count() > 0)
+                            @if(!empty($siteSettings['hero_image']))
+                                <img
+                                    src="{{ asset('storage/' . $siteSettings['hero_image']) }}"
+                                    alt="{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}"
+                                    fetchpriority="high"
+                                    decoding="async"
+                                    width="640"
+                                    height="480"
+                                    class="w-full h-full object-cover"
+                                >
+                            @elseif($featuredProducts->count() > 0 && $featuredProducts->first()->images->count() > 0)
                                 <img
                                     src="{{ $featuredProducts->first()->image_url }}"
                                     alt="{{ $featuredProducts->first()->name }}"

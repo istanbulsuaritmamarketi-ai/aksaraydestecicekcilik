@@ -64,7 +64,7 @@
 
                     {{-- Çiçek Kartları Listesi --}}
                     <div class="space-y-3.5">
-                        @foreach($flowers as $key => $flower)
+                        @forelse($flowers as $key => $flower)
                             <div
                                 class="p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                 :class="(flowerCounts['{{ $key }}'] || 0) > 0 ? 'border-brand-600 bg-brand-50/20 shadow-xs ring-1 ring-brand-600/20' : 'border-line hover:border-brand-200 bg-white'"
@@ -165,7 +165,22 @@
                                     </div>
                                 </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-line bg-surface/50 space-y-3">
+                                <span class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl mx-auto">✂️</span>
+                                <h3 class="text-sm font-bold text-ink">Günlük Mezat Çiçek Stoğu Güncelleniyor</h3>
+                                <p class="text-xs text-muted max-w-md mx-auto">
+                                    Atölyemizde taze mezat çiçeklerimiz hazırlandıkça dal stokları buraya eklenecektir. Özel bir aranjman veya tasarım için hemen WhatsApp üzerinden Yunus Usta'ya danışabilirsiniz.
+                                </p>
+                                <a
+                                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, özel buket tasarımı hakkında bilgi almak istiyorum.') }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-leaf-500 hover:bg-leaf-600 text-brand-950 font-bold text-xs transition shadow-xs"
+                                >
+                                    <span>WhatsApp'tan Ustaya Danış</span>
+                                </a>
+                            </div>
+                        @endforelse
                     </div>
                 </div>
 

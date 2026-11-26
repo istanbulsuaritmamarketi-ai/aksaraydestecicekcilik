@@ -56,12 +56,31 @@ class SettingController extends Controller
             'google_place_id',
             'google_places_api_key',
             'custom_bouquet_min_stems',
+            'hero_badge_text',
+            'hero_title',
+            'hero_subtitle',
+            'hero_button_text',
+            'hero_button_url',
         ];
 
         foreach ($allowed as $key) {
             if ($request->has($key)) {
                 Setting::setValue($key, (string) $request->input($key));
             }
+        }
+
+        // Hero Banner Görseli Yükleme & Kaldırma
+        if ($request->boolean('remove_hero_image')) {
+            $currentImg = Setting::getValue('hero_image');
+            if ($currentImg && \Illuminate\Support\Facades\Storage::disk('public')->exists($currentImg)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($currentImg);
+            }
+            Setting::setValue('hero_image', '');
+        } elseif ($request->hasFile('hero_image') && $request->file('hero_image')->isValid()) {
+            $file = $request->file('hero_image');
+            $filename = 'hero_banner_' . time() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
+            $path = $file->storeAs('hero', $filename, 'public');
+            Setting::setValue('hero_image', $path);
         }
 
         Setting::clearCache();
