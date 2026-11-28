@@ -19,14 +19,15 @@
         </div>
 
         <div class="flex items-center gap-2">
-            {{-- A4 Fiş ve Kart Bas Butonu (Decision 5: SADECE A4) --}}
+            {{-- Bölmeli A4 Fiş ve Kart Bas Butonu (Yeniçiçek 4'lü/8 Bölmeli Şablon) --}}
             <a
                 href="{{ route('admin.orders.print_a4', $order) }}"
                 target="_blank"
                 class="h-9 px-4 rounded-lg bg-[#18201a] hover:bg-black text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition"
+                title="4'lü / 8 Bölmeli Perforajlı Kağıda Fiş & Kart Bas"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                <span>A4 Fiş & Kart Bas</span>
+                <span>Bölmeli Fiş &amp; Kart Bas</span>
             </a>
 
             {{-- Müşteriye WhatsApp Bildirimi --}}

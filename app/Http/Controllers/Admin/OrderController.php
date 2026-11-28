@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Setting;
 use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,14 +94,44 @@ class OrderController extends Controller
     }
 
     /**
-     * SADECE A4 BASKI MOTORU (Decision 5):
-     * Üst Yarı: Atölye Hazırlık & Kurye Dağıtım Fişi
-     * Alt Yarı: Katlanabilir Özel Çiçek Kart Notu
+     * ÇİÇEKÇİ 4'LÜ / 8 BÖLMELİ PERFORAJLI A4 BASKI MOTORU:
+     * Sol: Zarf İçi Müşteri Çiçek Kartı (85mm x 74.25mm)
+     * Sağ: Kurye Dağıtım & Atölye Hazırlık Fişi (125mm x 74.25mm)
+     * Sayfada 4 sıra x 2 = 8 bölme (yırtılmış kağıt için slot seçimi destekli)
      */
-    public function printA4(Order $order): View
+    public function printA4(Request $request, Order $order): View
     {
-        $order->load(['items', 'deliveryRegion', 'deliveryTimeSlot']);
+        $order->load(['items.product', 'deliveryRegion', 'deliveryTimeSlot']);
+        $orders = collect([$order]);
+        $isBulk = false;
+        $settings = Setting::all()->pluck('value', 'key')->toArray();
 
-        return view('admin.orders.print_a4', compact('order'));
+        return view('admin.orders.print_a4', compact('order', 'orders', 'isBulk', 'settings'));
+    }
+
+    /**
+     * Seçilen Siparişleri 4'lü Perforajlı A4 Kağıdına Toplu Yazdır
+     */
+    public function bulkPrint(Request $request): View|RedirectResponse
+    {
+        $ids = $request->input('order_ids', $request->input('ids', []));
+        if (is_string($ids)) {
+            $ids = array_filter(explode(',', $ids));
+        }
+
+        $orders = Order::with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
+            ->whereIn('id', $ids)
+            ->latest()
+            ->get();
+
+        if ($orders->isEmpty()) {
+            return redirect()->route('admin.orders.index')->with('error', 'Lütfen yazdırılacak en az bir sipariş seçiniz.');
+        }
+
+        $order = $orders->first();
+        $isBulk = true;
+        $settings = Setting::all()->pluck('value', 'key')->toArray();
+
+        return view('admin.orders.print_a4', compact('order', 'orders', 'isBulk', 'settings'));
     }
 }

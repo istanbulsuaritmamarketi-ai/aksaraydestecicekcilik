@@ -3,534 +3,348 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>A4 Fiş & Kart Notu #{{ $order->order_number }} — Deste Çiçekçilik</title>
+    <title>Deste Çiçekçilik — 4'lü / 8 Bölmeli Fiş &amp; Kart Baskısı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        /* A4 Sayfa Yapısı */
-        @page {
-            size: A4 portrait;
-            margin: 8mm 10mm;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #111827;
-            background: #f3f4f6;
-            line-height: 1.35;
-            font-size: 11px;
-        }
-
-        .screen-bar {
-            background: #18201a;
-            color: #ffffff;
-            padding: 10px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-
-        .screen-bar button {
-            background: #1f6f43;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 13px;
-        }
-
-        .screen-bar button:hover {
-            background: #185a36;
-        }
-
-        .screen-bar a {
-            color: #d1d5db;
-            text-decoration: none;
-            font-size: 13px;
-            margin-right: 15px;
-        }
-
-        .a4-page {
-            width: 210mm;
-            min-height: 297mm;
-            max-height: 297mm;
-            margin: 15px auto;
-            background: #ffffff;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-            padding: 8mm 10mm;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-
-        /* Üst Bölüm: Atölye Hazırlık & Kurye Dağıtım Fişi */
-        .section-workshop {
-            flex: 0 0 138mm;
-            max-height: 138mm;
-            overflow: hidden;
-            border-bottom: 2px dashed #9ca3af;
-            padding-bottom: 6mm;
-            position: relative;
-        }
-
-        /* Kesim / Katlama Çizgisi */
-        .cut-line {
-            text-align: center;
-            margin: 3mm 0;
-            color: #6b7280;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            position: relative;
-        }
-
-        .cut-line span {
-            background: #fff;
-            padding: 0 10px;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Alt Bölüm: Katlanabilir Çiçek Kart Notu */
-        .section-card {
-            flex: 0 0 132mm;
-            max-height: 132mm;
-            border: 2px solid #2d5a3c;
-            border-radius: 8px;
-            padding: 8mm 12mm;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            background: #fdfcf9;
-            position: relative;
-            box-shadow: inset 0 0 0 4px #f4eee2;
-        }
-
-        /* Ortak Tablolar & Izgaralar */
-        .header-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 6px;
-        }
-
-        .header-table td {
-            vertical-align: middle;
-        }
-
-        .brand-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: #1f6f43;
-            letter-spacing: -0.5px;
-        }
-
-        .order-badge {
-            display: inline-block;
-            background: #f3f4f6;
-            border: 1px solid #d1d5db;
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .delivery-highlight {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-block;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-
-        .info-box {
-            border: 1px solid #e5e7eb;
-            border-radius: 5px;
-            padding: 5px 8px;
-            background: #fafafa;
-        }
-
-        .info-box-title {
-            font-size: 9px;
-            text-transform: uppercase;
-            font-weight: 800;
-            color: #6b7280;
-            margin-bottom: 2px;
-            border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 2px;
-        }
-
-        .info-box-text {
-            font-size: 11px;
-            color: #111827;
-        }
-
-        .info-box-text strong {
-            font-size: 12px;
-        }
-
-        /* Ürün Listesi */
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 6px;
-            font-size: 10.5px;
-        }
-
-        .items-table th {
-            background: #f3f4f6;
-            border: 1px solid #d1d5db;
-            padding: 3px 6px;
-            text-align: left;
-            font-size: 9px;
-            text-transform: uppercase;
-            font-weight: 700;
-        }
-
-        .items-table td {
-            border: 1px solid #e5e7eb;
-            padding: 3px 6px;
-            vertical-align: middle;
-        }
-
-        .totals-table {
-            width: 45%;
-            margin-left: auto;
-            border-collapse: collapse;
-            font-size: 10px;
-        }
-
-        .totals-table td {
-            padding: 1px 4px;
-        }
-
-        .totals-table tr.total-row td {
-            font-size: 12px;
-            font-weight: 800;
-            color: #1f6f43;
-            border-top: 1px solid #111827;
-            padding-top: 2px;
-        }
-
-        .checklist {
-            display: flex;
-            gap: 12px;
-            margin-top: 4px;
-            padding-top: 4px;
-            border-top: 1px dotted #d1d5db;
-            font-size: 9.5px;
-            font-weight: 600;
-            color: #4b5563;
-        }
-
-        .check-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .check-square {
-            display: inline-block;
-            width: 11px;
-            height: 11px;
-            border: 1.5px solid #4b5563;
-            border-radius: 2px;
-        }
-
-        /* Kart Notu Özel Stilleri */
-        .card-inner-frame {
-            border: 1px solid #d4c5a9;
-            padding: 12mm 14mm;
-            border-radius: 4px;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-        }
-
-        .card-brand-header {
-            text-align: center;
-            border-bottom: 1px solid #ecdcc4;
-            padding-bottom: 6px;
-            margin-bottom: 12px;
-        }
-
-        .card-brand-name {
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 16px;
-            letter-spacing: 2px;
-            color: #1f6f43;
-            font-weight: bold;
-            text-transform: uppercase;
-        }
-
-        .card-brand-sub {
-            font-size: 8.5px;
-            letter-spacing: 1.5px;
-            color: #8c7355;
-            text-transform: uppercase;
-        }
-
-        .card-message-body {
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 15px;
-            line-height: 1.6;
-            color: #2b1f14;
-            text-align: center;
-            font-style: italic;
-            padding: 8px 16px;
-            flex-grow: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .card-signature {
-            text-align: right;
-            padding-top: 10px;
-            font-family: Georgia, "Times New Roman", serif;
-            font-size: 13px;
-            font-weight: 600;
-            color: #4a3828;
-            border-top: 1px solid #ecdcc4;
-        }
-
-        .card-footer-note {
-            text-align: center;
-            font-size: 8px;
-            color: #9c8e7d;
-            margin-top: 6px;
-            letter-spacing: 0.5px;
-        }
-
         @media print {
-            body {
-                background: #ffffff;
-            }
-            .screen-bar, .no-print {
-                display: none !important;
-            }
-            .a4-page {
+            body { 
+                -webkit-print-color-adjust: exact !important; 
+                print-color-adjust: exact !important; 
+                background: #ffffff !important;
                 margin: 0 !important;
-                box-shadow: none !important;
-                width: 100% !important;
-                height: 100% !important;
-                max-height: none !important;
                 padding: 0 !important;
             }
+            .no-print { display: none !important; }
+            .a4-sheet { 
+                box-shadow: none !important; 
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 210mm !important;
+                height: 297mm !important;
+                max-height: 297mm !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                overflow: hidden !important;
+                border: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+
+        /* Standart A4 & 4'lü / 8 Bölmeli Perforaj Ölçüleri */
+        .a4-sheet {
+            width: 210mm;
+            height: 297mm;
+            max-height: 297mm;
+            overflow: hidden;
+            box-sizing: border-box;
+            background: #ffffff;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .slip-slot {
+            height: 74.25mm;
+            max-height: 74.25mm;
+            box-sizing: border-box;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .slip-left {
+            width: 85mm;
+            max-width: 85mm;
+            height: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .slip-right {
+            width: 125mm;
+            max-width: 125mm;
+            height: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-100 p-2 sm:p-6 text-slate-800 antialiased font-sans"
+      x-data="{
+          slotChoice: '1',
+          showGuides: true,
+          isBulk: {{ $isBulk ? 'true' : 'false' }}
+      }">
 
-    {{-- Ekran Kontrol Çubuğu (Yazdırmada Gizlenir) --}}
-    <div class="screen-bar no-print">
-        <div>
-            <span style="font-weight: 700; font-size: 14px;">Deste Çiçekçilik — A4 Fiş & Kart Baskı Önizleme</span>
-            <span style="font-size: 12px; color: #9ca3af; margin-left: 10px;">(Sipariş #{{ $order->order_number }})</span>
-        </div>
-        <div>
-            <a href="{{ route('admin.orders.show', $order) }}">← Sipariş Detayına Dön</a>
-            <button onclick="window.print()">🖨️ Sayfayı Yazdır (A4)</button>
-        </div>
-    </div>
+    @php
+        $siteTitle = $settings['site_name'] ?? 'Deste Çiçekçilik';
+        $sitePhone = $settings['whatsapp_number'] ?? '0541 215 84 12';
+        $siteCity = 'Aksaray';
+    @endphp
 
-    {{-- A4 Ana Sayfası --}}
-    <div class="a4-page">
-
-        {{-- ÜST YARI: ATÖLYE HAZIRLIK & KURYE DAĞITIM FİŞİ --}}
-        <div class="section-workshop">
-            <table class="header-table">
-                <tr>
-                    <td style="width: 55%;">
-                        <div class="brand-title">DESTE ÇİÇEKÇİLİK</div>
-                        <div style="font-size: 9.5px; color: #4b5563;">Aksaray Çiçek Atölyesi • Sipariş & Kurye Fişi</div>
-                    </td>
-                    <td style="text-align: right; width: 45%;">
-                        <div class="order-badge">NO: #{{ $order->order_number }}</div>
-                        <div style="margin-top: 3px;">
-                            <span class="delivery-highlight">
-                                📅 {{ \Carbon\Carbon::parse($order->delivery_date)->format('d.m.Y') }} | {{ $order->deliveryTimeSlot?->name_label ?? $order->delivery_time_slot }}
-                            </span>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-
-            {{-- Alıcı & Sipariş Veren Bilgileri --}}
-            <div class="info-grid">
-                <div class="info-box">
-                    <div class="info-box-title">🌸 ALICI BİLGİLERİ (TESLİMAT)</div>
-                    <div class="info-box-text">
-                        <strong>{{ $order->recipient_name }}</strong> &nbsp;—&nbsp; 📞 {{ $order->recipient_phone }}<br>
-                        <strong>Bölge:</strong> {{ $order->deliveryRegion?->name ?? 'Aksaray Merkez' }} / {{ $order->delivery_city }}<br>
-                        <strong>Adres:</strong> {{ $order->delivery_address }}<br>
-                        @if($order->delivery_building_no || $order->delivery_notes)
-                            <span style="color: #4b5563;"><em>Tarif / Not:</em> {{ $order->delivery_building_no }} {{ $order->delivery_notes }}</span>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="info-box">
-                    <div class="info-box-title">👤 SİPARİŞ VEREN & ÖDEME BİLGİSİ</div>
-                    <div class="info-box-text">
-                        <strong>{{ $order->customer_name }}</strong> &nbsp;—&nbsp; 📞 {{ $order->customer_phone }}<br>
-                        <strong>Sipariş Tarihi:</strong> {{ $order->created_at->format('d.m.Y H:i') }}<br>
-                        <strong>Ödeme Şekli:</strong> {{ $order->payment_method->label() }}<br>
-                        <strong>Ödeme Durumu:</strong>
-                        <span style="font-weight: 700; color: {{ $order->payment_status === \App\Enums\PaymentStatus::Paid ? '#065f46' : '#92400e' }};">
-                            {{ $order->payment_status->label() }}
-                        </span>
-                        @if($order->is_anonymous)
-                            <div style="margin-top: 2px; color: #b45309; font-weight: 700;">🔒 İSİMSİZ GÖNDERİCİ (Alıcıya bildirilmez)</div>
-                        @endif
-                    </div>
-                </div>
+    <!-- ============================================================== -->
+    <!-- ÜST KONTROL ÇUBUĞU (YALNIZCA EKRANDA GÖRÜNÜR, BASKIDA GİZLENİR) -->
+    <!-- ============================================================== -->
+    <div class="max-w-[210mm] mx-auto mb-4 no-print bg-white p-4 rounded-3xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                @if(!$isBulk && $order && $order->id)
+                    <a href="{{ route('admin.orders.show', $order) }}" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fas fa-arrow-left"></i> Sipariş Detayına Dön
+                    </a>
+                    <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 font-mono">
+                        #{{ $order->order_number }}
+                    </span>
+                @else
+                    <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fas fa-arrow-left"></i> Sipariş Listesine Dön
+                    </a>
+                    <span class="text-xs font-black text-purple-700 bg-purple-50 px-2.5 py-1 rounded-xl border border-purple-200">
+                        {{ $orders->count() }} Sipariş Toplu Yazdırılıyor
+                    </span>
+                @endif
             </div>
 
-            {{-- Kalemler Tablosu --}}
-            <table class="items-table">
-                <thead>
-                    <tr>
-                        <th style="width: 50%;">Hazırlanacak Ürün / Çiçek</th>
-                        <th style="width: 25%;">Boyut / Varyant</th>
-                        <th style="width: 10%; text-align: center;">Adet</th>
-                        <th style="width: 15%; text-align: right;">Tutar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($order->items as $item)
-                        <tr>
-                            <td><strong>{{ $item->product_name }}</strong></td>
-                            <td>{{ $item->variant_name ?: 'Standart' }}</td>
-                            <td style="text-align: center; font-weight: 700;">{{ $item->quantity }}</td>
-                            <td style="text-align: right; font-weight: 700;">{{ number_format((float) $item->line_total, 2, ',', '.') }} ₺</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+            <!-- Ayar ve Yazdır Butonları -->
+            <div class="flex items-center gap-2">
+                <button type="button" @click="showGuides = !showGuides"
+                        class="text-xs font-bold px-3 py-2 rounded-xl border transition flex items-center gap-1.5 cursor-pointer"
+                        :class="showGuides ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-white text-slate-400 border-slate-200'">
+                    <i class="fas" :class="showGuides ? 'fa-border-all text-slate-600' : 'fa-square'"></i>
+                    <span x-text="showGuides ? 'Kesim Çizgileri Açık' : 'Kesim Çizgileri Gizli (Delikli Kağıt)'"></span>
+                </button>
 
-            {{-- Alt Notlar & Fiyat Özeti --}}
-            <table style="width: 100%; border-collapse: collapse;">
-                <tr>
-                    <td style="vertical-align: top; width: 55%;">
-                        @if($order->workshop_notes)
-                            <div style="background: #fffbeb; border: 1px solid #fef3c7; padding: 4px 6px; border-radius: 4px; font-size: 10px; color: #92400e;">
-                                <strong>⚠️ Usta Notu:</strong> {{ $order->workshop_notes }}
+                <button type="button" onclick="window.print()" 
+                        class="bg-emerald-700 hover:bg-emerald-800 text-white font-black px-6 py-2.5 rounded-2xl text-xs flex items-center gap-2 shadow-md shadow-emerald-700/20 transition cursor-pointer">
+                    <i class="fas fa-print"></i>
+                    <span>Sayfayı Yazdır (A4)</span>
+                </button>
+            </div>
+        </div>
+
+        @if(!$isBulk)
+            <!-- TEK SİPARİŞ İÇİN: 4'LÜ / 8 BÖLMELİ KAĞITTA GÖZ (SLOT) SEÇİCİSİ -->
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="font-black text-slate-700">Kağıtta Hangi Göze Basılsın?</span>
+                    <span class="text-[11px] text-slate-400">(Önceden yırtılmış perforajlı kağıtları israf etmeden kullanabilirsiniz)</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5 font-bold">
+                    <button type="button" @click="slotChoice = '1'" 
+                            class="px-3 py-1.5 rounded-xl border transition text-xs cursor-pointer"
+                            :class="slotChoice === '1' ? 'bg-emerald-700 text-white border-emerald-700 font-black shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'">
+                        1. Göz (Üst)
+                    </button>
+                    <button type="button" @click="slotChoice = '2'" 
+                            class="px-3 py-1.5 rounded-xl border transition text-xs cursor-pointer"
+                            :class="slotChoice === '2' ? 'bg-emerald-700 text-white border-emerald-700 font-black shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'">
+                        2. Göz
+                    </button>
+                    <button type="button" @click="slotChoice = '3'" 
+                            class="px-3 py-1.5 rounded-xl border transition text-xs cursor-pointer"
+                            :class="slotChoice === '3' ? 'bg-emerald-700 text-white border-emerald-700 font-black shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'">
+                        3. Göz
+                    </button>
+                    <button type="button" @click="slotChoice = '4'" 
+                            class="px-3 py-1.5 rounded-xl border transition text-xs cursor-pointer"
+                            :class="slotChoice === '4' ? 'bg-emerald-700 text-white border-emerald-700 font-black shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'">
+                        4. Göz (Alt)
+                    </button>
+                    <button type="button" @click="slotChoice = 'all'" 
+                            class="px-3 py-1.5 rounded-xl border transition text-xs cursor-pointer"
+                            :class="slotChoice === 'all' ? 'bg-slate-900 text-white border-slate-900 font-black shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'">
+                        4 Gözü Doldur (4 Kopya)
+                    </button>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- A4 YAZDIRMA SAYFALARI (HER SAYFADA 4 SIRA X 2 = 8 BÖLME YER ALIR) -->
+    <!-- ============================================================== -->
+    @php
+        $pages = $isBulk ? $orders->chunk(4) : collect([collect([$order])]);
+    @endphp
+
+    @foreach($pages as $pageIndex => $pageOrders)
+        <div class="a4-sheet shadow-lg rounded-2xl mb-8 border border-slate-300"
+             :class="showGuides ? 'divide-y divide-dashed divide-slate-300' : ''">
+
+            @for($slotIndex = 0; $slotIndex < 4; $slotIndex++)
+                @php
+                    $currentOrder = null;
+                    if ($isBulk) {
+                        $currentOrder = $pageOrders->values()->get($slotIndex);
+                    } else {
+                        // Tekli sipariş modunda slot seçimine göre yerleştir
+                        $currentOrder = $order;
+                    }
+
+                    if ($currentOrder) {
+                        $firstItem = $currentOrder->items->first();
+                        $productImg = $firstItem?->product_image_url ?: ($firstItem?->product?->image_url ?: asset('images/placeholder.jpg'));
+                        $deliveryDateStr = $currentOrder->delivery_date ? \Carbon\Carbon::parse($currentOrder->delivery_date)->format('d.m.Y') : 'Bugün';
+                        $trackingUrl = route('checkout.track', $currentOrder->order_number);
+                        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode($trackingUrl);
+                    }
+                @endphp
+
+                <!-- SIRA / GÖZ: 74.25mm YÜKSEKLİK -->
+                <div class="slip-slot"
+                     @if(!$isBulk)
+                         x-show="slotChoice === 'all' || slotChoice === '{{ $slotIndex + 1 }}'"
+                     @endif
+                     :class="showGuides ? 'border-b border-dashed border-slate-300' : ''">
+
+                    @if($currentOrder)
+                        <!-- ====================================================== -->
+                        <!-- SOL BÖLME: MÜŞTERİ KART NOTU (85mm x 74.25mm)          -->
+                        <!-- ====================================================== -->
+                        <div class="slip-left relative flex flex-col justify-between p-3.5 bg-white"
+                             :class="showGuides ? 'border-r border-dashed border-slate-300' : ''">
+                            
+                            <!-- Kart Üst Başlık & Logo -->
+                            <div class="flex items-center justify-between pb-1 border-b border-emerald-100">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs">🌸</span>
+                                    <span class="font-black text-[11px] uppercase tracking-tight text-slate-900 font-sans">
+                                        {{ $siteTitle }}
+                                    </span>
+                                </div>
+                                <span class="text-[8px] font-mono text-slate-400">#{{ $currentOrder->order_number }}</span>
                             </div>
-                        @endif
-                        <div class="checklist">
-                            <span class="check-item"><span class="check-square"></span> Çiçek Hazırlandı</span>
-                            <span class="check-item"><span class="check-square"></span> Fotoğraf Çekildi</span>
-                            <span class="check-item"><span class="check-square"></span> Kart İliştirildi</span>
-                            <span class="check-item"><span class="check-square"></span> Kurye Teslim</span>
+
+                            <!-- Müşteri Kart Notu (Zarf İçine Konulacak Özel Yazı) -->
+                            <div class="my-auto py-1 px-1">
+                                @if($currentOrder->card_note)
+                                    <p class="font-serif italic text-slate-800 text-[10.5px] leading-snug line-clamp-3">
+                                        “{{ $currentOrder->card_note }}”
+                                    </p>
+                                @else
+                                    <p class="font-serif italic text-slate-400 text-[9px] text-center">
+                                        (Müşteri kart notu eklemedi)
+                                    </p>
+                                @endif
+                            </div>
+
+                            <!-- İmza / Gönderici & Zarf İbaresi -->
+                            <div class="pt-1 border-t border-emerald-100 flex items-end justify-between text-[8.5px]">
+                                <span class="text-slate-400 font-sans uppercase tracking-wider text-[7.5px]">Zarf İçi Kart</span>
+                                <span class="font-serif font-black text-emerald-800 text-[9.5px]">
+                                    {{ $currentOrder->display_sender_name }}
+                                </span>
+                            </div>
+
+                            <!-- Alt Çiçek Yaprağı Pastel Filigranı -->
+                            <div class="absolute bottom-0 left-0 right-0 h-1.5 opacity-40 pointer-events-none bg-gradient-to-r from-emerald-400 via-leaf-300 to-teal-400"></div>
                         </div>
-                    </td>
-                    <td style="vertical-align: top; width: 45%;">
-                        <table class="totals-table">
-                            <tr>
-                                <td style="text-align: right; color: #6b7280;">Ara Toplam:</td>
-                                <td style="text-align: right; font-weight: 600;">{{ number_format((float) $order->subtotal, 2, ',', '.') }} ₺</td>
-                            </tr>
-                            <tr>
-                                <td style="text-align: right; color: #6b7280;">Teslimat:</td>
-                                <td style="text-align: right; font-weight: 600;">
-                                    {{ (float) $order->delivery_fee > 0 ? number_format((float) $order->delivery_fee, 2, ',', '.') . ' ₺' : '0,00 ₺' }}
-                                </td>
-                            </tr>
-                            @if((float) $order->slot_fee > 0)
-                                <tr>
-                                    <td style="text-align: right; color: #6b7280;">Özel Saat:</td>
-                                    <td style="text-align: right; font-weight: 600;">{{ number_format((float) $order->slot_fee, 2, ',', '.') }} ₺</td>
-                                </tr>
-                            @endif
-                            <tr class="total-row">
-                                <td style="text-align: right;">TOPLAM:</td>
-                                <td style="text-align: right;">{{ $order->formatted_total }}</td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-        </div>
 
-        {{-- ORTA KESİM / KATLAMA ÇİZGİSİ --}}
-        <div class="cut-line">
-            <span>✂ - - - - - - BURADAN KESİNİZ VEYA KATLAYINIZ (ZARFLI ÇİÇEK KART NOTU) - - - - - - ✂</span>
-        </div>
+                        <!-- ====================================================== -->
+                        <!-- SAĞ BÖLME: KURYE & ATÖLYE FİŞİ (125mm x 74.25mm)       -->
+                        <!-- ====================================================== -->
+                        <div class="slip-right relative flex flex-col justify-between p-3 bg-white">
+                            
+                            <!-- Üst Satır: Sipariş No, Tarih/Saat, VIP Etiketi, Thumbnail ve QR -->
+                            <div class="flex items-start justify-between gap-1.5 pb-1 border-b border-slate-100">
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-mono font-black text-[11px] text-slate-900">#{{ $currentOrder->order_number }}</span>
+                                        <span class="bg-emerald-700 text-white text-[7.5px] font-black px-1.5 py-0.2 rounded font-sans uppercase">
+                                            AKSARAY AYNI GÜN
+                                        </span>
+                                    </div>
+                                    <div class="text-[9px] font-black text-slate-700 mt-0.5 flex items-center gap-1">
+                                        <i class="fas fa-clock text-emerald-700 text-[8px]"></i>
+                                        <span>{{ $deliveryDateStr }}</span>
+                                        <span class="text-slate-300">|</span>
+                                        <span>{{ $currentOrder->delivery_time_slot ?: 'Standart Aralık' }}</span>
+                                    </div>
+                                </div>
 
-        {{-- ALT YARI: ZARFLI ÇİÇEK KART NOTU --}}
-        <div class="section-card">
-            <div class="card-inner-frame">
-                {{-- Kart Başlığı & Zarif Çiçek Damgası --}}
-                <div class="card-brand-header">
-                    <div style="font-size: 15px; margin-bottom: 2px;">🌸</div>
-                    <div class="card-brand-name">DESTE ÇİÇEKÇİLİK</div>
-                    <div class="card-brand-sub">Özel Duygu Kartı • Aksaray</div>
-                </div>
+                                <!-- Sağ Köşe: Küçük Görsel ve Canlı Takip QR Kodu -->
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <div class="w-9 h-9 rounded-lg border border-slate-200 overflow-hidden bg-slate-50 shrink-0">
+                                        <img src="{{ $productImg }}" alt="Çiçek" class="w-full h-full object-cover">
+                                    </div>
+                                    <img src="{{ $qrCodeUrl }}" alt="QR" class="w-9 h-9 border border-slate-200 rounded-lg p-0.5 bg-white shrink-0" title="Canlı Sipariş Takip QR">
+                                </div>
+                            </div>
 
-                {{-- Kart Mesajı --}}
-                <div class="card-message-body">
-                    @if($order->card_note)
-                        <div>
-                            "{{ $order->card_note }}"
+                            <!-- Orta Satır: Alıcı Bilgileri & Açık Adres -->
+                            <div class="py-1 space-y-0.5 text-[9px] leading-tight">
+                                <div class="flex items-center justify-between">
+                                    <div class="font-black text-slate-900 text-[10px] truncate">
+                                        {{ $currentOrder->recipient_name }}
+                                        <span class="font-mono font-bold text-slate-500 ml-1 text-[9px]">
+                                            {{ $currentOrder->recipient_phone }}
+                                        </span>
+                                    </div>
+                                    <span class="font-black text-[8.5px] text-emerald-800 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
+                                        {{ $currentOrder->deliveryRegion->name ?? ($currentOrder->delivery_district ?: 'Aksaray Merkez') }}
+                                    </span>
+                                </div>
+                                <div class="text-slate-600 truncate font-medium text-[8.5px]">
+                                    <strong class="text-slate-800">Adres:</strong> {{ \Illuminate\Support\Str::limit($currentOrder->delivery_address . ($currentOrder->delivery_building_no ? ' No: ' . $currentOrder->delivery_building_no : '') . ($currentOrder->delivery_notes ? ' (Not: ' . $currentOrder->delivery_notes . ')' : ''), 70) }}
+                                </div>
+                            </div>
+
+                            <!-- Alt Satır: Kalemler Özeti & Tahsilat -->
+                            <div class="pt-1 border-t border-slate-100 flex items-center justify-between text-[8px]">
+                                <!-- Kalemler Özeti -->
+                                <div class="text-slate-600 truncate max-w-[65%] font-medium">
+                                    <span class="truncate">• {{ \Illuminate\Support\Str::limit($firstItem?->product_name ?? 'Çiçek Tasarımı', 30) }}</span>
+                                    @if($firstItem?->variant_name && $firstItem->variant_name !== 'Standart')
+                                        <span class="text-slate-400">({{ $firstItem->variant_name }})</span>
+                                    @endif
+                                    @if($currentOrder->items->count() > 1)
+                                        <span class="text-emerald-700 font-black">(+{{ $currentOrder->items->count() - 1 }} ekstra)</span>
+                                    @endif
+                                </div>
+
+                                <!-- Tahsilat Durumu -->
+                                <div>
+                                    @if($currentOrder->payment_status === \App\Enums\PaymentStatus::Paid)
+                                        <span class="font-black text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
+                                            ✓ ÖDENDİ ({{ $currentOrder->payment_method->label() }})
+                                        </span>
+                                    @else
+                                        <span class="font-black text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                                            KAPIDA: {{ $currentOrder->formatted_total }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
                         </div>
                     @else
-                        <div style="color: #9c8e7d; font-size: 13px;">
-                            (Bu buket için özel kart notu eklenmemiştir)
+                        <!-- BOŞ / YIRTILMIŞ GÖZ (KAĞIT İSRAF ETMEZ) -->
+                        <div class="w-full h-full flex items-center justify-center text-slate-300 text-[10px] font-mono italic">
+                            (Boş Slot / Yazdırılmadı)
                         </div>
                     @endif
+
                 </div>
 
-                {{-- Gönderici İmzası --}}
-                <div class="card-signature">
-                    @if($order->is_anonymous)
-                        — Bir Dostunuz
-                    @else
-                        — {{ $order->card_sender_name ?: $order->customer_name }}
-                    @endif
-                </div>
-
-                @if($order->digitalCard)
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; padding: 4px 8px; background: #fff; border: 1px dashed #ecdcc4; border-radius: 6px;">
-                        <img src="{{ $order->digitalCard->qr_code_image_url }}" alt="QR Dijital Mesaj" style="width: 44px; height: 44px;">
-                        <div style="text-align: left; font-size: 8px; color: #4a3828; line-height: 1.25;">
-                            <strong>📱 Özel Dijital Sürpriz Mesajı</strong><br>
-                            Kameranızla QR kodu okutarak size bırakılan özel mektubu açabilirsiniz.
+                @if(!$isBulk)
+                    <!-- Eğer kullanıcı tek bir göz seçtiyse diğer gözleri baskıda boş bırak -->
+                    <div class="slip-slot"
+                         x-show="slotChoice !== 'all' && slotChoice !== '{{ $slotIndex + 1 }}'"
+                         :class="showGuides ? 'border-b border-dashed border-slate-200' : ''">
+                        <div class="w-full h-full flex items-center justify-center text-slate-200 text-[10px] font-mono select-none">
+                            <span class="no-print">[{{ $slotIndex + 1 }}. Göz Boş Bırakıldı]</span>
                         </div>
                     </div>
                 @endif
 
-                <div class="card-footer-note">
-                    Deste Çiçekçilik • En Güzel Duygularınız İçin Özenle Hazırlandı
-                </div>
-            </div>
-        </div>
+            @endfor
 
-    </div>
+        </div>
+    @endforeach
 
 </body>
 </html>

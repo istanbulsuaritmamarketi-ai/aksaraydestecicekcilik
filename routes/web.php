@@ -157,6 +157,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
         Route::get('orders/{order}/print-a4', [OrderController::class, 'printA4'])->name('orders.print_a4');
+        Route::get('orders-bulk-print', [OrderController::class, 'bulkPrint'])->name('orders.bulk_print');
 
         // Özel Gün Toplu Fiyatlandırma & Snapshot Rollback Motoru
         Route::get('prices', [BatchPriceController::class, 'index'])->name('prices.index');

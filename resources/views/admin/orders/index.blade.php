@@ -59,22 +59,59 @@
         </form>
     </div>
 
-    {{-- Siparişler Tablosu --}}
-    <div class="bg-white rounded-xl border border-[#e5e9e4] overflow-hidden">
-        <div class="p-4 border-b border-[#e5e9e4] flex items-center justify-between">
-            <h2 class="text-sm font-bold text-[#18201a]">
-                Tüm Siparişler
-                @if($orders->total() > 0)
-                    <span class="text-xs font-normal text-[#59645b]">({{ $orders->total() }} sipariş)</span>
-                @endif
-            </h2>
-            <span class="text-xs text-[#59645b]">A4 Fiş &amp; Kart Notu Baskısı Desteklenir</span>
+    {{-- Siparişler Tablosu (Toplu Seçim & Bölmeli Fiş Baskı Destekli) --}}
+    <div
+        class="bg-white rounded-xl border border-[#e5e9e4] overflow-hidden"
+        x-data="{
+            selectedOrders: [],
+            selectAll: false,
+            toggleAll() {
+                if (this.selectAll) {
+                    this.selectedOrders = Array.from(document.querySelectorAll('.order-checkbox')).map(el => el.value);
+                } else {
+                    this.selectedOrders = [];
+                }
+            }
+        }"
+    >
+        <div class="p-4 border-b border-[#e5e9e4] flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-3">
+                <h2 class="text-sm font-bold text-[#18201a]">
+                    Tüm Siparişler
+                    @if($orders->total() > 0)
+                        <span class="text-xs font-normal text-[#59645b]">({{ $orders->total() }} sipariş)</span>
+                    @endif
+                </h2>
+                
+                {{-- Toplu Yazdırma Butonu (Seçim Yapılınca Belirir) --}}
+                <div x-show="selectedOrders.length > 0" x-cloak style="display: none;">
+                    <a
+                        :href="'{{ route('admin.orders.bulk_print') }}?order_ids=' + selectedOrders.join(',')"
+                        target="_blank"
+                        class="h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                    >
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Seçilenleri Toplu Yazdır (<span x-text="selectedOrders.length"></span>)</span>
+                    </a>
+                </div>
+            </div>
+
+            <span class="text-xs text-[#59645b]">4'lü / 8 Bölmeli Perforajlı Kağıt Baskısı</span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-[#f7f9f6] text-xs font-semibold text-[#59645b] border-b border-[#e5e9e4]">
                     <tr>
+                        <th class="py-3 px-3 w-8 text-center">
+                            <input
+                                type="checkbox"
+                                x-model="selectAll"
+                                @change="toggleAll()"
+                                class="rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                                title="Tümünü Seç / Kaldır"
+                            >
+                        </th>
                         <th class="py-3 px-4">Sipariş No</th>
                         <th class="py-3 px-4">Teslimat Tarihi &amp; Saat</th>
                         <th class="py-3 px-4">Alıcı &amp; Bölge</th>
@@ -88,6 +125,14 @@
                 <tbody class="divide-y divide-[#eef1ed]">
                     @forelse($orders as $order)
                         <tr class="hover:bg-[#fafbfa]">
+                            <td class="py-3 px-3 text-center">
+                                <input
+                                    type="checkbox"
+                                    value="{{ $order->id }}"
+                                    x-model="selectedOrders"
+                                    class="order-checkbox rounded border-gray-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+                                >
+                            </td>
                             <td class="py-3 px-4 font-mono text-xs font-bold text-brand-900">
                                 <a href="{{ route('admin.orders.show', $order) }}" class="hover:underline">
                                     {{ $order->order_number }}
@@ -120,15 +165,15 @@
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    {{-- A4 Fiş & Kart Notu Yazdır --}}
+                                    {{-- Bölmeli A4 Fiş & Kart Notu Yazdır --}}
                                     <a
                                         href="{{ route('admin.orders.print_a4', $order) }}"
                                         target="_blank"
                                         class="h-8 px-2.5 rounded-lg border border-[#e5e9e4] hover:bg-[#f0f2ef] text-brand-900 text-xs font-semibold inline-flex items-center gap-1 transition"
-                                        title="A4 Fiş & Kart Notu Yazdır"
+                                        title="Bölmeli Fiş & Kart Notu Yazdır"
                                     >
-                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24-1.026-.541-2.09-.91-3.176C5.062 8.44 4.5 6.75 4.5 6.75s1.69 0 3.903.81c1.086.369 2.15.67 3.176.91m0 0a30.06 30.06 0 0 1 8.841-2.12c.328 1.107.58 2.247.747 3.41M11.579 8.47c-.24 1.026-.541 2.09-.91 3.176m0 0a30.06 30.06 0 0 0-8.841 2.12c.328 1.107.58 2.247.747 3.41m8.094-5.53a30.06 30.06 0 0 1 8.841 2.12c-.328 1.107-.58 2.247-.747 3.41m-8.094-5.53c.24-1.026.541-2.09.91-3.176M6 18h12M6 21h12"/></svg>
-                                        <span>A4 Yazdır</span>
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                        <span>Fiş Bas</span>
                                     </a>
 
                                     <a href="{{ route('admin.orders.show', $order) }}" class="h-8 px-2.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold inline-flex items-center transition">
