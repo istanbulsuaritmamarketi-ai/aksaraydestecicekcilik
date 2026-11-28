@@ -65,9 +65,19 @@
                     </div>
                 </div>
 
-                {{-- Sağ Görsel / Vitrin Kartı --}}
+                {{-- Sağ Görsel / Vitrin Kartı (Tıklanabilir) --}}
                 <div class="lg:col-span-5 relative">
-                    <div class="relative mx-auto max-w-md rounded-3xl bg-white p-3 shadow-xl border border-line">
+                    @php
+                        $heroProduct = $featuredProducts->first();
+                        $heroUrl = $heroProduct
+                            ? route('catalog.product', $heroProduct->slug)
+                            : ($siteSettings['hero_button_url'] ?? '#one-cikanlar');
+                    @endphp
+                    <a
+                        href="{{ $heroUrl }}"
+                        class="group relative mx-auto max-w-md rounded-3xl bg-white p-3 shadow-xl border border-line hover:border-brand-600/50 hover:shadow-2xl transition-all duration-300 block cursor-pointer"
+                        title="{{ $heroProduct->name ?? 'Günün Özel Tasarımı' }} — İncelemek için tıklayın"
+                    >
                         <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-brand-50 flex items-center justify-center">
                             @if(!empty($siteSettings['hero_image']))
                                 <img
@@ -77,7 +87,7 @@
                                     decoding="async"
                                     width="640"
                                     height="480"
-                                    class="w-full h-full object-cover"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 >
                             @elseif($featuredProducts->count() > 0 && $featuredProducts->first()->images->count() > 0)
                                 <img
@@ -87,28 +97,32 @@
                                     decoding="async"
                                     width="640"
                                     height="480"
-                                    class="w-full h-full object-cover"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                 >
                             @else
                                 <div class="text-center p-6 space-y-2">
-                                    <img src="{{ asset('images/logo.png') }}" alt="Deste Çiçekçilik" class="h-16 mx-auto object-contain">
+                                    <img src="{{ asset('images/logo.png') }}" alt="Deste Çiçekçilik" class="h-16 mx-auto object-contain group-hover:scale-105 transition-transform duration-300">
                                     <p class="text-xs font-semibold text-brand-900">Aksaray Butik Tasarım Çiçekler</p>
                                 </div>
                             @endif
 
-                            <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-white/95 backdrop-blur-xs border border-line shadow-xs flex items-center justify-between">
+                            <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-white/95 backdrop-blur-xs border border-line shadow-xs flex items-center justify-between group-hover:bg-white group-hover:border-brand-600/40 transition">
                                 <div>
-                                    <p class="text-[11px] font-semibold text-muted uppercase tracking-wider">Günün Özel Tasarımı</p>
-                                    <p class="text-xs sm:text-sm font-bold text-ink truncate max-w-[200px]">
+                                    <p class="text-[11px] font-semibold text-muted uppercase tracking-wider flex items-center gap-1">
+                                        <span>Günün Özel Tasarımı</span>
+                                        <span class="text-brand-600 font-bold">↗</span>
+                                    </p>
+                                    <p class="text-xs sm:text-sm font-bold text-ink group-hover:text-brand-700 transition truncate max-w-[200px]">
                                         {{ $featuredProducts->first()->name ?? 'Özel Tasarım Aranjman' }}
                                     </p>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-brand-600 text-white">
-                                    {{ $featuredProducts->first() ? number_format($featuredProducts->first()->effective_price, 0, ',', '.') . ' ₺' : 'Hemen İncele' }}
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-brand-600 group-hover:bg-brand-700 text-white transition flex items-center gap-1 shadow-xs">
+                                    <span>{{ $featuredProducts->first() ? number_format($featuredProducts->first()->effective_price, 0, ',', '.') . ' ₺' : 'Hemen İncele' }}</span>
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
                                 </span>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>
