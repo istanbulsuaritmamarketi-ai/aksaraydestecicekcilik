@@ -25,31 +25,70 @@
             activeImageIndex: 0,
             lightboxOpen: false,
             zoomScale: 1,
+            touchStartX: 0,
+            touchStartY: 0,
+            isSwiping: false,
+            swipeNotice: '',
+            nextProductUrl: '{{ !empty($nextProduct) ? route('catalog.product', $nextProduct->slug) : '' }}',
+            prevProductUrl: '{{ !empty($prevProduct) ? route('catalog.product', $prevProduct->slug) : '' }}',
+            nextProductName: '{{ !empty($nextProduct) ? addslashes($nextProduct->name) : '' }}',
+            prevProductName: '{{ !empty($prevProduct) ? addslashes($prevProduct->name) : '' }}',
             toggleZoom() {
                 this.zoomScale = this.zoomScale === 1 ? 2 : 1;
             },
-            touchStartX: 0,
-            touchEndX: 0,
+            showNotice(text) {
+                this.swipeNotice = text;
+                setTimeout(() => { if (this.swipeNotice === text) this.swipeNotice = ''; }, 1600);
+            },
             nextImage() {
                 if (this.gallery.length > 1) {
-                    this.activeImageIndex = (this.activeImageIndex + 1) % this.gallery.length;
+                    if (this.activeImageIndex < this.gallery.length - 1) {
+                        this.activeImageIndex++;
+                    } else if (this.nextProductUrl) {
+                        this.showNotice('Sonraki çiçeğe geçiliyor...');
+                        setTimeout(() => { window.location.href = this.nextProductUrl; }, 180);
+                    } else {
+                        this.activeImageIndex = 0;
+                    }
+                } else if (this.nextProductUrl) {
+                    this.showNotice('Sonraki çiçeğe geçiliyor...');
+                    setTimeout(() => { window.location.href = this.nextProductUrl; }, 180);
                 }
             },
             prevImage() {
                 if (this.gallery.length > 1) {
-                    this.activeImageIndex = (this.activeImageIndex - 1 + this.gallery.length) % this.gallery.length;
+                    if (this.activeImageIndex > 0) {
+                        this.activeImageIndex--;
+                    } else if (this.prevProductUrl) {
+                        this.showNotice('Önceki çiçeğe geçiliyor...');
+                        setTimeout(() => { window.location.href = this.prevProductUrl; }, 180);
+                    } else {
+                        this.activeImageIndex = this.gallery.length - 1;
+                    }
+                } else if (this.prevProductUrl) {
+                    this.showNotice('Önceki çiçeğe geçiliyor...');
+                    setTimeout(() => { window.location.href = this.prevProductUrl; }, 180);
                 }
             },
             handleTouchStart(e) {
-                this.touchStartX = e.changedTouches[0].screenX;
+                if (e.touches && e.touches.length > 1) return;
+                const touch = e.changedTouches ? e.changedTouches[0] : (e.touches ? e.touches[0] : e);
+                this.touchStartX = touch.clientX;
+                this.touchStartY = touch.clientY;
+                this.isSwiping = true;
             },
             handleTouchEnd(e) {
-                this.touchEndX = e.changedTouches[0].screenX;
-                const diff = this.touchStartX - this.touchEndX;
-                if (diff > 40) {
-                    this.nextImage();
-                } else if (diff < -40) {
-                    this.prevImage();
+                if (!this.isSwiping) return;
+                this.isSwiping = false;
+                const touch = e.changedTouches ? e.changedTouches[0] : e;
+                const diffX = this.touchStartX - touch.clientX;
+                const diffY = this.touchStartY - touch.clientY;
+                if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 35) {
+                    if (diffX > 0) {
+                        this.nextImage();
+                    } else {
+                        this.prevImage();
+                    }
                 }
             },
             basePrice: {{ (float) $product->effective_price }},
@@ -67,35 +106,80 @@
             }
         }"
     >
-        {{-- Ekmek Kırıntısı (Breadcrumbs) --}}
-        <nav class="flex items-center gap-2 text-xs text-muted mb-6">
-            <a href="{{ route('home') }}" class="hover:text-ink transition">Ana Sayfa</a>
-            <span>/</span>
-            <a href="{{ route('catalog.category', $product->category->slug) }}" class="hover:text-ink transition">{{ $product->category->name }}</a>
-            <span>/</span>
-            <span class="text-ink font-semibold truncate max-w-xs">{{ $product->name }}</span>
-        </nav>
+        {{-- Ekmek Kırıntısı (Breadcrumbs) & Önceki/Sonraki Çiçek Hızlı Geçiş --}}
+        <div class="flex items-center justify-between gap-3 mb-6">
+            <nav class="flex items-center gap-2 text-xs text-muted truncate">
+                <a href="{{ route('home') }}" class="hover:text-ink transition shrink-0">Ana Sayfa</a>
+                <span>/</span>
+                <a href="{{ route('catalog.category', $product->category->slug) }}" class="hover:text-ink transition shrink-0">{{ $product->category->name }}</a>
+                <span>/</span>
+                <span class="text-ink font-semibold truncate">{{ $product->name }}</span>
+            </nav>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+                @if($prevProduct)
+                    <a href="{{ route('catalog.product', $prevProduct->slug) }}"
+                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface hover:bg-brand-50 text-muted hover:text-brand-900 border border-line transition shadow-xs"
+                       title="Önceki Çiçek: {{ $prevProduct->name }}">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
+                        <span class="hidden sm:inline">Önceki</span>
+                    </a>
+                @endif
+                @if($nextProduct)
+                    <a href="{{ route('catalog.product', $nextProduct->slug) }}"
+                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface hover:bg-brand-50 text-muted hover:text-brand-900 border border-line transition shadow-xs"
+                       title="Sonraki Çiçek: {{ $nextProduct->name }}">
+                        <span class="hidden sm:inline">Sonraki</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+                    </a>
+                @endif
+            </div>
+        </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {{-- Sol: Fotoğraf Galerisi (Sağa Sola Kaydırılabilir / Swipe Destekli) --}}
+            {{-- Sol: Fotoğraf Galerisi (Sağa Sola Kaydırılabilir / Swipe Destekli Slider) --}}
             <div class="lg:col-span-6 space-y-4">
                 <div
-                    class="relative aspect-square rounded-3xl bg-surface border border-line overflow-hidden shadow-sm select-none"
+                    class="relative aspect-square rounded-3xl bg-surface border border-line overflow-hidden shadow-sm select-none touch-pan-y"
                     @touchstart.passive="handleTouchStart($event)"
                     @touchend.passive="handleTouchEnd($event)"
                     @keydown.right.window="nextImage()"
                     @keydown.left.window="prevImage()"
                 >
-                    <img
-                        :src="gallery[activeImageIndex].detail"
-                        alt="{{ $product->name }}"
-                        width="1200"
-                        height="1200"
-                        fetchpriority="high"
-                        decoding="async"
-                        @click="lightboxOpen = true; zoomScale = 1"
-                        class="w-full h-full object-cover transition-all duration-300 cursor-zoom-in"
+                    {{-- Yatay Kayan Görsel Şeridi (Slide Track) --}}
+                    <div
+                        class="flex h-full transition-transform duration-300 ease-out will-change-transform"
+                        :style="'transform: translateX(-' + (activeImageIndex * 100) + '%)'"
                     >
+                        @foreach($galleryImages as $idx => $img)
+                            <div class="w-full h-full shrink-0 relative bg-surface">
+                                <img
+                                    src="{{ $img['detail'] }}"
+                                    alt="{{ $product->name }} - Görsel {{ $idx + 1 }}"
+                                    width="1200"
+                                    height="1200"
+                                    @if($idx === 0) fetchpriority="high" @else loading="lazy" @endif
+                                    decoding="async"
+                                    @click="lightboxOpen = true; activeImageIndex = {{ $idx }}; zoomScale = 1"
+                                    class="w-full h-full object-cover cursor-zoom-in"
+                                >
+                            </div>
+                        @endforeach
+                    </div>
+
+                    {{-- Geçiş Bildirimi (Swipe Toast) --}}
+                    <div
+                        x-show="swipeNotice"
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 -translate-y-2 scale-95"
+                        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                        x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
+                        class="absolute top-14 inset-x-0 mx-auto w-max max-w-[85%] z-30 px-3.5 py-1.5 rounded-full bg-black/80 text-white text-xs font-semibold backdrop-blur-md shadow-lg pointer-events-none text-center"
+                        x-text="swipeNotice"
+                        style="display: none;"
+                    ></div>
 
                     {{-- Fotoğrafı Büyüt Butonu --}}
                     <button
@@ -130,58 +214,62 @@
                         </span>
                     </div>
 
-                    {{-- Sağa / Sola Kaydırma Butonları (Sadece birden fazla fotoğraf varsa) --}}
-                    <template x-if="gallery.length > 1">
-                        <div>
-                            {{-- Sol Ok --}}
-                            <button
-                                type="button"
-                                @click.stop="prevImage()"
-                                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20"
-                                aria-label="Önceki Fotoğraf"
-                            >
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
-                            </button>
+                    {{-- Sağa / Sola Kaydırma Butonları --}}
+                    {{-- Sol Ok --}}
+                    <button
+                        type="button"
+                        x-show="gallery.length > 1 || prevProductUrl"
+                        @click.stop="prevImage()"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20 backdrop-blur-sm"
+                        :title="gallery.length > 1 ? 'Önceki Fotoğraf' : ('Önceki Çiçek: ' + prevProductName)"
+                        aria-label="Önceki"
+                    >
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
+                    </button>
 
-                            {{-- Sağ Ok --}}
-                            <button
-                                type="button"
-                                @click.stop="nextImage()"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20"
-                                aria-label="Sonraki Fotoğraf"
-                            >
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
-                            </button>
+                    {{-- Sağ Ok --}}
+                    <button
+                        type="button"
+                        x-show="gallery.length > 1 || nextProductUrl"
+                        @click.stop="nextImage()"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20 backdrop-blur-sm"
+                        :title="gallery.length > 1 ? 'Sonraki Fotoğraf' : ('Sonraki Çiçek: ' + nextProductName)"
+                        aria-label="Sonraki"
+                    >
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+                    </button>
 
-                            {{-- Sayfa Gösterge Noktaları --}}
-                            <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-20">
-                                <template x-for="(img, idx) in gallery" :key="idx">
-                                    <button
-                                        type="button"
-                                        @click.stop="activeImageIndex = idx"
-                                        :class="activeImageIndex === idx ? 'w-6 bg-brand-600' : 'w-2 bg-white/80 hover:bg-white'"
-                                        class="h-2 rounded-full transition-all duration-200 shadow-xs cursor-pointer"
-                                        :aria-label="'Fotoğraf ' + (idx + 1)"
-                                    ></button>
-                                </template>
-                            </div>
+                    {{-- Sayfa Gösterge Noktaları --}}
+                    @if(count($galleryImages) > 1)
+                        <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-1.5 z-20 pointer-events-auto">
+                            @foreach($galleryImages as $idx => $img)
+                                <button
+                                    type="button"
+                                    @click.stop="activeImageIndex = {{ $idx }}"
+                                    :class="activeImageIndex === {{ $idx }} ? 'w-6 bg-brand-600' : 'w-2 bg-white/80 hover:bg-white'"
+                                    class="h-2 rounded-full transition-all duration-200 shadow-xs cursor-pointer"
+                                    aria-label="Fotoğraf {{ $idx + 1 }}"
+                                ></button>
+                            @endforeach
                         </div>
-                    </template>
+
+                        <span class="absolute bottom-3 left-4 z-20 px-2 py-0.5 rounded-md bg-black/50 text-white backdrop-blur-md text-[11px] font-medium" x-text="(activeImageIndex + 1) + ' / ' + gallery.length"></span>
+                    @endif
                 </div>
 
                 {{-- Küçük Resimler (Thumbnails) --}}
-                @if($product->images->count() > 1)
-                    <div class="flex items-center gap-3 overflow-x-auto pb-2">
-                        <template x-for="(img, idx) in gallery" :key="idx">
+                @if(count($galleryImages) > 1)
+                    <div class="flex items-center gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none;">
+                        @foreach($galleryImages as $idx => $img)
                             <button
                                 type="button"
-                                @click="activeImageIndex = idx"
-                                :class="activeImageIndex === idx ? 'ring-2 ring-brand-600 border-transparent scale-102' : 'border-line hover:border-brand-600/50 opacity-80 hover:opacity-100'"
+                                @click="activeImageIndex = {{ $idx }}"
+                                :class="activeImageIndex === {{ $idx }} ? 'ring-2 ring-brand-600 border-transparent scale-102' : 'border-line hover:border-brand-600/50 opacity-80 hover:opacity-100'"
                                 class="w-18 h-18 rounded-xl bg-surface border overflow-hidden shrink-0 transition cursor-pointer"
                             >
-                                <img :src="img.thumb" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                <img src="{{ $img['thumb'] }}" alt="{{ $product->name }} Görsel {{ $idx + 1 }}" class="w-full h-full object-cover">
                             </button>
-                        </template>
+                        @endforeach
                     </div>
                 @endif
             </div>
@@ -356,14 +444,21 @@
         {{-- Benzer / İlginizi Çekebilecek Çiçekler --}}
         @if($relatedProducts->count() > 0)
             <div class="pt-16 mt-16 border-t border-line">
-                <div class="mb-6">
-                    <h2 class="text-lg sm:text-xl font-extrabold text-brand-900">Benzer Çiçek &amp; Aranjmanlar</h2>
-                    <p class="text-xs sm:text-sm text-muted">Aynı kategorideki diğer popüler seçenekler</p>
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-brand-900">Benzer Çiçek &amp; Aranjmanlar</h2>
+                        <p class="text-xs sm:text-sm text-muted">Aynı kategorideki diğer popüler seçenekler</p>
+                    </div>
+                    <span class="text-xs text-brand-600 font-semibold sm:hidden flex items-center gap-1">
+                        Kaydırın &rarr;
+                    </span>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <div class="flex overflow-x-auto pb-4 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none;">
                     @foreach($relatedProducts as $related)
-                        <x-product-card :product="$related" />
+                        <div class="min-w-[65vw] sm:min-w-0 snap-start shrink-0 sm:shrink">
+                            <x-product-card :product="$related" />
+                        </div>
                     @endforeach
                 </div>
             </div>
@@ -374,7 +469,11 @@
             x-show="lightboxOpen"
             x-cloak
             @keydown.escape.window="lightboxOpen = false"
-            class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none"
+            @keydown.right.window="if(lightboxOpen) nextImage()"
+            @keydown.left.window="if(lightboxOpen) prevImage()"
+            @touchstart.passive="handleTouchStart($event)"
+            @touchend.passive="handleTouchEnd($event)"
+            class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none touch-pan-y"
             style="display: none;"
         >
             {{-- Üst Kontrol Çubuğu --}}
@@ -410,16 +509,15 @@
             {{-- Ana Görsel Alanı & Navigasyon --}}
             <div class="relative flex-1 flex items-center justify-center overflow-auto my-4" @click.self="lightboxOpen = false">
                 {{-- Sol Ok --}}
-                <template x-if="gallery.length > 1">
-                    <button
-                        type="button"
-                        @click.stop="prevImage()"
-                        class="absolute left-2 sm:left-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
-                        aria-label="Önceki"
-                    >
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
-                    </button>
-                </template>
+                <button
+                    type="button"
+                    x-show="gallery.length > 1 || prevProductUrl"
+                    @click.stop="prevImage()"
+                    class="absolute left-2 sm:left-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-sm"
+                    aria-label="Önceki"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
+                </button>
 
                 <img
                     :src="gallery[activeImageIndex].detail"
@@ -430,20 +528,19 @@
                 >
 
                 {{-- Sağ Ok --}}
-                <template x-if="gallery.length > 1">
-                    <button
-                        type="button"
-                        @click.stop="nextImage()"
-                        class="absolute right-2 sm:right-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
-                        aria-label="Sonraki"
-                    >
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
-                    </button>
-                </template>
+                <button
+                    type="button"
+                    x-show="gallery.length > 1 || nextProductUrl"
+                    @click.stop="nextImage()"
+                    class="absolute right-2 sm:right-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-sm"
+                    aria-label="Sonraki"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+                </button>
             </div>
 
             {{-- Alt Küçük Resimler (Thumbnails) --}}
-            <div class="flex items-center justify-center gap-2 overflow-x-auto py-2 z-10" x-show="gallery.length > 1">
+            <div class="flex items-center justify-center gap-2 overflow-x-auto py-2 z-10 [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none;" x-show="gallery.length > 1">
                 <template x-for="(img, idx) in gallery" :key="idx">
                     <button
                         type="button"
