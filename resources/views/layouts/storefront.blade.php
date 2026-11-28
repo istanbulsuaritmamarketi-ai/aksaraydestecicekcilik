@@ -222,34 +222,37 @@
             </div>
         </div>
 
-        {{-- Masaüstü Kategori Yatay Menü Bandı --}}
-        @if(isset($navCategories) && $navCategories->count() > 0)
-            <div class="hidden md:block bg-surface border-t border-line/60">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <nav class="flex items-center justify-start gap-1 sm:gap-2 py-2 overflow-x-auto text-xs font-semibold [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none;">
+        {{-- Kategori & Özel Tasarım Yatay Menü Bandı (Hem Mobil Hem Masaüstü Üstte Sabit) --}}
+        @if((isset($navCategories) && $navCategories->count() > 0) || \App\Models\FeatureFlag::enabled('custom_bouquet', true))
+            <div class="bg-surface border-t border-line/60">
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                    <nav class="flex items-center justify-start gap-1.5 sm:gap-2 py-2 overflow-x-auto text-xs font-semibold whitespace-nowrap [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+                        @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
+                            <a
+                                href="{{ route('custom_bouquet.index') }}"
+                                class="px-3 py-1.5 rounded-lg transition shrink-0 flex items-center gap-1.5 shadow-2xs {{ request()->routeIs('custom_bouquet.*') ? 'bg-purple-700 text-white' : 'bg-purple-50 text-purple-900 border border-purple-200/90 hover:bg-purple-100 font-bold' }}"
+                            >
+                                <svg class="w-3.5 h-3.5 text-purple-700 {{ request()->routeIs('custom_bouquet.*') ? 'text-white' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m7.848 8.25 1.536.887M7.848 8.25a3 3 0 1 1-5.196-3 3 3 0 0 1 5.196 3Zm1.536.887a2.165 2.165 0 0 1 1.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l2.078 1.2m0 0 6.39 3.69m-6.39-3.69-1.2 2.078m0 0a2.165 2.165 0 0 1-1.84 1.083 2.165 2.165 0 0 1-1.024-.14m3.04-1.024 1.2-2.078m0 0 3.69-6.39m0 0a3 3 0 1 1 5.196 3 3 3 0 0 1-5.196-3Z"/></svg>
+                                <span>Kendi Buketini Tasarla</span>
+                                <span class="text-[9px] px-1 py-0.2 rounded bg-purple-200 text-purple-900 font-extrabold uppercase">Yeni</span>
+                            </a>
+                        @endif
                         <a
                             href="{{ route('home') }}"
                             class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('home') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
                         >
                             Tüm Çiçekler
                         </a>
-                        @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
-                            <a
-                                href="{{ route('custom_bouquet.index') }}"
-                                class="px-3 py-1.5 rounded-lg transition shrink-0 flex items-center gap-1.5 {{ request()->routeIs('custom_bouquet.*') ? 'bg-purple-700 text-white' : 'text-purple-700 hover:bg-purple-50 hover:text-purple-900 font-bold' }}"
-                            >
-                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m7.848 8.25 1.536.887M7.848 8.25a3 3 0 1 1-5.196-3 3 3 0 0 1 5.196 3Zm1.536.887a2.165 2.165 0 0 1 1.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l2.078 1.2m0 0 6.39 3.69m-6.39-3.69-1.2 2.078m0 0a2.165 2.165 0 0 1-1.84 1.083 2.165 2.165 0 0 1-1.024-.14m3.04-1.024 1.2-2.078m0 0 3.69-6.39m0 0a3 3 0 1 1 5.196 3 3 3 0 0 1-5.196-3Z"/></svg>
-                                <span>Kendi Buketini Tasarla</span>
-                            </a>
+                        @if(isset($navCategories))
+                            @foreach($navCategories as $cat)
+                                <a
+                                    href="{{ route('catalog.category', $cat->slug) }}"
+                                    class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->is('kategori/' . $cat->slug) ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
+                                >
+                                    {{ $cat->name }}
+                                </a>
+                            @endforeach
                         @endif
-                        @foreach($navCategories as $cat)
-                            <a
-                                href="{{ route('catalog.category', $cat->slug) }}"
-                                class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->is('kategori/' . $cat->slug) ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
-                            >
-                                {{ $cat->name }}
-                            </a>
-                        @endforeach
                         <a
                             href="{{ route('blog.index') }}"
                             class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('blog.*') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
