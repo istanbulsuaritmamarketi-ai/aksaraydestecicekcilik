@@ -229,16 +229,33 @@
                                 Çiçeğin atölyede çekilmiş gerçek fotoğrafı sisteme kayıtlı. Müşteri takip ekranından görebilir veya WhatsApp ile gönderebilirsiniz.
                             </p>
                             @php
-                                $photoMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı siparişinizi özenle hazırladık 🌸 Çiçeğinizin fotoğrafını bağlantıdan inceleyebilirsiniz: " . asset($order->proof_photo_path) . " Onayınızın ardından kuryemiz dağıtıma çıkacaktır.";
+                                $photoMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı çiçeğiniz atölyemizde özenle hazırlandı 🌸 Canlı hazırlık fotoğrafını inceleyebilirsiniz: " . route('checkout.approval.show', $order->order_number) . " Çiçeğiniz kuryemize teslim edilmiş olup yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
+                                $courierMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz kuryemiz tarafından teslimata çıkarılmıştır 🛵 Teslimat adresine ulaştığında tarafınıza yeniden bilgi verilecektir. Canlı takip: " . route('checkout.track') . "?order_number={$order->order_number}";
+                                $deliveredMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz alıcısı {$order->recipient_name} kişisine başarıyla teslim edilmiştir! 💐 Deste Çiçekçilik Aksaray olarak bizi tercih ettiğiniz için teşekkür eder, mutlu günler dileriz.";
                             @endphp
-                            <a
-                                href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($photoMsg) }}"
-                                target="_blank"
-                                class="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold transition"
-                            >
-                                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
-                                <span>Fotoğrafı Müşteriye WhatsApp'la Gönder</span>
-                            </a>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <a
+                                    href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($photoMsg) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold transition shadow-xs"
+                                >
+                                    <span>🌸 Fotoğrafı WhatsApp'la Gönder</span>
+                                </a>
+                                <a
+                                    href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($courierMsg) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs"
+                                >
+                                    <span>🛵 Kuryede Bildir</span>
+                                </a>
+                                <a
+                                    href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($deliveredMsg) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition shadow-xs"
+                                >
+                                    <span>✅ Teslim Edildi Bildir</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 @endif

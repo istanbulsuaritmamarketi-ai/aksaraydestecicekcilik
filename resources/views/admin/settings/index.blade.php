@@ -318,6 +318,51 @@
                     </div>
                 </div>
             </div>
+
+            <div class="border-t border-[#e5e9e4] pt-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <h4 class="text-xs font-bold text-[#18201a] uppercase tracking-wider">PayPal (Yurt Dışı / Gurbetçi Ödemesi)</h4>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">Avrupa & Global</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label for="paypal_enabled" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayPal Durumu</label>
+                        <select
+                            id="paypal_enabled"
+                            name="paypal_enabled"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                        >
+                            <option value="1" {{ ($settings['paypal_enabled'] ?? '1') == '1' ? 'selected' : '' }}>Aktif (Ödeme Kabul Et)</option>
+                            <option value="0" {{ ($settings['paypal_enabled'] ?? '') == '0' ? 'selected' : '' }}>Pasif</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="paypal_email" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayPal E-Posta veya PayPal.me Adresi</label>
+                        <input
+                            type="text"
+                            id="paypal_email"
+                            name="paypal_email"
+                            value="{{ old('paypal_email', $settings['paypal_email'] ?? 'destecicek@gmail.com') }}"
+                            placeholder="Örn: destecicek@gmail.com veya destecicek (paypal.me için)"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                        >
+                        <p class="text-[11px] text-[#59645b] mt-1">Gurbetçilerin ödeme yapacağı PayPal kurumsal e-posta veya paypal.me profil linki.</p>
+                    </div>
+
+                    <div>
+                        <label for="paypal_mode" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayPal Modu</label>
+                        <select
+                            id="paypal_mode"
+                            name="paypal_mode"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                        >
+                            <option value="live" {{ ($settings['paypal_mode'] ?? 'live') === 'live' ? 'selected' : '' }}>Canlı (Live)</option>
+                            <option value="sandbox" {{ ($settings['paypal_mode'] ?? '') === 'sandbox' ? 'selected' : '' }}>Sandbox / Test</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
         </div>
 
         {{-- Yasal & Resmi Şirket Bilgileri (Maliye & ETBİS) --}}

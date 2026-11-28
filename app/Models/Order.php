@@ -165,10 +165,10 @@ class Order extends Model
 
         $link = $this->photo_approval_url;
         $msg = "🌸 Merhaba Sayın {$this->customer_name},\n\n"
-            . "Deste Çiçekçilik atölyemizde #{$this->order_number} numaralı siparişinizi özenle hazırladık!\n\n"
-            . "Hazırlanan çiçeğinizin gerçek fotoğrafını görmek ve tek tıkla onaylamak için lütfen aşağıdaki bağlantıya tıklayınız:\n"
+            . "Deste Çiçekçilik atölyemizde #{$this->order_number} numaralı çiçeğinizi taptaze hazırladık!\n\n"
+            . "Çiçeğinizin canlı atölye fotoğrafını incelemek için:\n"
             . "👉 {$link}\n\n"
-            . "Onayınızın hemen ardından çiçeğiniz Aksaray içi dağıtıma çıkarılacaktır.";
+            . "Çiçeğiniz kuryemize teslim edilmiş olup adresinize doğru yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
 
         return "https://wa.me/{$cleanPhone}?text=" . urlencode($msg);
     }

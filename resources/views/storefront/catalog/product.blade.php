@@ -23,6 +23,11 @@
         x-data="{
             gallery: {{ json_encode($galleryImages) }},
             activeImageIndex: 0,
+            lightboxOpen: false,
+            zoomScale: 1,
+            toggleZoom() {
+                this.zoomScale = this.zoomScale === 1 ? 2 : 1;
+            },
             touchStartX: 0,
             touchEndX: 0,
             nextImage() {
@@ -88,8 +93,20 @@
                         height="1200"
                         fetchpriority="high"
                         decoding="async"
-                        class="w-full h-full object-cover transition-all duration-300"
+                        @click="lightboxOpen = true; zoomScale = 1"
+                        class="w-full h-full object-cover transition-all duration-300 cursor-zoom-in"
                     >
+
+                    {{-- Fotoğrafı Büyüt Butonu --}}
+                    <button
+                        type="button"
+                        @click.stop="lightboxOpen = true; zoomScale = 1"
+                        class="absolute bottom-4 right-4 z-20 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 shadow-md transition hover:scale-105 active:scale-95 cursor-pointer"
+                        title="Fotoğrafı Tam Ekran Büyüt"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/></svg>
+                        <span>Büyüt</span>
+                    </button>
 
                     {{-- Rozetler --}}
                     <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
@@ -351,5 +368,93 @@
                 </div>
             </div>
         @endif
+
+        {{-- FOTOĞRAF BÜYÜTME / LIGHTBOX MODAL --}}
+        <div
+            x-show="lightboxOpen"
+            x-cloak
+            @keydown.escape.window="lightboxOpen = false"
+            class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none"
+            style="display: none;"
+        >
+            {{-- Üst Kontrol Çubuğu --}}
+            <div class="flex items-center justify-between text-white z-10">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs font-mono bg-white/20 px-3 py-1 rounded-full" x-text="(activeImageIndex + 1) + ' / ' + gallery.length"></span>
+                    <span class="text-xs text-white/70 hidden sm:inline">{{ $product->name }}</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    {{-- Zoom Toggle Butonu --}}
+                    <button
+                        type="button"
+                        @click="toggleZoom()"
+                        class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/></svg>
+                        <span x-text="zoomScale === 1 ? 'Yakınlaştır (2x)' : 'Uzaklaştır (1x)'"></span>
+                    </button>
+
+                    {{-- Kapat Butonu --}}
+                    <button
+                        type="button"
+                        @click="lightboxOpen = false"
+                        class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition cursor-pointer"
+                        title="Kapat (Esc)"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            {{-- Ana Görsel Alanı & Navigasyon --}}
+            <div class="relative flex-1 flex items-center justify-center overflow-auto my-4" @click.self="lightboxOpen = false">
+                {{-- Sol Ok --}}
+                <template x-if="gallery.length > 1">
+                    <button
+                        type="button"
+                        @click.stop="prevImage()"
+                        class="absolute left-2 sm:left-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
+                        aria-label="Önceki"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
+                    </button>
+                </template>
+
+                <img
+                    :src="gallery[activeImageIndex].detail"
+                    alt="{{ $product->name }}"
+                    class="max-h-[85vh] max-w-full object-contain rounded-xl transition-transform duration-200"
+                    :class="zoomScale > 1 ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'"
+                    @click="toggleZoom()"
+                >
+
+                {{-- Sağ Ok --}}
+                <template x-if="gallery.length > 1">
+                    <button
+                        type="button"
+                        @click.stop="nextImage()"
+                        class="absolute right-2 sm:right-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer"
+                        aria-label="Sonraki"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+                    </button>
+                </template>
+            </div>
+
+            {{-- Alt Küçük Resimler (Thumbnails) --}}
+            <div class="flex items-center justify-center gap-2 overflow-x-auto py-2 z-10" x-show="gallery.length > 1">
+                <template x-for="(img, idx) in gallery" :key="idx">
+                    <button
+                        type="button"
+                        @click="activeImageIndex = idx; zoomScale = 1"
+                        :class="activeImageIndex === idx ? 'ring-2 ring-white scale-105' : 'opacity-60 hover:opacity-100'"
+                        class="w-14 h-14 rounded-lg overflow-hidden bg-white/10 transition shrink-0 cursor-pointer"
+                    >
+                        <img :src="img.thumb" class="w-full h-full object-cover">
+                    </button>
+                </template>
+            </div>
+        </div>
     </div>
 @endsection

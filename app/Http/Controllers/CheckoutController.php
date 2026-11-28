@@ -75,7 +75,7 @@ class CheckoutController extends Controller
             'delivery_address' => ['required', 'string'],
             'delivery_building_no' => ['nullable', 'string', 'max:40'],
             'delivery_notes' => ['nullable', 'string', 'max:500'],
-            'payment_method' => ['required', 'in:cash_on_delivery,bank_transfer,paytr'],
+            'payment_method' => ['required', 'in:cash_on_delivery,bank_transfer,paytr,paypal'],
             'terms_accepted' => ['sometimes', 'accepted'],
             'flower_freshness_accepted' => ['sometimes', 'accepted'],
         ], [
