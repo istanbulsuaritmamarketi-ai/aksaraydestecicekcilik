@@ -127,7 +127,7 @@ class RealCatalogSeeder extends Seeder
 
         foreach ($regions as $reg) {
             DeliveryRegion::query()->updateOrCreate(
-                ['city' => $reg['city'], 'name' => $reg['name']],
+                ['slug' => $reg['slug']],
                 $reg + ['is_active' => true]
             );
         }
