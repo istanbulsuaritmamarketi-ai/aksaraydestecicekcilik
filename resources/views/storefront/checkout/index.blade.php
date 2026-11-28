@@ -269,25 +269,10 @@
                             <input type="radio" name="payment_method" value="paytr" x-model="method" class="mt-1 text-brand-600 focus:ring-brand-600">
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <p class="text-xs font-bold text-brand-900">Kredi Kartı / Banka Kartı (Online)</p>
+                                    <p class="text-xs font-bold text-brand-900">Kredi Kartı / Banka Kartı (Online PayTR)</p>
                                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-leaf-500/10 text-brand-800">256-Bit SSL</span>
                                 </div>
                                 <p class="text-xs text-muted mt-0.5">PayTR güvencesiyle tüm banka ve kredi kartlarıyla 3D Secure güvenli ödeme.</p>
-                            </div>
-                        </label>
-
-                        <label
-                            @click="method = 'paypal'"
-                            :class="method === 'paypal' ? 'border-brand-600 bg-brand-50/40 ring-1 ring-brand-600' : 'border-line hover:border-brand-600/40'"
-                            class="p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition"
-                        >
-                            <input type="radio" name="payment_method" value="paypal" x-model="method" class="mt-1 text-brand-600 focus:ring-brand-600">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <p class="text-xs font-bold text-brand-900">PayPal (Yurt Dışı / Gurbetçi Ödemesi)</p>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">Avrupa &amp; Global</span>
-                                </div>
-                                <p class="text-xs text-muted mt-0.5">Almanya, Fransa, Avusturya, Hollanda ve tüm dünyadan PayPal veya uluslararası kartlarla güvenle ödeme yapabilirsiniz.</p>
                             </div>
                         </label>
                     </div>

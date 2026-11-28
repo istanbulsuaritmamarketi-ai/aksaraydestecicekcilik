@@ -82,6 +82,7 @@ Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'succe
 Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
 Route::get('/siparis/onay/{orderNumber}', [CheckoutController::class, 'photoApproval'])->name('checkout.approval');
 Route::post('/siparis/onay/{orderNumber}', [CheckoutController::class, 'processPhotoApproval'])->name('checkout.approval.process');
+Route::get('/odeme/paytr/{orderNumber}', [CheckoutController::class, 'paytrIframe'])->name('checkout.paytr.iframe');
 Route::post('/odeme/paytr/callback', [CheckoutController::class, 'paytrCallback'])->name('checkout.paytr.callback');
 
 // Kimlik Doğrulama

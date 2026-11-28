@@ -75,7 +75,7 @@ class CheckoutController extends Controller
             'delivery_address' => ['required', 'string'],
             'delivery_building_no' => ['nullable', 'string', 'max:40'],
             'delivery_notes' => ['nullable', 'string', 'max:500'],
-            'payment_method' => ['required', 'in:cash_on_delivery,bank_transfer,paytr,paypal'],
+            'payment_method' => ['required', 'in:cash_on_delivery,bank_transfer,paytr'],
             'terms_accepted' => ['sometimes', 'accepted'],
             'flower_freshness_accepted' => ['sometimes', 'accepted'],
         ], [
@@ -160,14 +160,44 @@ class CheckoutController extends Controller
             return $order;
         });
 
-        // PayTR online ödeme simülasyonu / token kontrolü
-        if ($paymentMethod === PaymentMethod::PayTR && $paytr->isTestMode()) {
-            $order->update(['payment_status' => PaymentStatus::Paid]);
+        // PayTR Online Ödeme Yönlendirmesi
+        if ($paymentMethod === PaymentMethod::PayTR) {
+            if ($paytr->isTestMode() && $paytr->getMerchantKey() === 'test_merchant_key') {
+                $order->update(['payment_status' => PaymentStatus::Paid]);
+                return redirect()
+                    ->route('checkout.success', $order->order_number)
+                    ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Test Modu)');
+            }
+
+            return redirect()->route('checkout.paytr.iframe', $order->order_number);
         }
 
         return redirect()
             ->route('checkout.success', $order->order_number)
             ->with('status', 'Siparişiniz başarıyla alındı! Çiçeğiniz atölyemizde özenle hazırlanacaktır.');
+    }
+
+    public function paytrIframe(Request $request, string $orderNumber, PayTRService $paytr): View|RedirectResponse
+    {
+        $order = Order::where('order_number', $orderNumber)
+            ->with(['items', 'deliveryRegion', 'deliveryTimeSlot'])
+            ->firstOrFail();
+
+        if ($order->payment_status === PaymentStatus::Paid) {
+            return redirect()->route('checkout.success', $order->order_number);
+        }
+
+        $tokenResult = $paytr->createPaymentToken($order, $request->ip());
+
+        if (! $tokenResult['success'] || empty($tokenResult['token'])) {
+            return redirect()->route('checkout.index')
+                ->withErrors(['payment_method' => $tokenResult['error'] ?? 'PayTR güvenli ödeme sayfası yüklenemedi. Lütfen bilgilerinizi kontrol ediniz.']);
+        }
+
+        return view('storefront.checkout.paytr', [
+            'order' => $order,
+            'token' => $tokenResult['token'],
+        ]);
     }
 
     public function success(string $orderNumber): View

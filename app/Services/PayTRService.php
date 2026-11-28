@@ -17,17 +17,17 @@ class PayTRService
 
     public function getMerchantId(): string
     {
-        return config('services.paytr.merchant_id') ?: env('PAYTR_MERCHANT_ID', 'test_merchant_id');
+        return Setting::getValue('paytr_merchant_id') ?: (config('services.paytr.merchant_id') ?: env('PAYTR_MERCHANT_ID', 'test_merchant_id'));
     }
 
     public function getMerchantKey(): string
     {
-        return config('services.paytr.merchant_key') ?: env('PAYTR_MERCHANT_KEY', 'test_merchant_key');
+        return Setting::getValue('paytr_merchant_key') ?: (config('services.paytr.merchant_key') ?: env('PAYTR_MERCHANT_KEY', 'test_merchant_key'));
     }
 
     public function getMerchantSalt(): string
     {
-        return config('services.paytr.merchant_salt') ?: env('PAYTR_MERCHANT_SALT', 'test_merchant_salt');
+        return Setting::getValue('paytr_merchant_salt') ?: (config('services.paytr.merchant_salt') ?: env('PAYTR_MERCHANT_SALT', 'test_merchant_salt'));
     }
 
     /**

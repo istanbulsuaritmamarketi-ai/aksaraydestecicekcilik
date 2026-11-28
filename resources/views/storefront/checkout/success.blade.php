@@ -57,40 +57,6 @@
             </div>
         @endif
 
-        {{-- PayPal Yurt Dışı / Gurbetçi Ödeme Bilgileri (Seçildiyse) --}}
-        @if($order->payment_method === \App\Enums\PaymentMethod::PayPal)
-            @php
-                $paypalTarget = $siteSettings['paypal_email'] ?? 'destecicek@gmail.com';
-                $isPaypalMe = !str_contains($paypalTarget, '@');
-                $paypalUrl = $isPaypalMe
-                    ? 'https://paypal.me/' . ltrim($paypalTarget, '@') . '/' . (int)$order->total_amount
-                    : 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=' . urlencode($paypalTarget) . '&item_name=' . urlencode('Deste Cicekcilik Siparis #' . $order->order_number) . '&amount=' . $order->total_amount . '&currency_code=EUR';
-            @endphp
-            <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-5 sm:p-6 space-y-4">
-                <div class="flex items-center gap-2 text-sky-900 font-bold text-sm">
-                    <svg class="w-5 h-5 text-sky-700" viewBox="0 0 24 24" fill="currentColor"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.296-.03.193-.07.397-.12.614-.803 3.518-3.155 5.534-7.006 5.534H9.76l-1.39 8.822a.642.642 0 0 1-.634.54l-.66.02z"/></svg>
-                    <span>PayPal Yurt Dışı Ödeme Bilgileri</span>
-                </div>
-                <p class="text-xs text-sky-900/90 leading-relaxed">
-                    Sayın müşterimiz, <strong>{{ $order->order_number }}</strong> numaralı siparişinizin tutarı <strong>{{ $order->formatted_total }}</strong>'dir. PayPal ile ödemenizi aşağıdaki butona tıklayarak güvenle tamamlayabilir veya PayPal e-posta hesabımıza gönderebilirsiniz.
-                </p>
-                <div class="p-3 bg-white rounded-xl border border-sky-200/80 font-mono text-xs space-y-1.5">
-                    <p><span class="text-muted font-sans">PayPal Alıcı Hesabı:</span> <strong>{{ $siteSettings['paypal_email'] ?? 'destecicek@gmail.com' }}</strong></p>
-                    <p><span class="text-muted font-sans">Sipariş Referans No:</span> <strong>#{{ $order->order_number }}</strong></p>
-                </div>
-                <div class="pt-1">
-                    <a
-                        href="{{ $paypalUrl }}"
-                        target="_blank"
-                        rel="noopener"
-                        class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0070ba] hover:bg-[#005ea6] text-white font-bold text-xs shadow-sm transition"
-                    >
-                        <span>PayPal ile Şimdi Öde ↗</span>
-                    </a>
-                </div>
-            </div>
-        @endif
-
         {{-- Sipariş & Teslimat Bilgi Özeti --}}
         <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4">
             <h2 class="text-sm font-bold text-brand-900 border-b border-line pb-3">Sipariş &amp; Teslimat Özeti</h2>

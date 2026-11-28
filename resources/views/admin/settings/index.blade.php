@@ -321,45 +321,62 @@
 
             <div class="border-t border-[#e5e9e4] pt-4">
                 <div class="flex items-center gap-2 mb-3">
-                    <h4 class="text-xs font-bold text-[#18201a] uppercase tracking-wider">PayPal (Yurt Dışı / Gurbetçi Ödemesi)</h4>
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">Avrupa & Global</span>
+                    <h4 class="text-xs font-bold text-[#18201a] uppercase tracking-wider">PayTR Sanal POS API Bilgileri (Online Kredi Kartı)</h4>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">256-Bit SSL & 3D Secure</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="paypal_enabled" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayPal Durumu</label>
-                        <select
-                            id="paypal_enabled"
-                            name="paypal_enabled"
-                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                        >
-                            <option value="1" {{ ($settings['paypal_enabled'] ?? '1') == '1' ? 'selected' : '' }}>Aktif (Ödeme Kabul Et)</option>
-                            <option value="0" {{ ($settings['paypal_enabled'] ?? '') == '0' ? 'selected' : '' }}>Pasif</option>
-                        </select>
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <label for="paypal_email" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayPal E-Posta veya PayPal.me Adresi</label>
+                        <label for="paytr_merchant_id" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayTR Mağaza No (Merchant ID)</label>
                         <input
                             type="text"
-                            id="paypal_email"
-                            name="paypal_email"
-                            value="{{ old('paypal_email', $settings['paypal_email'] ?? 'destecicek@gmail.com') }}"
-                            placeholder="Örn: destecicek@gmail.com veya destecicek (paypal.me için)"
-                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                            id="paytr_merchant_id"
+                            name="paytr_merchant_id"
+                            value="{{ old('paytr_merchant_id', $settings['paytr_merchant_id'] ?? '') }}"
+                            placeholder="Örn: 123456"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
                         >
-                        <p class="text-[11px] text-[#59645b] mt-1">Gurbetçilerin ödeme yapacağı PayPal kurumsal e-posta veya paypal.me profil linki.</p>
+                        <p class="text-[11px] text-[#59645b] mt-1">PayTR Mağaza Panelinizdeki Mağaza No.</p>
                     </div>
 
                     <div>
-                        <label for="paypal_mode" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">PayPal Modu</label>
-                        <select
-                            id="paypal_mode"
-                            name="paypal_mode"
-                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                        <label for="paytr_merchant_key" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Mağaza Parolası (Merchant Key)</label>
+                        <input
+                            type="password"
+                            id="paytr_merchant_key"
+                            name="paytr_merchant_key"
+                            value="{{ old('paytr_merchant_key', $settings['paytr_merchant_key'] ?? '') }}"
+                            placeholder="PayTR Mağaza Parolası"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
                         >
-                            <option value="live" {{ ($settings['paypal_mode'] ?? 'live') === 'live' ? 'selected' : '' }}>Canlı (Live)</option>
-                            <option value="sandbox" {{ ($settings['paypal_mode'] ?? '') === 'sandbox' ? 'selected' : '' }}>Sandbox / Test</option>
-                        </select>
+                        <p class="text-[11px] text-[#59645b] mt-1">PayTR Panel -> Bilgi menüsünden alınır.</p>
+                    </div>
+
+                    <div>
+                        <label for="paytr_merchant_salt" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Gizli Anahtar (Merchant Salt)</label>
+                        <input
+                            type="password"
+                            id="paytr_merchant_salt"
+                            name="paytr_merchant_salt"
+                            value="{{ old('paytr_merchant_salt', $settings['paytr_merchant_salt'] ?? '') }}"
+                            placeholder="PayTR Gizli Anahtar"
+                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                        >
+                        <p class="text-[11px] text-[#59645b] mt-1">PayTR Panel -> Bilgi menüsünden alınır.</p>
+                    </div>
+                </div>
+
+                {{-- PayTR Bildirim & Dönüş URL Rehberi --}}
+                <div class="mt-4 p-4 rounded-xl bg-surface border border-line space-y-2">
+                    <p class="text-xs font-bold text-ink">💡 PayTR Mağaza Panelinize Girmeniz Gereken URL Bilgileri:</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div class="p-2.5 rounded-lg bg-white border border-line">
+                            <span class="text-muted block text-[10px] uppercase font-bold">Bildirim URL (Callback URL):</span>
+                            <code class="text-brand-800 font-mono text-[11px] select-all font-bold">{{ route('checkout.paytr.callback') }}</code>
+                        </div>
+                        <div class="p-2.5 rounded-lg bg-white border border-line">
+                            <span class="text-muted block text-[10px] uppercase font-bold">Entegrasyon Tipi:</span>
+                            <span class="text-ink font-bold">Iframe API (Standart / 3D Secure)</span>
+                        </div>
                     </div>
                 </div>
             </div>
