@@ -11,8 +11,8 @@ class ImageService
     /**
      * Ürün fotoğrafını alır, WebP'ye dönüştürür ve 3 boyutta kaydeder:
      * - thumb: 320x320 (Kare, beyaz zemin korumalı, kırpma yok)
-     * - card: 640x640 (Kare, vitrin için optimize)
-     * - detail: max 1200x1200 (Yüksek çözünürlük)
+     * - card: 800x800 (Kare, vitrin ve mobil retina için kristal netlik, kırpma yok)
+     * - detail: max 1600x1600 (Ultra yüksek çözünürlük, orijinal netlik)
      *
      * @return array{original: string, thumb: string, card: string, detail: string}
      */
@@ -27,6 +27,16 @@ class ImageService
         $originalExt = $file->getClientOriginalExtension() ?: 'jpg';
         $originalPath = "{$directory}/{$baseName}_orig.{$originalExt}";
         $disk->put($originalPath, file_get_contents($file->getRealPath()));
+
+        // cPanel doğrudan erişim için public/storage içine de kopyala
+        try {
+            $publicOrig = public_path('storage/' . $originalPath);
+            $dir = dirname($publicOrig);
+            if (! is_dir($dir)) {
+                @mkdir($dir, 0755, true);
+            }
+            @file_put_contents($publicOrig, file_get_contents($file->getRealPath()));
+        } catch (\Throwable) {}
 
         $sourceImage = $this->createImageFromFile($file->getRealPath());
 
@@ -46,19 +56,22 @@ class ImageService
         // 1. Thumbnail (320x320 Kare, çiçek kırpılmadan beyaz zemine ortalanır)
         $thumbPath = "{$directory}/{$baseName}_thumb.webp";
         $thumbImg = $this->resizeToSquare($sourceImage, $origW, $origH, 320);
-        $this->saveWebp($thumbImg, $disk->path($thumbPath), 82);
+        $this->saveWebp($thumbImg, $disk->path($thumbPath), 85);
+        $this->syncToPublic($thumbImg, $thumbPath, 85);
         imagedestroy($thumbImg);
 
-        // 2. Card (640x640 Kare, vitrin ve mobil için kristal netlik)
+        // 2. Card (800x800 Kare, vitrin ve mobil retina için kristal netlik, kırpma yok)
         $cardPath = "{$directory}/{$baseName}_card.webp";
-        $cardImg = $this->resizeToSquare($sourceImage, $origW, $origH, 640);
-        $this->saveWebp($cardImg, $disk->path($cardPath), 85);
+        $cardImg = $this->resizeToSquare($sourceImage, $origW, $origH, 800);
+        $this->saveWebp($cardImg, $disk->path($cardPath), 92);
+        $this->syncToPublic($cardImg, $cardPath, 92);
         imagedestroy($cardImg);
 
-        // 3. Detail (Orantılı max 1200px)
+        // 3. Detail (Orantılı max 1600px - yüksek kalite stüdyo netliği)
         $detailPath = "{$directory}/{$baseName}_detail.webp";
-        $detailImg = $this->resizeProportional($sourceImage, $origW, $origH, 1200, 1200);
-        $this->saveWebp($detailImg, $disk->path($detailPath), 88);
+        $detailImg = $this->resizeProportional($sourceImage, $origW, $origH, 1600, 1600);
+        $this->saveWebp($detailImg, $disk->path($detailPath), 95);
+        $this->syncToPublic($detailImg, $detailPath, 95);
         imagedestroy($detailImg);
 
         imagedestroy($sourceImage);
@@ -74,7 +87,7 @@ class ImageService
     /**
      * Kategori veya banner görselini WebP formatında optimize eder
      */
-    public function processSingleImage(UploadedFile $file, string $folder, int $maxW = 800, int $maxH = 800): string
+    public function processSingleImage(UploadedFile $file, string $folder, int $maxW = 1000, int $maxH = 1000): string
     {
         $baseName = Str::ulid();
         $disk = Storage::disk('public');
@@ -89,16 +102,13 @@ class ImageService
             $fallback = "{$directory}/{$baseName}.{$ext}";
             $disk->put($fallback, file_get_contents($file->getRealPath()));
 
-            // Ayrıca doğrudan public/$directory içine de kaydet (cPanel / symlink bağımsız erişim)
             try {
                 $publicDir = public_path($directory);
                 if (! is_dir($publicDir)) {
                     @mkdir($publicDir, 0755, true);
                 }
                 @file_put_contents(public_path($fallback), file_get_contents($file->getRealPath()));
-            } catch (\Throwable) {
-                // Sessizce devam et
-            }
+            } catch (\Throwable) {}
 
             return $fallback;
         }
@@ -107,18 +117,15 @@ class ImageService
         $origH = imagesy($sourceImage);
         $resized = $this->resizeProportional($sourceImage, $origW, $origH, $maxW, $maxH);
 
-        $this->saveWebp($resized, $disk->path($path), 85);
+        $this->saveWebp($resized, $disk->path($path), 90);
 
-        // Ayrıca doğrudan public/$directory içine de kaydet (cPanel / symlink bağımsız erişim)
         try {
             $publicDir = public_path($directory);
             if (! is_dir($publicDir)) {
                 @mkdir($publicDir, 0755, true);
             }
-            $this->saveWebp($resized, public_path($path), 85);
-        } catch (\Throwable) {
-            // Sessizce devam et
-        }
+            $this->saveWebp($resized, public_path($path), 90);
+        } catch (\Throwable) {}
 
         imagedestroy($resized);
         imagedestroy($sourceImage);
@@ -126,28 +133,37 @@ class ImageService
         return $path;
     }
 
-    private function createImageFromFile(string $path): ?\GdImage
+    public function createImageFromFile(string $path): ?\GdImage
     {
+        if (! function_exists('imagecreatetruecolor')) {
+            return null;
+        }
+
         $info = @getimagesize($path);
         if (! $info) {
             return null;
         }
 
         return match ($info[2]) {
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($path),
-            IMAGETYPE_PNG => @imagecreatefrompng($path),
+            IMAGETYPE_JPEG => function_exists('imagecreatefromjpeg') ? @imagecreatefromjpeg($path) : null,
+            IMAGETYPE_PNG => function_exists('imagecreatefrompng') ? @imagecreatefrompng($path) : null,
             IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($path) : null,
             default => null,
         } ?: null;
     }
 
-    private function resizeToSquare(\GdImage $src, int $srcW, int $srcH, int $targetSize): \GdImage
+    /**
+     * Görseli orantısını bozmadan ve ASLA kırpmadan kare tuvalin ortasına yerleştirir.
+     * Arka planı saf beyaz (#FFFFFF) yapar.
+     */
+    public function resizeToSquare(\GdImage $src, int $srcW, int $srcH, int $targetSize): \GdImage
     {
         $dst = imagecreatetruecolor($targetSize, $targetSize);
         $white = imagecolorallocate($dst, 255, 255, 255);
         imagefilledrectangle($dst, 0, 0, $targetSize, $targetSize, $white);
 
-        $scale = max($targetSize / $srcW, $targetSize / $srcH);
+        // min() kullanarak görselin hiçbir kısmının kesilmemesini (crop olmamasını) sağlıyoruz
+        $scale = min($targetSize / $srcW, $targetSize / $srcH);
         $newW = (int) round($srcW * $scale);
         $newH = (int) round($srcH * $scale);
         $dstX = (int) round(($targetSize - $newW) / 2);
@@ -158,7 +174,7 @@ class ImageService
         return $dst;
     }
 
-    private function resizeProportional(\GdImage $src, int $srcW, int $srcH, int $maxW, int $maxH): \GdImage
+    public function resizeProportional(\GdImage $src, int $srcW, int $srcH, int $maxW, int $maxH): \GdImage
     {
         if ($srcW <= $maxW && $srcH <= $maxH) {
             $dst = imagecreatetruecolor($srcW, $srcH);
@@ -180,7 +196,7 @@ class ImageService
         return $dst;
     }
 
-    private function saveWebp(\GdImage $img, string $destinationPath, int $quality = 85): bool
+    public function saveWebp(\GdImage $img, string $destinationPath, int $quality = 90): bool
     {
         $dir = dirname($destinationPath);
         if (! is_dir($dir)) {
@@ -192,5 +208,13 @@ class ImageService
         }
 
         return @imagejpeg($img, $destinationPath, $quality);
+    }
+
+    private function syncToPublic(\GdImage $img, string $relativePath, int $quality): void
+    {
+        try {
+            $publicDest = public_path('storage/' . $relativePath);
+            $this->saveWebp($img, $publicDest, $quality);
+        } catch (\Throwable) {}
     }
 }

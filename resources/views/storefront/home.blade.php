@@ -73,7 +73,7 @@
                         class="group relative mx-auto max-w-md rounded-3xl bg-white p-3 shadow-xl border border-line hover:border-brand-600/50 hover:shadow-2xl transition-all duration-300 block cursor-pointer"
                         title="{{ $heroProduct->name ?? 'Günün Özel Tasarımı' }} — İncelemek için tıklayın"
                     >
-                        <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-brand-50 flex items-center justify-center">
+                        <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-white flex items-center justify-center p-2">
                             @if(!empty($siteSettings['hero_image']))
                                 <img
                                     src="{{ asset('storage/' . $siteSettings['hero_image']) }}"
@@ -82,7 +82,7 @@
                                     decoding="async"
                                     width="640"
                                     height="480"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                                 >
                             @elseif($featuredProducts->count() > 0 && $featuredProducts->first()->images->count() > 0)
                                 <img
@@ -92,7 +92,7 @@
                                     decoding="async"
                                     width="640"
                                     height="480"
-                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                                 >
                             @else
                                 <div class="text-center p-6 space-y-2">

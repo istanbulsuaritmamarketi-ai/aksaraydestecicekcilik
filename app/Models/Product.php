@@ -92,8 +92,17 @@ class Product extends Model
     public function getImageUrlAttribute(): string
     {
         $primary = $this->primaryImage();
-        if ($primary && $primary->card_url) {
-            return $primary->card_url;
+        if ($primary) {
+            // Yüksek çözünürlük ve kristal netlik için orijinal veya kart görseli
+            if ($primary->original_path && file_exists(storage_path('app/public/' . $primary->original_path))) {
+                return $primary->original_url;
+            }
+            if ($primary->card_path) {
+                return $primary->card_url;
+            }
+            if ($primary->detail_path) {
+                return $primary->detail_url;
+            }
         }
 
         return asset('images/logo.png');

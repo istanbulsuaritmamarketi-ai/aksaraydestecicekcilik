@@ -6,11 +6,13 @@
 @php
     $galleryImages = $product->images->isNotEmpty()
         ? $product->images->map(fn($img) => [
-            'detail' => $img->detail_url ?? $img->card_url,
+            'original' => $img->original_url,
+            'detail' => $img->original_url ?: ($img->detail_url ?? $img->card_url),
             'thumb' => $img->thumb_url ?? $img->card_url,
         ])->values()
         : collect([
             [
+                'original' => $product->image_url,
                 'detail' => $product->image_url,
                 'thumb' => $product->image_url,
             ]
@@ -140,7 +142,7 @@
             {{-- Sol: Fotoğraf Galerisi (Sağa Sola Kaydırılabilir / Swipe Destekli Slider) --}}
             <div class="lg:col-span-6 space-y-4">
                 <div
-                    class="relative aspect-square rounded-3xl bg-surface border border-line overflow-hidden shadow-sm select-none touch-pan-y"
+                    class="relative aspect-square rounded-3xl bg-white border border-line overflow-hidden shadow-sm select-none touch-pan-y"
                     @touchstart.passive="handleTouchStart($event)"
                     @touchend.passive="handleTouchEnd($event)"
                     @keydown.right.window="nextImage()"
@@ -152,7 +154,7 @@
                         :style="'transform: translateX(-' + (activeImageIndex * 100) + '%)'"
                     >
                         @foreach($galleryImages as $idx => $img)
-                            <div class="w-full h-full shrink-0 relative bg-surface">
+                            <div class="w-full h-full shrink-0 relative bg-white flex items-center justify-center p-2 sm:p-4">
                                 <img
                                     src="{{ $img['detail'] }}"
                                     alt="{{ $product->name }} - Görsel {{ $idx + 1 }}"
@@ -161,7 +163,7 @@
                                     @if($idx === 0) fetchpriority="high" @else loading="lazy" @endif
                                     decoding="async"
                                     @click="lightboxOpen = true; activeImageIndex = {{ $idx }}; zoomScale = 1"
-                                    class="w-full h-full object-cover cursor-zoom-in"
+                                    class="w-full h-full object-contain cursor-zoom-in transition-transform duration-200"
                                 >
                             </div>
                         @endforeach
@@ -265,9 +267,9 @@
                                 type="button"
                                 @click="activeImageIndex = {{ $idx }}"
                                 :class="activeImageIndex === {{ $idx }} ? 'ring-2 ring-brand-600 border-transparent scale-102' : 'border-line hover:border-brand-600/50 opacity-80 hover:opacity-100'"
-                                class="w-18 h-18 rounded-xl bg-surface border overflow-hidden shrink-0 transition cursor-pointer"
+                                class="w-18 h-18 rounded-xl bg-white border overflow-hidden shrink-0 transition cursor-pointer p-1"
                             >
-                                <img src="{{ $img['thumb'] }}" alt="{{ $product->name }} Görsel {{ $idx + 1 }}" class="w-full h-full object-cover">
+                                <img src="{{ $img['thumb'] }}" alt="{{ $product->name }} Görsel {{ $idx + 1 }}" class="w-full h-full object-contain">
                             </button>
                         @endforeach
                     </div>
@@ -520,7 +522,7 @@
                 </button>
 
                 <img
-                    :src="gallery[activeImageIndex].detail"
+                    :src="gallery[activeImageIndex].original || gallery[activeImageIndex].detail"
                     alt="{{ $product->name }}"
                     class="max-h-[85vh] max-w-full object-contain rounded-xl transition-transform duration-200"
                     :class="zoomScale > 1 ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'"

@@ -30,18 +30,28 @@ class ProductImage extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function getOriginalUrlAttribute(): string
+    {
+        $path = $this->original_path ?: ($this->detail_path ?: $this->card_path);
+        return asset('storage/' . $path);
+    }
+
     public function getThumbUrlAttribute(): string
     {
-        return asset('storage/' . $this->thumb_path);
+        $path = $this->thumb_path ?: ($this->card_path ?: $this->original_path);
+        return asset('storage/' . $path);
     }
 
     public function getCardUrlAttribute(): string
     {
-        return asset('storage/' . $this->card_path);
+        $path = $this->card_path ?: ($this->original_path ?: $this->detail_path);
+        return asset('storage/' . $path);
     }
 
     public function getDetailUrlAttribute(): string
     {
-        return asset('storage/' . $this->detail_path);
+        // En yüksek çözünürlük için orijinal görseli veya yüksek çözünürlüklü detail görselini döndürür
+        $path = $this->original_path ?: ($this->detail_path ?: $this->card_path);
+        return asset('storage/' . $path);
     }
 }

@@ -2,7 +2,7 @@
 
 <div class="group bg-white rounded-2xl border border-line hover:border-brand-600/40 hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col h-full">
     {{-- Ürün Fotoğrafı & Rozetler --}}
-    <a href="{{ route('catalog.product', $product->slug) }}" class="relative block aspect-square bg-surface overflow-hidden">
+    <a href="{{ route('catalog.product', $product->slug) }}" class="relative block aspect-square bg-white overflow-hidden p-2 sm:p-3">
         <img
             src="{{ $product->image_url }}"
             alt="{{ $product->name }}"
@@ -10,7 +10,7 @@
             decoding="async"
             width="640"
             height="640"
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
         >
 
         {{-- Rozet Alanı (Sol Üst) --}}
