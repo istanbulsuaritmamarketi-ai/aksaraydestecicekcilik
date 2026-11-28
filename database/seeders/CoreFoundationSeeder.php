@@ -108,7 +108,7 @@ class CoreFoundationSeeder extends Seeder
                 'key' => 'ai_card_note',
                 'name' => 'AI Kart Notu Yazıcı',
                 'description' => 'Sipariş sırasında duygu ve alıcıya göre doğal Türkçe kart notu önerisi.',
-                'is_enabled' => true,
+                'is_enabled' => false,
                 'sort_order' => 2,
             ],
             [

@@ -39,13 +39,17 @@ class ClearAllCachesCommand extends Command
         Artisan::call('event:clear');
         $this->info('✓ Event önbelleği temizlendi.');
 
-        // Onaylama yazılarını ayarlardan temizle
+        // Onaylama yazılarını ayarlardan temizle ve AI not özelliğini devre dışı bırak
         try {
             $heroSub = \App\Models\Setting::getValue('hero_subtitle');
             if ($heroSub && (str_contains(mb_strtolower($heroSub), 'onay') || str_contains($heroSub, 'Kurye yola çıkmadan'))) {
                 \App\Models\Setting::setValue('hero_subtitle', 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.');
             }
             \App\Models\Setting::clearCache();
+
+            \App\Models\FeatureFlag::where('key', 'ai_card_note')->update(['is_enabled' => false]);
+            \Illuminate\Support\Facades\Cache::forget('feature_flag_ai_card_note');
+            \Illuminate\Support\Facades\Cache::forget('feature_flags_all');
         } catch (\Throwable) {}
 
         $this->info('✓ Tüm önbellekler başarıyla sıfırlandı.');
