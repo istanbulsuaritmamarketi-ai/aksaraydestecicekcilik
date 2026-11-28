@@ -10,11 +10,6 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 {{-- Sol Yazı & Aksiyon Alanı --}}
                 <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/60 text-brand-700 text-xs font-bold">
-                        <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
-                        <span>{{ $siteSettings['hero_badge_text'] ?? "Aksaray'ın Yerel Butik Çiçekçisi" }}</span>
-                    </div>
-
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-brand-900 tracking-tight leading-[1.15]">
                         @if(!empty($siteSettings['hero_title']))
                             {!! nl2br(e($siteSettings['hero_title'])) !!}
