@@ -410,8 +410,8 @@
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
                         </div>
                         <div>
-                            <strong class="text-ink font-semibold">Fotoğraflı Onay:</strong>
-                            <span class="text-muted">Kuryeye verilmeden önce çiçeğinizin bitmiş hali WhatsApp ile gönderilir.</span>
+                            <strong class="text-ink font-semibold">Canlı Çiçek Fotoğrafı:</strong>
+                            <span class="text-muted">Kuryeye verilmeden önce çiçeğinizin bitmiş hali WhatsApp ile tarafınıza iletilir.</span>
                         </div>
                     </div>
                 </div>

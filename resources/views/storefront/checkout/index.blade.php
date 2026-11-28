@@ -390,7 +390,7 @@
 
                     <div class="space-y-1.5 text-[11px] text-muted text-center pt-1">
                         <p>Siparişiniz atölyemize düştüğünde hazırlanmaya başlayacaktır.</p>
-                        <p class="font-semibold text-leaf-500">Kuryeye verilmeden önce WhatsApp fotoğraf onayı alınır.</p>
+                        <p class="font-semibold text-leaf-500">Kuryeye verilmeden önce WhatsApp ile canlı çiçek fotoğrafı iletilir.</p>
                     </div>
                 </div>
             </div>

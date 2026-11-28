@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Services\ImageService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -69,12 +70,23 @@ class OrderController extends Controller
             return back()->withErrors(['status' => "{$order->status->label()} durumundan {$newStatus->label()} durumuna geçilemez."]);
         }
 
+        $previousStatus = $order->status;
+
         $order->update([
             'status' => $newStatus,
             'workshop_notes' => $validated['workshop_notes'] ?? $order->workshop_notes,
             'admin_notes' => $validated['admin_notes'] ?? $order->admin_notes,
             'payment_status' => ! empty($validated['payment_status']) ? PaymentStatus::tryFrom($validated['payment_status']) ?? $order->payment_status : $order->payment_status,
         ]);
+
+        // Otomatik WhatsApp Servisi bildirimleri
+        if ($previousStatus !== $newStatus) {
+            if ($newStatus === OrderStatus::OnDelivery) {
+                WhatsAppService::dispatchOnDeliveryNotification($order);
+            } elseif ($newStatus === OrderStatus::Delivered) {
+                WhatsAppService::dispatchDeliveredNotification($order);
+            }
+        }
 
         return back()->with('status', "Sipariş durumu '{$newStatus->label()}' olarak güncellendi.");
     }
@@ -93,6 +105,9 @@ class OrderController extends Controller
         $order->update([
             'proof_photo_path' => $path,
         ]);
+
+        // Otomatik WhatsApp Servisi aktifse müşteriye atölye canlı fotoğrafını gönder
+        WhatsAppService::dispatchPhotoNotification($order);
 
         return back()->with('status', 'Hazırlanan çiçeğin fotoğrafı başarıyla yüklendi.');
     }

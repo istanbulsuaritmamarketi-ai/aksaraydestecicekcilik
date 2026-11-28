@@ -64,12 +64,23 @@ class SettingController extends Controller
             'hero_subtitle',
             'hero_button_text',
             'hero_button_url',
+            'whatsapp_gateway_driver',
+            'whatsapp_gateway_url',
+            'whatsapp_gateway_instance',
+            'whatsapp_gateway_token',
         ];
 
         foreach ($allowed as $key) {
             if ($request->has($key)) {
                 Setting::setValue($key, (string) $request->input($key));
             }
+        }
+
+        // WhatsApp Otomatik Gönderim Tetikleyicileri (Checkbox'lar)
+        if ($request->has('whatsapp_gateway_driver')) {
+            Setting::setValue('whatsapp_auto_send_photo', $request->has('whatsapp_auto_send_photo') ? '1' : '0');
+            Setting::setValue('whatsapp_auto_send_delivery', $request->has('whatsapp_auto_send_delivery') ? '1' : '0');
+            Setting::setValue('whatsapp_auto_send_delivered', $request->has('whatsapp_auto_send_delivered') ? '1' : '0');
         }
 
         // Hero Banner Görseli Yükleme & Kaldırma

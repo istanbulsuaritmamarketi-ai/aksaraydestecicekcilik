@@ -69,7 +69,7 @@
                         {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}
                     </span>
                     <span class="hidden md:inline text-white/40">•</span>
-                    <span class="hidden md:inline text-white/90 font-medium truncate">{{ $siteSettings['announcement_text'] ?? 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı' }}</span>
+                    <span class="hidden md:inline text-white/90 font-medium truncate">{{ $siteSettings['announcement_text'] ?? 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp canlı fotoğrafı' }}</span>
                 </div>
                 <div class="flex items-center gap-4 shrink-0 font-medium">
                     @if(!empty($siteSettings['instagram_url']))
@@ -409,7 +409,7 @@
                     class="h-12 w-auto object-contain"
                 >
                 <p class="text-xs text-white/75 leading-relaxed max-w-sm">
-                    {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }} güvencesiyle Aksaray'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı. Yola çıkmadan önce WhatsApp fotoğraf onayı.
+                    {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }} güvencesiyle Aksaray'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı. Yola çıkmadan önce WhatsApp canlı çiçek fotoğrafı.
                 </p>
                 <div class="flex items-center gap-2 pt-1 flex-wrap">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
@@ -418,7 +418,7 @@
                     </span>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
                         <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                        Fotoğraf Onayı
+                        Canlı Çiçek Fotoğrafı
                     </span>
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
                         <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>

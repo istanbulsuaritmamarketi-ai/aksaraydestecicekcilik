@@ -78,7 +78,7 @@ class CoreFoundationSeeder extends Seeder
             ['key' => 'tax_number', 'value' => '1234567890', 'group' => 'legal', 'type' => 'text'],
             ['key' => 'mersis_number', 'value' => '0123456789000001', 'group' => 'legal', 'type' => 'text'],
             ['key' => 'trade_registry_number', 'value' => 'Aksaray TSO - 12345', 'group' => 'legal', 'type' => 'text'],
-            ['key' => 'announcement_text', 'value' => 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı', 'group' => 'general', 'type' => 'text'],
+            ['key' => 'announcement_text', 'value' => 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp canlı fotoğrafı', 'group' => 'general', 'type' => 'text'],
             ['key' => 'instagram_url', 'value' => 'https://instagram.com/destecicekcilik', 'group' => 'social', 'type' => 'text'],
             ['key' => 'facebook_url', 'value' => 'https://facebook.com/destecicekcilik', 'group' => 'social', 'type' => 'text'],
             ['key' => 'google_maps_url', 'value' => 'https://maps.google.com/?q=Deste+Cicekcilik+Aksaray', 'group' => 'contact', 'type' => 'text'],
@@ -99,8 +99,8 @@ class CoreFoundationSeeder extends Seeder
         $flags = [
             [
                 'key' => 'photo_approval',
-                'name' => 'Fotoğraf Onaylı Teslimat',
-                'description' => 'Atölyede hazırlanan çiçeğin fotoğrafını müşteriye onay linkiyle gönderme.',
+                'name' => 'Canlı Çiçek Fotoğrafı Bildirimi',
+                'description' => 'Atölyede hazırlanan çiçeğin fotoğrafını müşteriye WhatsApp ve canlı takip ekranıyla gönderme.',
                 'is_enabled' => true,
                 'sort_order' => 1,
             ],

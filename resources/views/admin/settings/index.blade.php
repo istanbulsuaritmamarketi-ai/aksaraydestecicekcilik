@@ -65,7 +65,7 @@
                     rows="2"
                     placeholder="Aksaray içi aynı gün sevdiklerinize özel gün buketleri..."
                     class="w-full p-3 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('hero_subtitle', $settings['hero_subtitle'] ?? 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin fotoğrafını WhatsApp\'tan gönderip onayınızı alıyoruz.') }}</textarea>
+                >{{ old('hero_subtitle', $settings['hero_subtitle'] ?? 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin canlı fotoğrafını WhatsApp\'tan sizinle paylaşıyoruz.') }}</textarea>
             </div>
 
             <div class="border-t border-[#e5e9e4] pt-4">
@@ -219,6 +219,140 @@
                     rows="2"
                     class="w-full p-3 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
                 >{{ old('address', $settings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray') }}</textarea>
+            </div>
+        </div>
+
+        {{-- WhatsApp Servis Entegrasyonu & Otomatik Müşteri Bildirim Motoru --}}
+        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
+            <div class="border-b border-[#e5e9e4] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-bold text-[#18201a] flex items-center gap-2">
+                        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#25D366]/20 text-[#25D366]">
+                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
+                        </span>
+                        <span>WhatsApp Servis Entegrasyonu &amp; Otomatik Bildirim Motoru</span>
+                    </h3>
+                    <p class="text-xs text-[#59645b] mt-0.5">
+                        Müşteriye atölye çiçek fotoğrafı, kurye takibi ve teslimat mesajlarının otomatik servis üzerinden iletilmesini sağlar.
+                    </p>
+                </div>
+                <div>
+                    @php $currentDriver = $settings['whatsapp_gateway_driver'] ?? 'manual'; @endphp
+                    @if($currentDriver !== 'manual')
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Otomatik Servis Aktif ({{ strtoupper($currentDriver) }})
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200">
+                            Manuel (wa.me Butonları)
+                        </span>
+                    @endif
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="whatsapp_gateway_driver" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">WhatsApp Sağlayıcı</label>
+                    <select
+                        id="whatsapp_gateway_driver"
+                        name="whatsapp_gateway_driver"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600 font-semibold"
+                    >
+                        <option value="manual" {{ ($settings['whatsapp_gateway_driver'] ?? 'manual') === 'manual' ? 'selected' : '' }}>Manuel (Sadece wa.me Butonları — API Kapalı)</option>
+                        <option value="ultramsg" {{ ($settings['whatsapp_gateway_driver'] ?? '') === 'ultramsg' ? 'selected' : '' }}>UltraMsg (WhatsApp Cloud API)</option>
+                        <option value="waha" {{ ($settings['whatsapp_gateway_driver'] ?? '') === 'waha' ? 'selected' : '' }}>Waha (Self-Hosted Docker WhatsApp)</option>
+                        <option value="netgsm" {{ ($settings['whatsapp_gateway_driver'] ?? '') === 'netgsm' ? 'selected' : '' }}>Netgsm (Kurumsal WhatsApp &amp; SMS)</option>
+                        <option value="generic_webhook" {{ ($settings['whatsapp_gateway_driver'] ?? '') === 'generic_webhook' ? 'selected' : '' }}>Özel Webhook (n8n / Zapier / Python Bot)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="whatsapp_gateway_instance" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Instance ID / Kanal Kimliği</label>
+                    <input
+                        type="text"
+                        id="whatsapp_gateway_instance"
+                        name="whatsapp_gateway_instance"
+                        value="{{ old('whatsapp_gateway_instance', $settings['whatsapp_gateway_instance'] ?? '') }}"
+                        placeholder="Örn: instance12345 (UltraMsg vb.)"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                    >
+                </div>
+
+                <div>
+                    <label for="whatsapp_gateway_token" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">API Token / Gizli Anahtar</label>
+                    <input
+                        type="password"
+                        id="whatsapp_gateway_token"
+                        name="whatsapp_gateway_token"
+                        value="{{ old('whatsapp_gateway_token', $settings['whatsapp_gateway_token'] ?? '') }}"
+                        placeholder="Token / API Key"
+                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <label for="whatsapp_gateway_url" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">API Endpoint / Webhook URL (Waha, Netgsm veya Webhook için)</label>
+                <input
+                    type="url"
+                    id="whatsapp_gateway_url"
+                    name="whatsapp_gateway_url"
+                    value="{{ old('whatsapp_gateway_url', $settings['whatsapp_gateway_url'] ?? '') }}"
+                    placeholder="https://api.example.com/v1 veya http://localhost:3000"
+                    class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
+                >
+            </div>
+
+            {{-- Otomatik Gönderim Tetikleyicileri --}}
+            <div class="border-t border-[#e5e9e4] pt-4">
+                <h4 class="text-xs font-bold text-[#18201a] uppercase tracking-wider mb-2">Otomatik Gönderim Olayları (Tetikleyiciler)</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-surface transition cursor-pointer">
+                        <input
+                            type="checkbox"
+                            name="whatsapp_auto_send_photo"
+                            value="1"
+                            {{ ($settings['whatsapp_auto_send_photo'] ?? '0') === '1' ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
+                        >
+                        <div>
+                            <span class="block text-xs font-bold text-[#18201a]">🌸 Fotoğraf Yüklenince Gönder</span>
+                            <span class="block text-[11px] text-[#59645b] mt-0.5">Usta atölyede çiçeği hazırlayıp fotoğrafını yüklediğinde anında müşteriye iletir.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-surface transition cursor-pointer">
+                        <input
+                            type="checkbox"
+                            name="whatsapp_auto_send_delivery"
+                            value="1"
+                            {{ ($settings['whatsapp_auto_send_delivery'] ?? '0') === '1' ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
+                        >
+                        <div>
+                            <span class="block text-xs font-bold text-[#18201a]">🛵 Kuryeye Çıkınca Gönder</span>
+                            <span class="block text-[11px] text-[#59645b] mt-0.5">Sipariş kuryeye devredilip yola çıktığında canlı takip linkini gönderir.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-surface transition cursor-pointer">
+                        <input
+                            type="checkbox"
+                            name="whatsapp_auto_send_delivered"
+                            value="1"
+                            {{ ($settings['whatsapp_auto_send_delivered'] ?? '0') === '1' ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
+                        >
+                        <div>
+                            <span class="block text-xs font-bold text-[#18201a]">✅ Teslim Edilince Gönder</span>
+                            <span class="block text-[11px] text-[#59645b] mt-0.5">Çiçek alıcıya teslim edildiğinde teşekkür ve teyit mesajını otomatik iletir.</span>
+                        </div>
+                    </label>
+                </div>
+                <p class="text-[11px] text-[#59645b] mt-2">
+                    💡 <strong>Not:</strong> Otomatik servis kapalı veya pasif olsa bile, hem Usta KDS ekranında hem de Sipariş Yönetiminde <strong>Tek Tıkla WhatsApp</strong> butonu çalışmaya devam eder.
+                </p>
             </div>
         </div>
 
@@ -449,7 +583,7 @@
                     type="text"
                     id="announcement_text"
                     name="announcement_text"
-                    value="{{ old('announcement_text', $settings['announcement_text'] ?? 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp fotoğraf onayı') }}"
+                    value="{{ old('announcement_text', $settings['announcement_text'] ?? 'Aksaray İçi Aynı Gün Teslimat • Yola çıkmadan önce çiçeğinizin WhatsApp canlı fotoğrafı') }}"
                     class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
                 >
             </div>

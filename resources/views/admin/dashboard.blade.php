@@ -62,7 +62,7 @@
             </div>
         </div>
 
-        {{-- 2. Atölye Hazırlığı & Fotoğraf Onayı --}}
+        {{-- 2. Atölye Hazırlığı & Canlı Fotoğraf --}}
         <div class="bg-white rounded-2xl border border-line p-5 shadow-xs flex items-center justify-between gap-4">
             <div class="space-y-1">
                 <span class="text-xs font-semibold text-muted uppercase tracking-wider block">Atölyede Hazırlanan</span>
@@ -72,7 +72,7 @@
                 <p class="text-xs text-amber-700 font-semibold flex items-center gap-1.5">
                     <span>{{ $preparingOrdersCount }} Hazırlıkta</span>
                     <span>•</span>
-                    <span class="{{ $photoReviewOrdersCount > 0 ? 'text-rose-600 font-bold animate-pulse' : '' }}">{{ $photoReviewOrdersCount }} Foto Onayında</span>
+                    <span class="{{ $photoReviewOrdersCount > 0 ? 'text-rose-600 font-bold animate-pulse' : '' }}">{{ $photoReviewOrdersCount }} Fotoğrafı Eklendi</span>
                 </p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -124,10 +124,10 @@
                     <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0 mt-0.5">📸</span>
                     <div class="space-y-1 min-w-0 flex-1">
                         <h4 class="text-xs font-bold text-amber-950 uppercase tracking-wider">
-                            Müşteri Fotoğraf Onayı Bekleyenler ({{ $urgentPhotoReviews->count() }})
+                            Fotoğrafı Eklenen &amp; Hazırlanan Siparişler ({{ $urgentPhotoReviews->count() }})
                         </h4>
                         <p class="text-xs text-amber-900 leading-relaxed">
-                            Atölyede çiçeği hazırlanıp müşteriye WhatsApp onay linki gönderilen siparişler:
+                            Atölyede çiçeği hazırlanıp fotoğrafı yüklenen ve kurye teslimine hazır siparişler:
                         </p>
                         <div class="flex items-center gap-2 pt-1 flex-wrap">
                             @foreach($urgentPhotoReviews as $ur)

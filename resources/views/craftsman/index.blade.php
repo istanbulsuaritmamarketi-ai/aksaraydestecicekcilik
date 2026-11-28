@@ -322,17 +322,12 @@
                                         </label>
                                     </form>
 
-                                    @php
-                                        $cleanPhone = preg_replace('/\D/', '', $order->customer_phone);
-                                        if (!str_starts_with($cleanPhone, '90') && strlen($cleanPhone) === 10) {
-                                            $cleanPhone = '90' . $cleanPhone;
-                                        }
-                                        $photoWaMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı çiçeğiniz atölyemizde özenle hazırlandı 🌸 Canlı takip ekranından hazırlanan buketinizi görebilirsiniz: " . route('checkout.track', $order->order_number) . " Çiçeğiniz kuryemize teslim edilmiş olup yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
-                                    @endphp
                                     <a
-                                        href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode($photoWaMsg) }}"
+                                        href="{{ $order->whatsapp_photo_message_url }}"
                                         target="_blank"
+                                        rel="noopener"
                                         class="w-full h-9 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                                        title="WhatsApp üzerinden müşteriye taze çiçek fotoğrafını ve sipariş takip linkini gönder"
                                     >
                                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
                                         <span>Müşteriye Canlı Fotoğrafı Gönder</span>

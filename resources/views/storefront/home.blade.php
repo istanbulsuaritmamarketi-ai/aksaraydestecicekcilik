@@ -25,7 +25,7 @@
                     </h1>
 
                     <p class="text-base sm:text-lg text-ink/75 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                        {{ $siteSettings['hero_subtitle'] ?? "Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin fotoğrafını WhatsApp'tan gönderip onayınızı alıyoruz." }}
+                        {{ $siteSettings['hero_subtitle'] ?? "Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin canlı fotoğrafını WhatsApp'tan sizinle paylaşıyoruz." }}
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
@@ -55,8 +55,8 @@
                             <p class="text-[11px] text-muted">Aksaray Merkez &amp; İlçeler</p>
                         </div>
                         <div class="text-center lg:text-left">
-                            <p class="text-xs sm:text-sm font-bold text-brand-900">Fotoğraf Onayı</p>
-                            <p class="text-[11px] text-muted">WhatsApp'tan Canlı Teyit</p>
+                            <p class="text-xs sm:text-sm font-bold text-brand-900">Canlı Çiçek Fotoğrafı</p>
+                            <p class="text-[11px] text-muted">WhatsApp'tan Canlı Görsel</p>
                         </div>
                         <div class="text-center lg:text-left">
                             <p class="text-xs sm:text-sm font-bold text-brand-900">Taze Çiçek Sözü</p>
@@ -233,9 +233,9 @@
                     <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><circle cx="12" cy="13" r="3"/></svg>
                     </div>
-                    <h3 class="font-bold text-sm text-brand-900">Yola Çıkmadan WhatsApp Fotoğrafı</h3>
+                    <h3 class="font-bold text-sm text-brand-900">Yola Çıkmadan WhatsApp Canlı Fotoğrafı</h3>
                     <p class="text-xs text-muted leading-relaxed">
-                        Çiçeğiniz atölyemizde hazırlandığında fotoğrafını çekip size WhatsApp'tan iletiyoruz; onayınızdan sonra adrese yönlendiriyoruz.
+                        Çiçeğiniz atölyemizde hazırlandığında fotoğrafını çekip size WhatsApp'tan iletiyoruz; kuryemizle en taze haliyle teslimat adresine ulaştırıyoruz.
                     </p>
                 </div>
 

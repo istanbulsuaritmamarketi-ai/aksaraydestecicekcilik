@@ -248,32 +248,12 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Müşteri Çift Yönlü Çiçek Fotoğraf Onay Ekranı
+     * Müşteri Çiçek Fotoğrafı ve Sipariş Takip Ekranına Yönlendirme
      */
-    public function photoApproval(Request $request, string $orderNumber): View
+    public function photoApproval(Request $request, string $orderNumber): RedirectResponse
     {
-        $order = Order::where('order_number', $orderNumber)
-            ->with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
-            ->firstOrFail();
-
-        $token = $request->input('token');
-        $isAuthorized = true;
-
-        if ($order->approval_token && $token && ! hash_equals($order->approval_token, (string) $token)) {
-            if (! (auth()->check() && (auth()->user()->isAdmin() || auth()->id() === $order->user_id))) {
-                $isAuthorized = false;
-            }
-        }
-
-        if (! $order->approval_token) {
-            $order->ensureApprovalToken();
-        }
-
-        return view('storefront.checkout.photo_approval', [
-            'order' => $order,
-            'isAuthorized' => $isAuthorized,
-            'token' => $token ?? $order->approval_token,
-        ]);
+        // Onay adımı kaldırıldığı için doğrudan canlı sipariş takip sayfasına yönlendirilir
+        return redirect()->route('checkout.track', $orderNumber);
     }
 
     /**

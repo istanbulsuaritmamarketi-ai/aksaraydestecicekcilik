@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use App\Services\WhatsAppService;
 
 class Order extends Model
 {
@@ -121,7 +122,7 @@ class Order extends Model
     public function getWhatsAppShareUrlAttribute(): string
     {
         $phone = preg_replace('/\D/', '', Setting::getValue('whatsapp_number', '905412158412'));
-        $msg = "🌸 *YENİ SİPARİŞ ONAYI* - *{$this->order_number}*\n"
+        $msg = "🌸 *YENİ SİPARİŞ* - *#{$this->order_number}*\n"
             . "--------------------------------\n"
             . "👤 *Sipariş Veren:* {$this->customer_name} ({$this->customer_phone})\n"
             . "🎁 *Alıcı:* {$this->recipient_name} ({$this->recipient_phone})\n"
@@ -133,9 +134,9 @@ class Order extends Model
             . "💳 *Ödeme:* {$this->payment_method->label()} (" . ($this->payment_status === PaymentStatus::Paid ? 'ÖDENDİ' : 'ÖDEME BEKLİYOR') . ")\n"
             . "💰 *Toplam:* {$this->formatted_total}\n"
             . "--------------------------------\n"
-            . "Siparişimin hazırlık durumunu onaylamanızı rica ederim.";
+            . "Siparişimin hazırlık durumunu teyit etmenizi rica ederim 🌿";
 
-        return "https://wa.me/{$phone}?text=" . urlencode($msg);
+        return WhatsAppService::buildWaMeUrl($phone, $msg);
     }
 
     public function getProofPhotoUrlAttribute(): ?string
@@ -167,27 +168,43 @@ class Order extends Model
 
     public function getPhotoApprovalUrlAttribute(): string
     {
-        return route('checkout.approval', [
-            'orderNumber' => $this->order_number,
-            'token' => $this->ensureApprovalToken(),
-        ]);
+        // Onay mekanizması yerine doğrudan canlı sipariş takip sayfasına yönlendirilir
+        return route('checkout.track', $this->order_number);
     }
 
     public function getCustomerWhatsAppPhotoApprovalUrlAttribute(): string
     {
-        $cleanPhone = preg_replace('/\D/', '', $this->customer_phone);
-        if (! str_starts_with($cleanPhone, '90') && strlen($cleanPhone) === 10) {
-            $cleanPhone = '90' . $cleanPhone;
-        }
+        return WhatsAppService::getPhotoPreparedWaUrl($this);
+    }
 
-        $link = $this->photo_approval_url;
-        $msg = "🌸 Merhaba Sayın {$this->customer_name},\n\n"
-            . "Deste Çiçekçilik atölyemizde #{$this->order_number} numaralı çiçeğinizi taptaze hazırladık!\n\n"
-            . "Çiçeğinizin canlı atölye fotoğrafını incelemek için:\n"
-            . "👉 {$link}\n\n"
-            . "Çiçeğiniz kuryemize teslim edilmiş olup adresinize doğru yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
+    public function getWhatsappPhotoMessageUrlAttribute(): string
+    {
+        return WhatsAppService::getPhotoPreparedWaUrl($this);
+    }
 
-        return "https://wa.me/{$cleanPhone}?text=" . urlencode($msg);
+    public function getWhatsappCourierMessageUrlAttribute(): string
+    {
+        return WhatsAppService::getOnDeliveryWaUrl($this);
+    }
+
+    public function getWhatsappDeliveredMessageUrlAttribute(): string
+    {
+        return WhatsAppService::getDeliveredWaUrl($this);
+    }
+
+    public function getWhatsappPhotoMessageTextAttribute(): string
+    {
+        return WhatsAppService::formatPhotoPreparedMessage($this);
+    }
+
+    public function getWhatsappCourierMessageTextAttribute(): string
+    {
+        return WhatsAppService::formatOnDeliveryMessage($this);
+    }
+
+    public function getWhatsappDeliveredMessageTextAttribute(): string
+    {
+        return WhatsAppService::formatDeliveredMessage($this);
     }
 
     public function scopeActiveOrders(Builder $query): Builder

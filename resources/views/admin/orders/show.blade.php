@@ -32,14 +32,11 @@
 
             {{-- Müşteriye WhatsApp Bildirimi --}}
             @php
-                $cleanCustomerPhone = preg_replace('/\D/', '', $order->customer_phone);
-                if (!str_starts_with($cleanCustomerPhone, '90') && strlen($cleanCustomerPhone) === 10) {
-                    $cleanCustomerPhone = '90' . $cleanCustomerPhone;
-                }
-                $custMsg = "Merhaba Sayın {$order->customer_name},\n\nDeste Çiçekçilik siparişiniz (#{$order->order_number}) hakkında bilgilendirme:\nDurum: {$order->status->label()}\n\nCanlı sipariş takibi: " . route('checkout.track') . "?order_number={$order->order_number}&phone=" . urlencode($order->customer_phone);
+                $cleanCustomerPhone = \App\Services\WhatsAppService::sanitizePhone($order->customer_phone);
+                $custMsg = "Merhaba Sayın {$order->customer_name},\n\nDeste Çiçekçilik siparişiniz (#{$order->order_number}) hakkında bilgilendirme:\nDurum: {$order->status->label()}\n\nCanlı sipariş takibi: " . \App\Services\WhatsAppService::getTrackingUrl($order);
             @endphp
             <a
-                href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($custMsg) }}"
+                href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ rawurlencode($custMsg) }}"
                 target="_blank"
                 rel="noopener"
                 class="h-9 px-3 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-semibold flex items-center gap-1.5 transition"
@@ -227,32 +224,33 @@
                         </div>
                         <div class="space-y-3">
                             <p class="text-xs text-[#59645b]">
-                                Çiçeğin atölyede çekilmiş gerçek fotoğrafı sisteme kayıtlı. Müşteri takip ekranından görebilir veya WhatsApp ile gönderebilirsiniz.
+                                Çiçeğin atölyede çekilmiş gerçek fotoğrafı sisteme kayıtlı. Müşteri takip ekranından görebilir veya aşağıdaki butonlarla WhatsApp bildirimi gönderebilirsiniz.
                             </p>
-                            @php
-                                $photoMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı çiçeğiniz atölyemizde özenle hazırlandı 🌸 Canlı takip ekranından hazırlanan buketinizi inceleyebilirsiniz: " . route('checkout.track', $order->order_number) . " Çiçeğiniz kuryemize teslim edilmiş olup yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
-                                $courierMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz kuryemiz tarafından teslimata çıkarılmıştır 🛵 Teslimat adresine ulaştığında tarafınıza yeniden bilgi verilecektir. Canlı takip: " . route('checkout.track', $order->order_number);
-                                $deliveredMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz alıcısı {$order->recipient_name} kişisine başarıyla teslim edilmiştir! 💐 Deste Çiçekçilik Aksaray olarak bizi tercih ettiğiniz için teşekkür eder, mutlu günler dileriz.";
-                            @endphp
                             <div class="flex flex-wrap items-center gap-2">
                                 <a
-                                    href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($photoMsg) }}"
+                                    href="{{ $order->whatsapp_photo_message_url }}"
                                     target="_blank"
+                                    rel="noopener"
                                     class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold transition shadow-xs"
+                                    title="Müşteriye hazırlanan canlı çiçek fotoğrafını ve takip linkini gönder"
                                 >
                                     <span>🌸 Fotoğrafı WhatsApp'la Gönder</span>
                                 </a>
                                 <a
-                                    href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($courierMsg) }}"
+                                    href="{{ $order->whatsapp_courier_message_url }}"
                                     target="_blank"
+                                    rel="noopener"
                                     class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs"
+                                    title="Müşteriye çiçeğin kuryeye verildiği ve yola çıktığı bilgisini ilet"
                                 >
                                     <span>🛵 Kuryede Bildir</span>
                                 </a>
                                 <a
-                                    href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ urlencode($deliveredMsg) }}"
+                                    href="{{ $order->whatsapp_delivered_message_url }}"
                                     target="_blank"
+                                    rel="noopener"
                                     class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold transition shadow-xs"
+                                    title="Müşteriye çiçeğin alıcıya teslim edildiği tebrik mesajını ilet"
                                 >
                                     <span>✅ Teslim Edildi Bildir</span>
                                 </a>

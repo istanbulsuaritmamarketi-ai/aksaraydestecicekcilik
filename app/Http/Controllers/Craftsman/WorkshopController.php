@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\ImageService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -115,6 +116,9 @@ class WorkshopController extends Controller
             'customer_revision_note' => null,
         ]);
 
+        // Otomatik WhatsApp Servisi aktifse müşteriye anında bildirim gönder
+        WhatsAppService::dispatchPhotoNotification($order);
+
         return back()->with('status', "#{$order->order_number} için çiçek fotoğrafı kaydedildi ve hazırlandı.");
     }
 
@@ -125,6 +129,9 @@ class WorkshopController extends Controller
     {
         if (in_array($order->status, [OrderStatus::Approved, OrderStatus::PhotoReview, OrderStatus::Preparing], true)) {
             $order->update(['status' => OrderStatus::OnDelivery]);
+
+            // Otomatik WhatsApp Servisi aktifse kuryeye verildi bildirimi gönder
+            WhatsAppService::dispatchOnDeliveryNotification($order);
         }
 
         return back()->with('status', "#{$order->order_number} kuryeye teslim edildi ve dağıtıma çıktı.");
