@@ -93,8 +93,11 @@
                             <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><circle cx="12" cy="13" r="3"/></svg>
                             <span>Atölyemizde Hazırlanan Çiçeğinizin Fotoğrafı</span>
                         </span>
-                        <div class="aspect-4/3 rounded-xl overflow-hidden bg-white border border-line max-w-sm">
-                            <img src="{{ $order->proof_photo_url }}" alt="Hazırlanan Çiçek" class="w-full h-full object-cover">
+                        <div class="aspect-4/3 rounded-xl overflow-hidden bg-white border border-line max-w-sm relative group">
+                            <img src="{{ $order->proof_photo_url }}" alt="Hazırlanan Çiçek" class="w-full h-full object-cover" loading="eager">
+                            <a href="{{ $order->proof_photo_url }}" target="_blank" class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/70 hover:bg-black text-white text-[11px] font-semibold transition">
+                                Tam Boyut ↗
+                            </a>
                         </div>
                     </div>
                 @endif

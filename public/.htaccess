@@ -1,6 +1,6 @@
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
+        Options -MultiViews -Indexes +FollowSymLinks
     </IfModule>
 
     RewriteEngine On
@@ -22,6 +22,25 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# ==============================================================================
+# PHP YÜKLEME LİMİTLERİ (Fotoğraf Yükleme Garantisi)
+# ==============================================================================
+<IfModule mod_php.c>
+    php_value upload_max_filesize 32M
+    php_value post_max_size 36M
+    php_value memory_limit 256M
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 32M
+    php_value post_max_size 36M
+    php_value memory_limit 256M
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 32M
+    php_value post_max_size 36M
+    php_value memory_limit 256M
 </IfModule>
 
 # ==============================================================================

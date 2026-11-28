@@ -102,9 +102,12 @@ class OrderController extends Controller
         ]);
 
         $path = $imageService->processSingleImage($request->file('proof_photo'), 'proofs');
-        $order->update([
-            'proof_photo_path' => $path,
-        ]);
+
+        $updates = ['proof_photo_path' => $path];
+        if (in_array($order->status, [OrderStatus::Pending, OrderStatus::Preparing], true)) {
+            $updates['status'] = OrderStatus::Approved;
+        }
+        $order->update($updates);
 
         // Otomatik WhatsApp Servisi aktifse müşteriye atölye canlı fotoğrafını gönder
         WhatsAppService::dispatchPhotoNotification($order);

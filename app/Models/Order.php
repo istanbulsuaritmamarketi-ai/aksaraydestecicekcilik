@@ -149,11 +149,8 @@ class Order extends Model
             return $this->proof_photo_path;
         }
 
-        if (str_starts_with($this->proof_photo_path, 'storage/')) {
-            return asset($this->proof_photo_path);
-        }
-
-        return asset('storage/' . ltrim($this->proof_photo_path, '/'));
+        // Güvenli ve doğrudan sunulan sipariş görsel rotası (symlink veya cPanel izinlerinden etkilenmez)
+        return route('order.proof_image', $this->order_number);
     }
 
     public function ensureApprovalToken(): string

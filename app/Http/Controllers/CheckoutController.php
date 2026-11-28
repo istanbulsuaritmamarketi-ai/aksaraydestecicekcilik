@@ -248,12 +248,83 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Müşteri Çiçek Fotoğrafı ve Sipariş Takip Ekranına Yönlendirme
+     * Siparişin Atölye Hazırlık Canlı Fotoğrafını Güvenle Sunar (Symlink & Sunucu Bağımsız)
      */
-    public function photoApproval(Request $request, string $orderNumber): RedirectResponse
+    public function proofImage(string $orderNumber): \Symfony\Component\HttpFoundation\Response
     {
-        // Onay adımı kaldırıldığı için doğrudan canlı sipariş takip sayfasına yönlendirilir
-        return redirect()->route('checkout.track', $orderNumber);
+        $order = Order::where('order_number', $orderNumber)->first();
+        if (! $order || ! $order->proof_photo_path) {
+            return $this->fallbackFlowerImage($order);
+        }
+
+        $rawPath = ltrim($order->proof_photo_path, '/');
+        $basename = basename($rawPath);
+
+        $candidates = [
+            public_path("proofs/{$basename}"),
+            public_path($rawPath),
+            public_path("storage/{$rawPath}"),
+            public_path("storage/proofs/{$basename}"),
+            storage_path("app/public/{$rawPath}"),
+            storage_path("app/public/proofs/{$basename}"),
+            storage_path("app/{$rawPath}"),
+            storage_path("app/proofs/{$basename}"),
+        ];
+
+        foreach ($candidates as $filePath) {
+            if (file_exists($filePath) && is_file($filePath)) {
+                $mime = @mime_content_type($filePath) ?: 'image/webp';
+                return response()->file($filePath, [
+                    'Content-Type' => $mime,
+                    'Cache-Control' => 'public, max-age=31536000',
+                ]);
+            }
+        }
+
+        return $this->fallbackFlowerImage($order);
+    }
+
+    private function fallbackFlowerImage(?Order $order): \Symfony\Component\HttpFoundation\Response
+    {
+        if ($order) {
+            $primaryImage = $order->items->first()?->product?->primaryImage();
+            if ($primaryImage) {
+                $candidates = [
+                    public_path('storage/' . $primaryImage->card_path),
+                    storage_path('app/public/' . $primaryImage->card_path),
+                    public_path($primaryImage->card_path),
+                ];
+                foreach ($candidates as $cand) {
+                    if (file_exists($cand) && is_file($cand)) {
+                        return response()->file($cand, [
+                            'Content-Type' => @mime_content_type($cand) ?: 'image/webp',
+                            'Cache-Control' => 'public, max-age=86400',
+                        ]);
+                    }
+                }
+            }
+        }
+
+        $logo = public_path('images/logo.png');
+        if (file_exists($logo)) {
+            return response()->file($logo, ['Content-Type' => 'image/png']);
+        }
+
+        abort(404);
+    }
+
+    /**
+     * Müşteri Çiçek Fotoğrafı ve Bilgilendirme Ekranı
+     */
+    public function photoApproval(Request $request, string $orderNumber): View
+    {
+        $order = Order::where('order_number', $orderNumber)
+            ->with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
+            ->firstOrFail();
+
+        return view('storefront.checkout.photo_approval', [
+            'order' => $order,
+        ]);
     }
 
     /**

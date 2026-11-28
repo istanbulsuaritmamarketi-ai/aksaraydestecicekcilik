@@ -80,6 +80,7 @@ Route::post('/siparis', [CheckoutController::class, 'store'])
     ->name('checkout.store');
 Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
+Route::get('/siparis/gorsel/{orderNumber}', [CheckoutController::class, 'proofImage'])->name('order.proof_image');
 Route::get('/siparis/onay/{orderNumber}', [CheckoutController::class, 'photoApproval'])->name('checkout.approval');
 Route::post('/siparis/onay/{orderNumber}', [CheckoutController::class, 'processPhotoApproval'])->name('checkout.approval.process');
 Route::get('/odeme/paytr/{orderNumber}', [CheckoutController::class, 'paytrIframe'])->name('checkout.paytr.iframe');

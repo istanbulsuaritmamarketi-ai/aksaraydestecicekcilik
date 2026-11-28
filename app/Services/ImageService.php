@@ -89,6 +89,17 @@ class ImageService
             $fallback = "{$directory}/{$baseName}.{$ext}";
             $disk->put($fallback, file_get_contents($file->getRealPath()));
 
+            // Ayrıca doğrudan public/$directory içine de kaydet (cPanel / symlink bağımsız erişim)
+            try {
+                $publicDir = public_path($directory);
+                if (! is_dir($publicDir)) {
+                    @mkdir($publicDir, 0755, true);
+                }
+                @file_put_contents(public_path($fallback), file_get_contents($file->getRealPath()));
+            } catch (\Throwable) {
+                // Sessizce devam et
+            }
+
             return $fallback;
         }
 
@@ -97,6 +108,17 @@ class ImageService
         $resized = $this->resizeProportional($sourceImage, $origW, $origH, $maxW, $maxH);
 
         $this->saveWebp($resized, $disk->path($path), 85);
+
+        // Ayrıca doğrudan public/$directory içine de kaydet (cPanel / symlink bağımsız erişim)
+        try {
+            $publicDir = public_path($directory);
+            if (! is_dir($publicDir)) {
+                @mkdir($publicDir, 0755, true);
+            }
+            $this->saveWebp($resized, public_path($path), 85);
+        } catch (\Throwable) {
+            // Sessizce devam et
+        }
 
         imagedestroy($resized);
         imagedestroy($sourceImage);
