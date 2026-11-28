@@ -138,6 +138,23 @@ class Order extends Model
         return "https://wa.me/{$phone}?text=" . urlencode($msg);
     }
 
+    public function getProofPhotoUrlAttribute(): ?string
+    {
+        if (! $this->proof_photo_path) {
+            return null;
+        }
+
+        if (str_starts_with($this->proof_photo_path, 'http://') || str_starts_with($this->proof_photo_path, 'https://')) {
+            return $this->proof_photo_path;
+        }
+
+        if (str_starts_with($this->proof_photo_path, 'storage/')) {
+            return asset($this->proof_photo_path);
+        }
+
+        return asset('storage/' . ltrim($this->proof_photo_path, '/'));
+    }
+
     public function ensureApprovalToken(): string
     {
         if (! $this->approval_token) {

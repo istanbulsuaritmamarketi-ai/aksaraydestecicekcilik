@@ -107,13 +107,11 @@ class WorkshopController extends Controller
 
         $order->update([
             'proof_photo_path' => $path,
-            'status' => OrderStatus::PhotoReview,
-            'customer_revision_note' => null, // Yeni fotoğraf yüklendiğinde eski revizyon notunu temizle
+            'status' => OrderStatus::Approved,
+            'customer_revision_note' => null,
         ]);
 
-        $order->ensureApprovalToken();
-
-        return back()->with('status', "#{$order->order_number} için çiçek fotoğrafı yüklendi ve Müşteri Onayına sunuldu.");
+        return back()->with('status', "#{$order->order_number} için çiçek fotoğrafı kaydedildi ve hazırlandı.");
     }
 
     /**

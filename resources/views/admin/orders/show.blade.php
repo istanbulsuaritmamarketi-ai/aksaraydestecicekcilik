@@ -193,14 +193,14 @@
                 @endif
             </div>
 
-            {{-- Atölye Çiçek Hazırlık Onay Fotoğrafı (WhatsApp Doğrulama) --}}
+            {{-- Atölye Çiçek Hazırlık Fotoğrafı --}}
             <div class="bg-white rounded-xl border border-[#e5e9e4] shadow-sm p-5">
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#e5e9e4]">
                     <div class="flex items-center gap-2">
                         <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center font-bold">📸</span>
                         <div>
-                            <h3 class="text-sm font-bold text-[#18201a]">Atölye Hazırlık & Onay Fotoğrafı</h3>
-                            <p class="text-xs text-[#7d887f]">Hazırlanan çiçeğin görseli çekilip müşteriye onaylatılabilir</p>
+                            <h3 class="text-sm font-bold text-[#18201a]">Atölye Hazırlık Fotoğrafı</h3>
+                            <p class="text-xs text-[#7d887f]">Hazırlanan çiçeğin fotoğrafını sisteme kaydedin</p>
                         </div>
                     </div>
                     @if($order->proof_photo_path)
@@ -217,8 +217,8 @@
                 @if($order->proof_photo_path)
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center mb-4">
                         <div>
-                            <a href="{{ asset($order->proof_photo_path) }}" target="_blank" class="block group relative overflow-hidden rounded-xl border border-[#e5e9e4]">
-                                <img src="{{ asset($order->proof_photo_path) }}" alt="Hazırlanan Çiçek" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300">
+                            <a href="{{ $order->proof_photo_url }}" target="_blank" class="block group relative overflow-hidden rounded-xl border border-[#e5e9e4]">
+                                <img src="{{ $order->proof_photo_url }}" alt="Hazırlanan Çiçek" class="w-full h-56 object-cover group-hover:scale-105 transition duration-300">
                                 <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold">
                                     Büyük Boyutta Aç ↗
                                 </div>
@@ -229,8 +229,8 @@
                                 Çiçeğin atölyede çekilmiş gerçek fotoğrafı sisteme kayıtlı. Müşteri takip ekranından görebilir veya WhatsApp ile gönderebilirsiniz.
                             </p>
                             @php
-                                $photoMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı çiçeğiniz atölyemizde özenle hazırlandı 🌸 Canlı hazırlık fotoğrafını inceleyebilirsiniz: " . route('checkout.approval.show', $order->order_number) . " Çiçeğiniz kuryemize teslim edilmiş olup yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
-                                $courierMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz kuryemiz tarafından teslimata çıkarılmıştır 🛵 Teslimat adresine ulaştığında tarafınıza yeniden bilgi verilecektir. Canlı takip: " . route('checkout.track') . "?order_number={$order->order_number}";
+                                $photoMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı çiçeğiniz atölyemizde özenle hazırlandı 🌸 Canlı takip ekranından hazırlanan buketinizi inceleyebilirsiniz: " . route('checkout.track', $order->order_number) . " Çiçeğiniz kuryemize teslim edilmiş olup yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
+                                $courierMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz kuryemiz tarafından teslimata çıkarılmıştır 🛵 Teslimat adresine ulaştığında tarafınıza yeniden bilgi verilecektir. Canlı takip: " . route('checkout.track', $order->order_number);
                                 $deliveredMsg = "Sayın {$order->customer_name}, #{$order->order_number} numaralı çiçeğiniz alıcısı {$order->recipient_name} kişisine başarıyla teslim edilmiştir! 💐 Deste Çiçekçilik Aksaray olarak bizi tercih ettiğiniz için teşekkür eder, mutlu günler dileriz.";
                             @endphp
                             <div class="flex flex-wrap items-center gap-2">
@@ -264,7 +264,7 @@
                 <form action="{{ route('admin.orders.proof', $order) }}" method="POST" enctype="multipart/form-data" class="pt-3 border-t border-[#e5e9e4]">
                     @csrf
                     <label class="block text-xs font-semibold text-[#59645b] mb-2">
-                        {{ $order->proof_photo_path ? 'Fotoğrafı Değiştir / Güncelle' : 'Hazırlanan Çiçeğin Fotoğrafını Yükle' }}
+                        {{ $order->proof_photo_path ? 'Fotoğrafı Değiştir / Yenisini Yükle' : 'Hazırlanan Çiçeğin Fotoğrafını Yükle' }}
                     </label>
                     <div class="flex items-center gap-3">
                         <input
@@ -274,8 +274,8 @@
                             required
                             class="text-xs text-[#59645b] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-800 hover:file:bg-brand-100 cursor-pointer"
                         >
-                        <button type="submit" class="h-9 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
-                            Yükle & Onaya Sun
+                        <button type="submit" class="h-9 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition cursor-pointer">
+                            Fotoğrafı Yükle
                         </button>
                     </div>
                 </form>

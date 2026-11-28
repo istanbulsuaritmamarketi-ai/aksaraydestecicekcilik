@@ -53,8 +53,8 @@
                         $steps = [
                             \App\Enums\OrderStatus::Pending->value => ['title' => 'Sipariş Alındı', 'desc' => 'Siparişiniz sisteme kaydedildi'],
                             \App\Enums\OrderStatus::Preparing->value => ['title' => 'Atölyede Hazırlanıyor', 'desc' => 'Ustamıza iletildi, taze çiçekler diziliyor'],
-                            \App\Enums\OrderStatus::PhotoReview->value => ['title' => 'Fotoğraf Onayında', 'desc' => 'Çiçeğin fotoğrafı çekildi, WhatsApp onayınız bekleniyor'],
-                            \App\Enums\OrderStatus::Approved->value => ['title' => 'Müşteri Onayladı', 'desc' => 'Tasarım onaylandı, kurye paketine kondu'],
+                            \App\Enums\OrderStatus::PhotoReview->value => ['title' => 'Fotoğrafı Eklendi', 'desc' => 'Çiçeğin atölyede çekilmiş gerçek görseli sisteme yüklendi'],
+                            \App\Enums\OrderStatus::Approved->value => ['title' => 'Hazırlandı', 'desc' => 'Tasarım tamamlandı, kurye teslimine hazır'],
                             \App\Enums\OrderStatus::OnDelivery->value => ['title' => 'Kuryede', 'desc' => 'Aksaray içinde teslimat adresine yöneldi'],
                             \App\Enums\OrderStatus::Delivered->value => ['title' => 'Teslim Edildi', 'desc' => 'Alıcıya tebessümle teslim edildi'],
                         ];
@@ -94,7 +94,7 @@
                             <span>Atölyemizde Hazırlanan Çiçeğinizin Fotoğrafı</span>
                         </span>
                         <div class="aspect-4/3 rounded-xl overflow-hidden bg-white border border-line max-w-sm">
-                            <img src="{{ asset('storage/' . $order->proof_photo_path) }}" alt="Hazırlanan Çiçek" class="w-full h-full object-cover">
+                            <img src="{{ $order->proof_photo_url }}" alt="Hazırlanan Çiçek" class="w-full h-full object-cover">
                         </div>
                     </div>
                 @endif

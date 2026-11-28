@@ -140,7 +140,7 @@
             href="{{ route('craftsman.index', ['status' => 'photo_review']) }}"
             class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition shrink-0 flex items-center gap-2 {{ $statusFilter === 'photo_review' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white/5 text-indigo-300/80 hover:bg-white/10 hover:text-indigo-200' }}"
         >
-            <span>Fotoğraf Onayında</span>
+            <span>Fotoğrafı Eklendi</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-400/20 text-indigo-200">{{ $photoReviewCount }}</span>
         </a>
 
@@ -148,7 +148,7 @@
             href="{{ route('craftsman.index', ['status' => 'approved']) }}"
             class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition shrink-0 flex items-center gap-2 {{ $statusFilter === 'approved' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white/5 text-emerald-300/80 hover:bg-white/10 hover:text-emerald-200' }}"
         >
-            <span>Müşteri Onayladı (Hazır)</span>
+            <span>Hazır</span>
             <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-400/20 text-emerald-200">{{ $approvedCount }}</span>
         </a>
 
@@ -342,7 +342,7 @@
                             @elseif($order->status === \App\Enums\OrderStatus::Approved || $order->status === \App\Enums\OrderStatus::PhotoReview)
                                 @if($order->status === \App\Enums\OrderStatus::Approved)
                                     <div class="p-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold text-center">
-                                        ✓ Müşteri Çiçeği Onayladı!
+                                        ✓ Çiçek Hazırlandı!
                                     </div>
                                 @endif
                                 <form action="{{ route('craftsman.dispatch', $order) }}" method="POST">

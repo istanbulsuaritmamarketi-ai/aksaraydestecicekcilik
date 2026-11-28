@@ -17,8 +17,8 @@ enum OrderStatus: string
         return match ($this) {
             self::Pending => 'Yeni Sipariş',
             self::Preparing => 'Atölyede Hazırlanıyor',
-            self::PhotoReview => 'Fotoğraf Onayında',
-            self::Approved => 'Müşteri Onayladı',
+            self::PhotoReview => 'Fotoğrafı Eklendi',
+            self::Approved => 'Hazırlandı',
             self::OnDelivery => 'Kuryede',
             self::Delivered => 'Teslim Edildi',
             self::Cancelled => 'İptal Edildi',

@@ -87,10 +87,9 @@ class OrderController extends Controller
         $path = $imageService->processSingleImage($request->file('proof_photo'), 'proofs');
         $order->update([
             'proof_photo_path' => $path,
-            'status' => OrderStatus::PhotoReview,
         ]);
 
-        return back()->with('status', 'Hazırlanan çiçeğin fotoğrafı yüklendi ve durum Fotoğraf Onayına alındı.');
+        return back()->with('status', 'Hazırlanan çiçeğin fotoğrafı başarıyla yüklendi.');
     }
 
     /**
