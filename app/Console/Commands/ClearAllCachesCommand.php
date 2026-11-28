@@ -39,6 +39,15 @@ class ClearAllCachesCommand extends Command
         Artisan::call('event:clear');
         $this->info('✓ Event önbelleği temizlendi.');
 
+        // Onaylama yazılarını ayarlardan temizle
+        try {
+            $heroSub = \App\Models\Setting::getValue('hero_subtitle');
+            if ($heroSub && (str_contains(mb_strtolower($heroSub), 'onay') || str_contains($heroSub, 'Kurye yola çıkmadan'))) {
+                \App\Models\Setting::setValue('hero_subtitle', 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.');
+            }
+            \App\Models\Setting::clearCache();
+        } catch (\Throwable) {}
+
         $this->info('✓ Tüm önbellekler başarıyla sıfırlandı.');
 
         return self::SUCCESS;

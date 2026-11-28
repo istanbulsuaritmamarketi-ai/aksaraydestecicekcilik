@@ -65,7 +65,7 @@
                     rows="2"
                     placeholder="Aksaray içi aynı gün sevdiklerinize özel gün buketleri..."
                     class="w-full p-3 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('hero_subtitle', $settings['hero_subtitle'] ?? 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin canlı fotoğrafını WhatsApp\'tan sizinle paylaşıyoruz.') }}</textarea>
+                >{{ old('hero_subtitle', $settings['hero_subtitle'] ?? 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.') }}</textarea>
             </div>
 
             <div class="border-t border-[#e5e9e4] pt-4">

@@ -20,7 +20,13 @@
                     </h1>
 
                     <p class="text-base sm:text-lg text-ink/75 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                        {{ $siteSettings['hero_subtitle'] ?? "Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları. Kurye yola çıkmadan önce çiçeğinizin canlı fotoğrafını WhatsApp'tan sizinle paylaşıyoruz." }}
+                        @php
+                            $heroSub = $siteSettings['hero_subtitle'] ?? '';
+                            if (empty($heroSub) || str_contains(mb_strtolower($heroSub), 'onay') || str_contains($heroSub, 'Kurye yola çıkmadan')) {
+                                $heroSub = 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.';
+                            }
+                        @endphp
+                        {{ $heroSub }}
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
@@ -50,8 +56,8 @@
                             <p class="text-[11px] text-muted">Aksaray Merkez &amp; İlçeler</p>
                         </div>
                         <div class="text-center lg:text-left">
-                            <p class="text-xs sm:text-sm font-bold text-brand-900">Canlı Çiçek Fotoğrafı</p>
-                            <p class="text-[11px] text-muted">WhatsApp'tan Canlı Görsel</p>
+                            <p class="text-xs sm:text-sm font-bold text-brand-900">Hızlı Kurye</p>
+                            <p class="text-[11px] text-muted">Özel Araçlı Teslimat</p>
                         </div>
                         <div class="text-center lg:text-left">
                             <p class="text-xs sm:text-sm font-bold text-brand-900">Taze Çiçek Sözü</p>
