@@ -100,7 +100,11 @@ class WorkshopController extends Controller
     public function uploadProof(Request $request, Order $order, ImageService $imageService): RedirectResponse
     {
         $request->validate([
-            'proof_photo' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
+            'proof_photo' => ['required', 'file', 'mimes:jpeg,png,jpg,webp,heic,heif,jfif', 'max:20480'],
+        ], [
+            'proof_photo.required' => 'Lütfen çekilen çiçeğin fotoğrafını seçiniz.',
+            'proof_photo.max' => 'Fotoğraf boyutu en fazla 20 MB olabilir.',
+            'proof_photo.mimes' => 'Desteklenen fotoğraf formatları: JPG, PNG, WebP, HEIC.',
         ]);
 
         $path = $imageService->processSingleImage($request->file('proof_photo'), 'proofs');

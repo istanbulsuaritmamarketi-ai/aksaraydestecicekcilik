@@ -172,6 +172,16 @@
         </div>
     @endif
 
+    @if($errors->any())
+        <div class="mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-center justify-between shadow-lg">
+            <div class="flex items-center gap-2">
+                <span>⚠️</span>
+                <span>{{ $errors->first() }}</span>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-rose-400 hover:text-white">✕</button>
+        </div>
+    @endif
+
     {{-- KDS SİPARİŞ KARTLARI IZGARASI --}}
     <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
         @if($orders->isEmpty())
@@ -295,23 +305,38 @@
                                     <span class="text-[10px] uppercase tracking-wider font-extrabold text-white/40 block">
                                         Çekilen Çiçek Fotoğrafı:
                                     </span>
-                                    <div class="relative rounded-xl overflow-hidden border border-white/15 h-36 group">
-                                        <img src="{{ asset($order->proof_photo_path) }}" alt="Hazırlanan Çiçek" class="w-full h-full object-cover">
-                                        <a href="{{ asset($order->proof_photo_path) }}" target="_blank" class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs font-bold text-white">
+                                    <div class="relative rounded-xl overflow-hidden border border-white/15 h-36 group bg-black/20">
+                                        <img src="{{ $order->proof_photo_url }}" alt="Hazırlanan Çiçek" class="w-full h-full object-cover">
+                                        <a href="{{ $order->proof_photo_url }}" target="_blank" class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs font-bold text-white">
                                             Büyük Boyutta Aç ↗
                                         </a>
                                     </div>
 
-                                    @if($order->status === \App\Enums\OrderStatus::PhotoReview)
-                                        <a
-                                            href="{{ $order->customer_whats_app_photo_approval_url }}"
-                                            target="_blank"
-                                            class="w-full h-9 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
-                                        >
-                                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
-                                            <span>Müşteriye Canlı Fotoğrafı Gönder</span>
-                                        </a>
-                                    @endif
+                                    {{-- Fotoğrafı Değiştirme / Yeniden Çekme Butonu --}}
+                                    <form action="{{ route('craftsman.proof', $order) }}" method="POST" enctype="multipart/form-data">
+                                        @csrf
+                                        <label class="w-full py-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-[11px] font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer border border-white/10">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                                            <span>Fotoğrafı Değiştir / Yenisini Çek</span>
+                                            <input type="file" name="proof_photo" accept="image/*" capture="environment" class="hidden" onchange="this.form.submit()">
+                                        </label>
+                                    </form>
+
+                                    @php
+                                        $cleanPhone = preg_replace('/\D/', '', $order->customer_phone);
+                                        if (!str_starts_with($cleanPhone, '90') && strlen($cleanPhone) === 10) {
+                                            $cleanPhone = '90' . $cleanPhone;
+                                        }
+                                        $photoWaMsg = "Sayın {$order->customer_name}, Deste Çiçekçilik olarak #{$order->order_number} numaralı çiçeğiniz atölyemizde özenle hazırlandı 🌸 Canlı takip ekranından hazırlanan buketinizi görebilirsiniz: " . route('checkout.track', $order->order_number) . " Çiçeğiniz kuryemize teslim edilmiş olup yola çıkmaktadır. Bizi tercih ettiğiniz için teşekkür ederiz 🌸";
+                                    @endphp
+                                    <a
+                                        href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode($photoWaMsg) }}"
+                                        target="_blank"
+                                        class="w-full h-9 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                                    >
+                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
+                                        <span>Müşteriye Canlı Fotoğrafı Gönder</span>
+                                    </a>
                                 </div>
                             @endif
                         </div>

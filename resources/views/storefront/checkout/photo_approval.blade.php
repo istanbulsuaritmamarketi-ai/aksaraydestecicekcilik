@@ -44,12 +44,12 @@
             @if($order->proof_photo_path)
                 <div class="relative group rounded-xl overflow-hidden border border-line bg-surface">
                     <img
-                        src="{{ asset($order->proof_photo_path) }}"
+                        src="{{ $order->proof_photo_url }}"
                         alt="Hazırlanan Çiçek - #{{ $order->order_number }}"
                         class="w-full max-h-[500px] object-contain mx-auto"
                     >
                     <a
-                        href="{{ asset($order->proof_photo_path) }}"
+                        href="{{ $order->proof_photo_url }}"
                         target="_blank"
                         class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black text-white text-xs font-semibold backdrop-blur-sm transition flex items-center gap-1.5"
                     >

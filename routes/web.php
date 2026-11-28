@@ -180,17 +180,32 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('blog', AdminBlogController::class);
     });
 
-// Güvenli Storage Fallback Rotası (Windows / Local / Apache Symlink garantisi)
+// Güvenli Storage Fallback Rotası (Cenuta / cPanel / Apache Symlink garantisi)
 Route::get('/storage/{folder}/{file}', function (string $folder, string $file) {
-    $allowedFolders = ['products', 'categories', 'avatars', 'general', 'proofs'];
-    if (! in_array($folder, $allowedFolders, true)) {
-        abort(404);
+    if (str_contains($folder, '..') || str_contains($file, '..')) {
+        abort(403);
     }
 
     $path = storage_path("app/public/{$folder}/{$file}");
     if (file_exists($path)) {
-        return response()->file($path);
+        return response()->file($path, [
+            'Cache-Control' => 'public, max-age=31536000',
+        ]);
     }
 
     abort(404);
 })->where('file', '.*')->name('storage.fallback');
+
+// Doğrudan /proofs/{file} istekleri için de köprü garantisi (Eski veya doğrudan yollar)
+Route::get('/proofs/{file}', function (string $file) {
+    if (str_contains($file, '..')) {
+        abort(403);
+    }
+    $path = storage_path("app/public/proofs/{$file}");
+    if (file_exists($path)) {
+        return response()->file($path, [
+            'Cache-Control' => 'public, max-age=31536000',
+        ]);
+    }
+    return redirect('/storage/proofs/' . $file);
+});
