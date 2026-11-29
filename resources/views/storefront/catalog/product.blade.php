@@ -30,46 +30,19 @@
             touchStartX: 0,
             touchStartY: 0,
             isSwiping: false,
-            swipeNotice: '',
-            nextProductUrl: '{{ !empty($nextProduct) ? route('catalog.product', $nextProduct->slug) : '' }}',
-            prevProductUrl: '{{ !empty($prevProduct) ? route('catalog.product', $prevProduct->slug) : '' }}',
-            nextProductName: '{{ !empty($nextProduct) ? addslashes($nextProduct->name) : '' }}',
-            prevProductName: '{{ !empty($prevProduct) ? addslashes($prevProduct->name) : '' }}',
             toggleZoom() {
                 this.zoomScale = this.zoomScale === 1 ? 2 : 1;
             },
-            showNotice(text) {
-                this.swipeNotice = text;
-                setTimeout(() => { if (this.swipeNotice === text) this.swipeNotice = ''; }, 1600);
-            },
             nextImage() {
                 if (this.gallery.length > 1) {
-                    if (this.activeImageIndex < this.gallery.length - 1) {
-                        this.activeImageIndex++;
-                    } else if (this.nextProductUrl) {
-                        this.showNotice('Sonraki çiçeğe geçiliyor...');
-                        setTimeout(() => { window.location.href = this.nextProductUrl; }, 180);
-                    } else {
-                        this.activeImageIndex = 0;
-                    }
-                } else if (this.nextProductUrl) {
-                    this.showNotice('Sonraki çiçeğe geçiliyor...');
-                    setTimeout(() => { window.location.href = this.nextProductUrl; }, 180);
+                    this.activeImageIndex = (this.activeImageIndex + 1) % this.gallery.length;
+                    this.zoomScale = 1;
                 }
             },
             prevImage() {
                 if (this.gallery.length > 1) {
-                    if (this.activeImageIndex > 0) {
-                        this.activeImageIndex--;
-                    } else if (this.prevProductUrl) {
-                        this.showNotice('Önceki çiçeğe geçiliyor...');
-                        setTimeout(() => { window.location.href = this.prevProductUrl; }, 180);
-                    } else {
-                        this.activeImageIndex = this.gallery.length - 1;
-                    }
-                } else if (this.prevProductUrl) {
-                    this.showNotice('Önceki çiçeğe geçiliyor...');
-                    setTimeout(() => { window.location.href = this.prevProductUrl; }, 180);
+                    this.activeImageIndex = (this.activeImageIndex - 1 + this.gallery.length) % this.gallery.length;
+                    this.zoomScale = 1;
                 }
             },
             handleTouchStart(e) {
@@ -108,8 +81,8 @@
             }
         }"
     >
-        {{-- Ekmek Kırıntısı (Breadcrumbs) & Önceki/Sonraki Çiçek Hızlı Geçiş --}}
-        <div class="flex items-center justify-between gap-3 mb-6">
+        {{-- Ekmek Kırıntısı (Breadcrumbs) --}}
+        <div class="mb-6">
             <nav class="flex items-center gap-2 text-xs text-muted truncate">
                 <a href="{{ route('home') }}" class="hover:text-ink transition shrink-0">Ana Sayfa</a>
                 <span>/</span>
@@ -117,25 +90,6 @@
                 <span>/</span>
                 <span class="text-ink font-semibold truncate">{{ $product->name }}</span>
             </nav>
-
-            <div class="flex items-center gap-1.5 shrink-0">
-                @if($prevProduct)
-                    <a href="{{ route('catalog.product', $prevProduct->slug) }}"
-                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface hover:bg-brand-50 text-muted hover:text-brand-900 border border-line transition shadow-xs"
-                       title="Önceki Çiçek: {{ $prevProduct->name }}">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
-                        <span class="hidden sm:inline">Önceki</span>
-                    </a>
-                @endif
-                @if($nextProduct)
-                    <a href="{{ route('catalog.product', $nextProduct->slug) }}"
-                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface hover:bg-brand-50 text-muted hover:text-brand-900 border border-line transition shadow-xs"
-                       title="Sonraki Çiçek: {{ $nextProduct->name }}">
-                        <span class="hidden sm:inline">Sonraki</span>
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
-                    </a>
-                @endif
-            </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
@@ -168,20 +122,6 @@
                             </div>
                         @endforeach
                     </div>
-
-                    {{-- Geçiş Bildirimi (Swipe Toast) --}}
-                    <div
-                        x-show="swipeNotice"
-                        x-transition:enter="transition ease-out duration-200"
-                        x-transition:enter-start="opacity-0 -translate-y-2 scale-95"
-                        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                        x-transition:leave="transition ease-in duration-150"
-                        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                        x-transition:leave-end="opacity-0 -translate-y-2 scale-95"
-                        class="absolute top-14 inset-x-0 mx-auto w-max max-w-[85%] z-30 px-3.5 py-1.5 rounded-full bg-black/80 text-white text-xs font-semibold backdrop-blur-md shadow-lg pointer-events-none text-center"
-                        x-text="swipeNotice"
-                        style="display: none;"
-                    ></div>
 
                     {{-- Fotoğrafı Büyüt Butonu --}}
                     <button
@@ -216,15 +156,15 @@
                         </span>
                     </div>
 
-                    {{-- Sağa / Sola Kaydırma Butonları --}}
+                    {{-- Sağa / Sola Kaydırma Butonları (Sadece birden fazla fotoğraf varsa) --}}
                     {{-- Sol Ok --}}
                     <button
                         type="button"
-                        x-show="gallery.length > 1 || prevProductUrl"
+                        x-show="gallery.length > 1"
                         @click.stop="prevImage()"
                         class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20 backdrop-blur-sm"
-                        :title="gallery.length > 1 ? 'Önceki Fotoğraf' : ('Önceki Çiçek: ' + prevProductName)"
-                        aria-label="Önceki"
+                        title="Önceki Fotoğraf"
+                        aria-label="Önceki Fotoğraf"
                     >
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
                     </button>
@@ -232,11 +172,11 @@
                     {{-- Sağ Ok --}}
                     <button
                         type="button"
-                        x-show="gallery.length > 1 || nextProductUrl"
+                        x-show="gallery.length > 1"
                         @click.stop="nextImage()"
                         class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-ink shadow-md border border-line flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer z-20 backdrop-blur-sm"
-                        :title="gallery.length > 1 ? 'Sonraki Fotoğraf' : ('Sonraki Çiçek: ' + nextProductName)"
-                        aria-label="Sonraki"
+                        title="Sonraki Fotoğraf"
+                        aria-label="Sonraki Fotoğraf"
                     >
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
                     </button>
@@ -513,10 +453,10 @@
                 {{-- Sol Ok --}}
                 <button
                     type="button"
-                    x-show="gallery.length > 1 || prevProductUrl"
+                    x-show="gallery.length > 1"
                     @click.stop="prevImage()"
                     class="absolute left-2 sm:left-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-sm"
-                    aria-label="Önceki"
+                    aria-label="Önceki Fotoğraf"
                 >
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m15 19-7-7 7-7"/></svg>
                 </button>
@@ -532,10 +472,10 @@
                 {{-- Sağ Ok --}}
                 <button
                     type="button"
-                    x-show="gallery.length > 1 || nextProductUrl"
+                    x-show="gallery.length > 1"
                     @click.stop="nextImage()"
                     class="absolute right-2 sm:right-4 z-20 w-12 h-12 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-sm"
-                    aria-label="Sonraki"
+                    aria-label="Sonraki Fotoğraf"
                 >
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
                 </button>
