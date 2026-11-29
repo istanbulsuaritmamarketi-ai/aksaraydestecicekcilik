@@ -225,7 +225,7 @@
                 @endif
 
                 {{-- 4. Ödeme Yöntemi Seçimi --}}
-                <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4 shadow-xs" x-data="{ method: 'cash_on_delivery' }">
+                <div class="bg-white rounded-2xl border border-line p-5 sm:p-6 space-y-4 shadow-xs" x-data="{ method: '{{ $cashOnDeliveryEnabled ? 'cash_on_delivery' : 'bank_transfer' }}' }">
                     <div class="flex items-center gap-2.5 border-b border-line pb-3">
                         <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">4</span>
                         <div>
@@ -261,20 +261,22 @@
                             </div>
                         </label>
 
-                        <label
-                            @click="method = 'paytr'"
-                            :class="method === 'paytr' ? 'border-brand-600 bg-brand-50/40 ring-1 ring-brand-600' : 'border-line hover:border-brand-600/40'"
-                            class="p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition"
-                        >
-                            <input type="radio" name="payment_method" value="paytr" x-model="method" class="mt-1 text-brand-600 focus:ring-brand-600">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <p class="text-xs font-bold text-brand-900">Kredi Kartı / Banka Kartı (Online PayTR)</p>
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-leaf-500/10 text-brand-800">256-Bit SSL</span>
+                        @if($paytrEnabled ?? false)
+                            <label
+                                @click="method = 'paytr'"
+                                :class="method === 'paytr' ? 'border-brand-600 bg-brand-50/40 ring-1 ring-brand-600' : 'border-line hover:border-brand-600/40'"
+                                class="p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition"
+                            >
+                                <input type="radio" name="payment_method" value="paytr" x-model="method" class="mt-1 text-brand-600 focus:ring-brand-600">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <p class="text-xs font-bold text-brand-900">Kredi Kartı / Banka Kartı (Online PayTR)</p>
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-leaf-500/10 text-brand-800">256-Bit SSL</span>
+                                    </div>
+                                    <p class="text-xs text-muted mt-0.5">PayTR güvencesiyle tüm banka ve kredi kartlarıyla 3D Secure güvenli ödeme.</p>
                                 </div>
-                                <p class="text-xs text-muted mt-0.5">PayTR güvencesiyle tüm banka ve kredi kartlarıyla 3D Secure güvenli ödeme.</p>
-                            </div>
-                        </label>
+                            </label>
+                        @endif
                     </div>
                 </div>
             </div>

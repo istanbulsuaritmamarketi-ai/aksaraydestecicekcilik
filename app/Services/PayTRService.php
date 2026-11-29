@@ -146,7 +146,7 @@ class PayTRService
             return [
                 'success' => false,
                 'simulated' => true,
-                'message' => 'PayTR Merchant ID, Merchant Key veya Merchant Salt henüz girilmemiş. Bu nedenle sistem şu an simülasyon (otomatik onay) modundadır.',
+                'message' => 'PayTR Merchant ID, Merchant Key veya Merchant Salt henüz girilmemiş. Bu nedenle kredi kartıyla online ödeme seçeneği müşterilere gizlenmiştir.',
             ];
         }
 

@@ -20,7 +20,7 @@ use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
-    public function index(CartService $cart): View|RedirectResponse
+    public function index(CartService $cart, PayTRService $paytr): View|RedirectResponse
     {
         if ($cart->isEmpty()) {
             return redirect()->route('cart.index')->with('status', 'Sipariş verebilmek için önce sepetinize çiçek eklemelisiniz.');
@@ -43,6 +43,7 @@ class CheckoutController extends Controller
         $isAnonymous = $cart->isAnonymous();
 
         $cashOnDeliveryEnabled = (Setting::getValue('cash_on_delivery_enabled', '1') === '1');
+        $paytrEnabled = ! $paytr->isSimulatedMode();
 
         return view('storefront.checkout.index', compact(
             'items',
@@ -56,7 +57,8 @@ class CheckoutController extends Controller
             'cardNote',
             'senderName',
             'isAnonymous',
-            'cashOnDeliveryEnabled'
+            'cashOnDeliveryEnabled',
+            'paytrEnabled'
         ));
     }
 
@@ -89,6 +91,11 @@ class CheckoutController extends Controller
         ]);
 
         $paymentMethod = PaymentMethod::from($validated['payment_method']);
+        if ($paymentMethod === PaymentMethod::PayTR && $paytr->isSimulatedMode()) {
+            return back()
+                ->withInput()
+                ->withErrors(['payment_method' => 'Online kredi kartı ödemesi şu an aktif değil. Lütfen Kapıda Ödeme veya Banka Havalesi seçiniz.']);
+        }
         $paymentStatus = PaymentStatus::Pending;
 
         $order = DB::transaction(function () use ($validated, $cart, $paymentMethod, $paymentStatus, $request) {
@@ -163,15 +170,6 @@ class CheckoutController extends Controller
 
         // PayTR Online Ödeme Yönlendirmesi
         if ($paymentMethod === PaymentMethod::PayTR) {
-            if ($paytr->isTestMode() && $paytr->isSimulatedMode()) {
-                $order->update(['payment_status' => PaymentStatus::Paid]);
-                WhatsAppService::dispatchOrderNotifications($order, true);
-
-                return redirect()
-                    ->route('checkout.success', $order->order_number)
-                    ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Simülasyon Modu)');
-            }
-
             return redirect()->route('checkout.paytr.iframe', $order->order_number);
         }
 
@@ -195,12 +193,11 @@ class CheckoutController extends Controller
         $tokenResult = $paytr->createPaymentToken($order, $request->ip());
 
         if (! empty($tokenResult['simulated'])) {
-            $order->update(['payment_status' => PaymentStatus::Paid]);
-            WhatsAppService::dispatchOrderNotifications($order, true);
-
-            return redirect()
-                ->route('checkout.success', $order->order_number)
-                ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Simülasyon Modu)');
+            return view('storefront.checkout.paytr', [
+                'order' => $order,
+                'token' => null,
+                'paytrError' => 'Online kredi kartı ödeme altyapısı henüz mağaza bilgileriyle aktifleştirilmemiş.',
+            ]);
         }
 
         return view('storefront.checkout.paytr', [

@@ -74,11 +74,11 @@
                 </div>
                 <div class="shrink-0">
                     @if($paytrSimulated)
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Simülasyon</span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Kurulum Bekliyor</span>
                     @elseif($paytrTestMode)
                         <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">PayTR Test Modu</span>
                     @else
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Canlı Üretim</span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Canlı Aktif</span>
                     @endif
                 </div>
             </button>
@@ -125,6 +125,12 @@
                         </div>
                         <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">256-Bit SSL &amp; 3D Secure</span>
                     </div>
+
+                    @if($paytrSimulated)
+                        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                            <strong>Bilgi:</strong> PayTR Mağaza No, Key ve Salt henüz girilmediği için <strong>Kredi Kartı ile Ödeme</strong> seçeneği ödeme sayfasında müşterilere gizlidir (sadece Kapıda Ödeme ve Havale/EFT görünür). PayTR bilgilerini girip kaydettiğinizde kartla ödeme otomatik aktif olur.
+                        </div>
+                    @endif
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
