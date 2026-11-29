@@ -1,7 +1,64 @@
 @extends('layouts.storefront')
 
-@section('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' — Aksaray Aynı Gün Taze Çiçek Siparişi')
-@section('meta_description', ($siteSettings['city'] ?? 'Aksaray') . ' içi aynı gün teslimatlı gül buketleri, vazo çiçekleri, orkide ve butik aranjmanlar. ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' güvencesiyle.')
+@section('title', !empty($siteSettings['meta_title']) ? $siteSettings['meta_title'] : (($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' — Aksaray Aynı Gün Taze Çiçek Siparişi'))
+@section('meta_description', !empty($siteSettings['meta_description']) ? $siteSettings['meta_description'] : (($siteSettings['city'] ?? 'Aksaray') . ' içi aynı gün teslimatlı gül buketleri, vazo çiçekleri, orkide ve butik aranjmanlar. ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' güvencesiyle.'))
+
+@push('schema')
+    @php
+        $storeName = $siteSettings['site_name'] ?? 'Deste Çiçekçilik';
+        $floristSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Florist',
+            'name' => $storeName,
+            'url' => route('home'),
+            'image' => asset('images/logo.png'),
+            'telephone' => $siteSettings['phone'] ?? '+90 541 215 84 12',
+            'email' => $siteSettings['email'] ?? 'info@destecicekcilik.com',
+            'priceRange' => '₺₺',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $siteSettings['address'] ?? 'Merkez / Aksaray',
+                'addressLocality' => $siteSettings['city'] ?? 'Aksaray',
+                'addressCountry' => 'TR',
+            ],
+            'areaServed' => $siteSettings['city'] ?? 'Aksaray',
+        ];
+        if (!empty($siteSettings['shop_lat']) && !empty($siteSettings['shop_lng'])) {
+            $floristSchema['geo'] = [
+                '@type' => 'GeoCoordinates',
+                'latitude' => (float) $siteSettings['shop_lat'],
+                'longitude' => (float) $siteSettings['shop_lng'],
+            ];
+        }
+        $sameAs = array_values(array_filter([
+            $siteSettings['instagram_url'] ?? null,
+            $siteSettings['facebook_url'] ?? null,
+        ]));
+        if (!empty($sameAs)) {
+            $floristSchema['sameAs'] = $sameAs;
+        }
+        if (isset($reviews) && $reviews->count() > 0) {
+            $floristSchema['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => number_format((float) $reviews->avg('rating'), 1, '.', ''),
+                'reviewCount' => (int) $reviews->count(),
+            ];
+        }
+        $websiteSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => $storeName,
+            'url' => route('home'),
+            'potentialAction' => [
+                '@type' => 'SearchAction',
+                'target' => route('catalog.all') . '?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ];
+    @endphp
+    <x-schema-json :data="$floristSchema" />
+    <x-schema-json :data="$websiteSchema" />
+@endpush
 
 @section('content')
     {{-- Hero Bölümü (Kampanya & Ustalık Vurgusu) --}}

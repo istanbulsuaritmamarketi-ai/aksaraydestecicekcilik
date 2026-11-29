@@ -1,7 +1,48 @@
 @extends('layouts.storefront')
 
-@section('title', ($post->meta_title ?: $post->title) . ' — Deste Çiçekçilik Aksaray')
+@section('title', ($post->meta_title ?: $post->title) . ' — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
 @section('meta_description', $post->meta_description ?: $post->summary)
+@section('og_type', 'article')
+@if($post->image_url)
+    @section('og_image', asset($post->image_url))
+@endif
+
+@push('schema')
+    @php
+        $articleSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $post->title,
+            'description' => $post->meta_description ?: $post->summary,
+            'image' => $post->image_url ? [asset($post->image_url)] : [asset('images/logo.png')],
+            'datePublished' => optional($post->published_at ?? $post->created_at)->toIso8601String(),
+            'dateModified' => optional($post->updated_at ?? $post->created_at)->toIso8601String(),
+            'author' => [
+                '@type' => 'Organization',
+                'name' => $siteSettings['site_name'] ?? 'Deste Çiçekçilik',
+            ],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => $siteSettings['site_name'] ?? 'Deste Çiçekçilik',
+                'logo' => [
+                    '@type' => 'ImageObject',
+                    'url' => asset('images/logo.png'),
+                ],
+            ],
+        ];
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog & Rehber', 'item' => route('blog.index')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $post->title, 'item' => route('blog.show', $post->slug)],
+            ],
+        ];
+    @endphp
+    <x-schema-json :data="$articleSchema" />
+    <x-schema-json :data="$breadcrumbSchema" />
+@endpush
 
 @section('content')
 <div class="bg-surface py-8 border-b border-line">

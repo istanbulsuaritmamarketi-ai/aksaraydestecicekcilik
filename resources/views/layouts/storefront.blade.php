@@ -8,14 +8,23 @@
 
     <title>@yield('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' — ' . ($siteSettings['site_tagline'] ?? 'Aksaray Aynı Gün Taze Çiçek'))</title>
     <meta name="description" content="@yield('meta_description', 'Aksaray içi aynı gün taze çiçek siparişi, buket, orkide, saksı ve aranjmanlar. Deste Çiçekçilik.')">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
 
+    <meta property="og:locale" content="tr_TR">
     <meta property="og:site_name" content="{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}">
     <meta property="og:title" content="@yield('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))">
     <meta property="og:description" content="@yield('meta_description', 'Aksaray içi aynı gün taze çiçek siparişi.')">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="{{ asset('images/logo.png') }}">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:image" content="@yield('og_image', asset('images/logo.png'))">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))">
+    <meta name="twitter:description" content="@yield('meta_description', 'Aksaray içi aynı gün taze çiçek siparişi.')">
+    <meta name="twitter:image" content="@yield('og_image', asset('images/logo.png'))">
+
+    @stack('schema')
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v={{ @filemtime(public_path('favicon.ico')) ?: 1 }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v={{ @filemtime(public_path('favicon-32x32.png')) ?: 1 }}">

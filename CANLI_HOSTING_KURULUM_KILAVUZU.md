@@ -1,121 +1,89 @@
-# Deste Çiçekçilik — Canlı Hosting Kurulum & Yayın Kılavuzu (cPanel / Plesk / Linux)
+# Deste Çiçekçilik — Canlı Hosting Kurulum & Yayın Kılavuzu (Cenuta / cPanel / Git)
 
-Bu belge, Laragon yerel ortamında eksiksiz hazırlanan **Deste Çiçekçilik** e-ticaret platformunu mevcut canlı hostinginize (cPanel, Plesk veya Linux Cloud/VPS) aktarmak için adım adım hazırlanmıştır.
+Bu belge, **Deste Çiçekçilik** e-ticaret platformunun yerel geliştirme ortamından canlı sunucuya (`https://aksaraydestecicekcilik.com`) kurulumunu, Git güncelleme akışını ve yayın sonrası doğrulama adımlarını içerir.
 
 ---
 
-## 1. Hosting Gereksinimleri
+## 1. Sunucu & Hosting Gereksinimleri
 
-* **PHP Sürümü:** PHP 8.2 veya 8.3 / 8.4 (cPanel -> `MultiPHP Yöneticisi` veya `Select PHP Version` üzerinden seçiniz)
-* **Gerekli PHP Eklentileri:** `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `gd` (WebP desteği aktif olmalı)
+* **PHP Sürümü:** PHP 8.2 / 8.3 / 8.4
+* **Gerekli PHP Eklentileri:** `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `gd` (WebP desteği aktif)
 * **Veritabanı:** MySQL 8.0+ veya MariaDB 10.4+
-* **Web Sunucusu:** Apache veya LiteSpeed (`.htaccess` desteği açık)
+* **Web Sunucusu:** Apache veya LiteSpeed (`.htaccess` aktif) + Geçerli HTTPS (SSL) sertifikası
 
 ---
 
-## 2. Kurulum Yöntemi A: cPanel / Plesk (Klasik Dosya Yöneticisi ile 10 Dakikada Kurulum)
+## 2. Kurulum Adımları (cPanel / Cenuta Git & SSH)
 
-### Adım 1: Dosyaları Sunucuya Yükleme
-1. cPanel Dosya Yöneticisi'ne (File Manager) girin.
-2. Ana dizininizde (`/home/kullaniciadi/`) `deste-core` adında yeni bir klasör oluşturun.
-3. Projedeki `public` klasörü **hariç** tüm dosya ve klasörleri (`app`, `bootstrap`, `config`, `database`, `resources`, `routes`, `storage`, `vendor`, `artisan`, `composer.json` vb.) bu `deste-core` klasörünün içine yükleyin (ZIP olarak yükleyip içeride "Extract" edebilirsiniz).
-4. Projenin içindeki `public` klasörünün içindeki tüm dosyaları (`index.php`, `.htaccess`, `favicon.ico`, `build`, `images`, `storage` vb.) doğrudan sunucunuzun **`public_html`** klasörüne kopyalayın/çıkarın.
-
-### Adım 2: `public_html/index.php` Dosyasını Bağlama
-`public_html/index.php` dosyasını cPanel düzenleyicide açın ve başındaki yolları şu şekilde güncelleyin:
-
-```php
-// Otomatik yükleyiciyi deste-core'a bağlayın:
-require __DIR__.'/../deste-core/vendor/autoload.php';
-
-// Uygulamayı başlatın:
-$app = require_once __DIR__.'/../deste-core/bootstrap/app.php';
-```
-
-### Adım 3: Veritabanını Açma ve İçe Aktarma
-1. cPanel -> **MySQL Veritabanları** bölümünden yeni bir veritabanı (örn. `deste_db`) ve kullanıcı oluşturup şifre belirleyin. Kullanıcıya tüm yetkileri verin.
-2. cPanel -> **phpMyAdmin**'i açın, soldan veritabanınızı seçin.
-3. **İçe Aktar (Import)** sekmesine tıklayın ve projenin `database/deste_cicekcilik_canli_dump.sql` dosyasını seçip **Git** butonuna basın. (18 gerçek çiçek, 8 Aksaray bölgesi, saat dilimleri, yorumlar ve blog anında yüklenir).
-
-### Adım 4: `.env` Dosyasını Oluşturma
-`deste-core` klasörü içinde bir `.env` dosyası oluşturun (projedeki `.env.production.example` içeriğini yapıştırabilirsiniz) ve şu satırları güncelleyin:
+### Adım 1: `.env` Yapılandırması
+Canlı sunucuda `.env` dosyasında şu temel ayarların doğruluğunu kontrol edin:
 
 ```env
 APP_NAME="Deste Çiçekçilik"
 APP_ENV=production
-APP_KEY=base64:XxxxxXxxxx... (mevcut key'inizi veya php artisan key:generate sonucunu girin)
+APP_KEY=base64:...
 APP_DEBUG=false
-APP_URL=https://destecicekcilik.com (kendi alan adınız)
+APP_URL=https://aksaraydestecicekcilik.com
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
-DB_DATABASE=cpanel_kullaniciadi_destedb
-DB_USERNAME=cpanel_kullaniciadi_desteuser
-DB_PASSWORD=BelirlediğinizSifre
-
-PAYTR_TEST_MODE=false
-PAYTR_MERCHANT_ID=CanliID
-PAYTR_MERCHANT_KEY=CanliKey
-PAYTR_MERCHANT_SALT=CanliSalt
+DB_DATABASE=veritabani_adi
+DB_USERNAME=veritabani_kullanici
+DB_PASSWORD=guclu_sifre
 ```
 
-### Adım 5: Klasör İzinleri & Görsel Sembolik Bağı (Storage)
-1. `deste-core/storage` ve `deste-core/bootstrap/cache` klasörlerinin yazma izinlerinin (`775` veya `755`) olduğundan emin olun.
-2. Ürün fotoğraflarının görünmesi için:
-   * Hostinginizde Terminal/SSH varsa: `php artisan storage:link` komutunu çalıştırın.
-   * Terminal yoksa: `deste-core/storage/app/public/` klasörünün içindeki `products` klasörünü doğrudan `public_html/storage/products` içine kopyalayın.
-
----
-
-## 3. Kurulum Yöntemi B: SSH / Terminal ile Kurulum (Geliştirici & VPS)
-
-Sunucunuza SSH ile bağlanıp tek komut zinciriyle yayına alabilirsiniz:
-
+### Adım 2: Veritabanı, Bağımlılıklar ve Storage Bağlantısı
 ```bash
-# 1. Proje dizinine girin
-cd /var/www/destecicekcilik
-
-# 2. Üretim bağımlılıklarını kurun
 composer install --optimize-autoloader --no-dev
-
-# 3. .env dosyasını hazırlayın
-cp .env.production.example .env
-nano .env
-
-# 4. Anahtar ve veritabanı migrasyonu
-php artisan key:generate
 php artisan migrate --force
-php artisan db:seed --class=RealCatalogSeeder --force
-
-# 5. Görsel bağlantısı
 php artisan storage:link
-
-# 6. Hız Zırhını & PageSpeed Önbelleklerini Aktif Edin
-php artisan deste:optimize
-```
-
----
-
-## 4. Canlı Yayın Hız & Güvenlik Doğrulama Listesi
-
-Yayına aldıktan sonra şu 6 noktayı kontrol ediniz:
-
-| Kontrol Noktası | Beklenen Sonuç | Nasıl Kontrol Edilir? |
-| :--- | :--- | :--- |
-| **Ana Sayfa & Vitrin** | 200 OK, hızlı açılış | Tarayıcıda `https://destecicekcilik.com` |
-| **Yönetim Paneli Girişi** | Güvenli giriş | `/giris` üzerinden `admin@destecicekcilik.com` |
-| **Usta KDS Ekranı** | Tablette sesli & bildirimli çalışma | `/usta` ekranı |
-| **A4 Fiş & Kart Notu** | 1 tıkla düzgün kesilebilir baskı | Sipariş detayından "A4 Fiş Yazdır" |
-| **Google Merchant XML** | Kusursuz XML çıktısı | `/feeds/google-merchant.xml` |
-| **Sitemap XML** | Arama motorları için geçerli indeks | `/sitemap.xml` |
-
----
-
-## 5. Güncelleme Yapıldığında Önbellek Temizleme
-
-Yeni bir ürün, kod veya ayar değişikliği yaptığınızda önbellekleri temizlemek için:
-```bash
 php artisan deste:clear-cache
-php artisan deste:optimize
 ```
-veya cPanel dosya yöneticisinden `bootstrap/cache/` içindeki cache dosyalarını silmeniz yeterlidir.
+
+### Adım 3: Canlı Güncelleme Akışı (Git Push / Pull)
+Bilgisayarınızda yapılan her yeni özellik/düzeltme sonrası:
+
+1. **Yerel Bilgisayarda:**
+   ```bash
+   git push origin master
+   ```
+2. **Cenuta SSH / Terminalde:**
+   ```bash
+   git pull origin master
+   php artisan migrate --force
+   php artisan deste:clear-cache
+   ```
+
+*(Not: Tailwind CSS/JS build dosyaları `public/build` klasörü içinde Git ile takip edilir; canlı sunucuda ayrıca `npm run build` çalıştırmaya gerek yoktur.)*
+
+---
+
+## 3. Ödeme, Mesajlaşma ve Yasal Ayarların Canlıya Alınması
+
+1. **PayTR Sanal POS (`/admin/automations` → PayTR & Ödeme Kuralları):**
+   * PayTR başvurusu onaylanana kadar ödeme sayfasında sadece **Kapıda Ödeme** ve **Havale/EFT** görünür (`Kurulum Bekliyor` durumu aktiftir, kartla ücretsiz sipariş açılamaz).
+   * PayTR `Mağaza No`, `Merchant Key` ve `Merchant Salt` bilgileri kaydedildiği anda online kartla ödeme aktifleşir.
+   * PayTR Mağaza Paneli → **Bildirim URL (Callback URL)** alanına `https://aksaraydestecicekcilik.com/odeme/paytr/callback` adresi girilmelidir.
+   * Ödemesi tamamlanmamış / yarıda bırakılmış PayTR sepetleri otomatik olarak **Usta KDS (`/usta`)** ekranından gizlenir.
+
+2. **WhatsApp & SMS Otomasyonu (`/admin/automations`):**
+   * **Manuel Mod (`wa.me`):** Ücretsizdir, harici abonelik gerekmez. Admin & KDS'den tek tıkla hazır mesaj gönderilir.
+   * **Netgsm SMS:** Netgsm kurumsal kullanıcı adı, API şifresi ve onaylı başlık girilince tüm sipariş/fotoğraf/kurye/teslimat bildirimleri QR veya telefon bağlantısı gerekmeden otomatik SMS olarak atılır (fotoğraf linki dahil).
+   * **UltraMsg (WhatsApp API):** ultramsg.com üzerinden QR okutularak alınan `Instance ID` ve `Token` girilince tam otomatik WhatsApp mesajı ve canlı fotoğraf atar.
+
+3. **Sözleşmeler & Yasal Metinler (`/admin/legal`):**
+   * KVKK Aydınlatma Metni, Mesafeli Satış Sözleşmesi, Ön Bilgilendirme Formu ve Teslimat & İade Şartları ayrı sekmeden canlı önizleme ile düzenlenebilir.
+
+---
+
+## 4. Yayın Sonrası Teknik & SEO Kontrol Listesi
+
+| Kontrol Noktası | Beklenen Sonuç | Adres / Komut |
+| :--- | :--- | :--- |
+| **Ana Sayfa & Schema.org** | `200 OK`, Florist & SearchAction JSON-LD | `https://aksaraydestecicekcilik.com` |
+| **Tüm Ürünler & Arama** | Arama, kategori filtresi ve sıralama aktif | `/tum-urunler` |
+| **Robots.txt** | Canlı domain sitemap bağlantısı | `/robots.txt` |
+| **Sitemap XML** | Tüm ürünler, kategoriler, bölgeler ve blog | `/sitemap.xml` |
+| **Google Merchant XML** | Geçerli ürün beslemesi (`TRY`) | `/feeds/google-merchant.xml` |
+| **Yönetim & Ödeme Testi** | Admin giriş, PayTR & SMS test butonları | `/admin/automations` |
+| **Usta KDS Ekranı** | Onaylı siparişler, canlı fotoğraf, A4 fiş | `/usta` |

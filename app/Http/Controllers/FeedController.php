@@ -6,6 +6,7 @@ use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\DeliveryRegion;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
@@ -19,7 +20,7 @@ class FeedController extends Controller
             ->get();
 
         $siteUrl = route('home');
-        $siteName = config('app.name', 'Deste Çiçekçilik');
+        $siteName = Setting::getValue('site_name', config('app.name', 'Deste Çiçekçilik'));
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         $xml .= '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">' . "\n";
@@ -39,7 +40,7 @@ class FeedController extends Controller
             $xml .= '      <g:condition>new</g:condition>' . "\n";
             $xml .= '      <g:availability>' . ($p->stock_quantity > 0 ? 'in_stock' : 'out_of_stock') . '</g:availability>' . "\n";
             $xml .= '      <g:price>' . number_format($p->effective_price, 2, '.', '') . ' TRY</g:price>' . "\n";
-            $xml .= '      <g:brand>Deste Çiçekçilik</g:brand>' . "\n";
+            $xml .= '      <g:brand>' . htmlspecialchars($siteName) . '</g:brand>' . "\n";
             $xml .= '      <g:google_product_category>Home &amp; Garden &gt; Plants &gt; Flowers &gt; Cut Flowers</g:google_product_category>' . "\n";
             $xml .= '    </item>' . "\n";
         }
@@ -65,6 +66,7 @@ class FeedController extends Controller
         // Statik Ana Sayfalar
         $statics = [
             ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => route('catalog.all'), 'priority' => '0.9', 'changefreq' => 'daily'],
             ['loc' => route('custom_bouquet.index'), 'priority' => '0.8', 'changefreq' => 'weekly'],
             ['loc' => route('blog.index'), 'priority' => '0.8', 'changefreq' => 'daily'],
             ['loc' => route('checkout.track'), 'priority' => '0.6', 'changefreq' => 'weekly'],

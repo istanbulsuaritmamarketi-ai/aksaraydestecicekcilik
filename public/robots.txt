@@ -5,5 +5,9 @@ Disallow: /usta/
 Disallow: /sepet/
 Disallow: /siparis/
 Disallow: /odeme/
+Disallow: /giris
+Disallow: /kayit
+Disallow: /hesabim
+Disallow: /ara
 
-Sitemap: http://deste-cicekcilik.test/sitemap.xml
+Sitemap: https://aksaraydestecicekcilik.com/sitemap.xml

@@ -3,6 +3,28 @@
 @section('title', $category->name . ' Modelleri & Fiyatları — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
 @section('meta_description', $category->description ?? ($category->name . ' modelleri, taze aranjmanlar ve Aksaray içi aynı gün teslimat seçenekleri.'))
 
+@push('schema')
+    @php
+        $catSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => $category->name,
+            'description' => $category->description ?? ($category->name . ' modelleri ve fiyatları'),
+            'url' => route('catalog.category', $category->slug),
+        ];
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $category->name, 'item' => route('catalog.category', $category->slug)],
+            ],
+        ];
+    @endphp
+    <x-schema-json :data="$catSchema" />
+    <x-schema-json :data="$breadcrumbSchema" />
+@endpush
+
 @section('content')
     <div class="bg-surface border-b border-line py-8 sm:py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

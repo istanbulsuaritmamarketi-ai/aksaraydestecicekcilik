@@ -1,7 +1,54 @@
 @extends('layouts.storefront')
 
 @section('title', $product->name . ' — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
-@section('meta_description', $product->summary ?? ($product->name . ' - Aksaray içi aynı gün teslimat. Taze çiçek buketleri ve özel aranjmanlar.'))
+@section('meta_description', $product->summary ?: ($product->name . ' - Aksaray içi aynı gün teslimat. Taze çiçek buketleri ve özel aranjmanlar.'))
+@section('og_type', 'product')
+@section('og_image', $product->image_url)
+
+@push('schema')
+    @php
+        $productSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->name,
+            'image' => $product->images->isNotEmpty()
+                ? $product->images->map(fn ($img) => $img->original_url ?: $img->card_url)->values()->all()
+                : [$product->image_url],
+            'description' => $product->summary ?: strip_tags((string) ($product->description ?: $product->name)),
+            'sku' => 'DST-' . $product->id,
+            'brand' => [
+                '@type' => 'Brand',
+                'name' => $siteSettings['site_name'] ?? 'Deste Çiçekçilik',
+            ],
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => route('catalog.product', $product->slug),
+                'priceCurrency' => 'TRY',
+                'price' => number_format((float) $product->effective_price, 2, '.', ''),
+                'availability' => $product->stock_quantity > 0
+                    ? 'https://schema.org/InStock'
+                    : 'https://schema.org/OutOfStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+            ],
+        ];
+        $breadcrumbItems = [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('home')],
+        ];
+        if ($product->category) {
+            $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => 2, 'name' => $product->category->name, 'item' => route('catalog.category', $product->category->slug)];
+            $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => 3, 'name' => $product->name, 'item' => route('catalog.product', $product->slug)];
+        } else {
+            $breadcrumbItems[] = ['@type' => 'ListItem', 'position' => 2, 'name' => $product->name, 'item' => route('catalog.product', $product->slug)];
+        }
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => $breadcrumbItems,
+        ];
+    @endphp
+    <x-schema-json :data="$productSchema" />
+    <x-schema-json :data="$breadcrumbSchema" />
+@endpush
 
 @php
     $galleryImages = $product->images->isNotEmpty()

@@ -1,7 +1,31 @@
 @extends('layouts.storefront')
 
-@section('title', ($searchTerm !== '' ? 'Arama: ' . $searchTerm : 'Tüm Ürünler & Çiçek Arama') . ' — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
+@section('title', ($searchTerm !== '' ? 'Arama: ' . $searchTerm : ($selectedCategory ? $selectedCategory->name . ' Çeşitleri' : 'Tüm Ürünler & Çiçek Fiyatları')) . ' — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik'))
 @section('meta_description', 'Deste Çiçekçilik Aksaray tüm çiçek buketleri, orkideler, aranjmanlar ve canlı çiçek fiyatları. Arayın, filtreleyin, aynı gün kapınıza gelsin.')
+@if($searchTerm !== '' || !empty($isSearchPage))
+    @section('robots', 'noindex, follow')
+@endif
+
+@push('schema')
+    @php
+        $allSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'CollectionPage',
+            'name' => 'Tüm Çiçek & Aranjmanlar',
+            'url' => route('catalog.all'),
+        ];
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Tüm Ürünler', 'item' => route('catalog.all')],
+            ],
+        ];
+    @endphp
+    <x-schema-json :data="$allSchema" />
+    <x-schema-json :data="$breadcrumbSchema" />
+@endpush
 
 @section('content')
     <div class="bg-surface border-b border-line py-8 sm:py-10">

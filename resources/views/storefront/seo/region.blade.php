@@ -1,7 +1,37 @@
 @extends('layouts.storefront')
 
-@section('title', $region->seo_title ?: ($region->name . ' Çiçek Siparişi — Deste Çiçekçilik Aksaray'))
-@section('meta_description', $region->seo_description ?: ($region->name . ' bölgesine aynı gün taze çiçek siparişi. Hızlı teslimat, WhatsApp fotoğraf onayı.'))
+@section('title', $region->seo_title ?: ($region->name . ' Çiçek Siparişi — ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik')))
+@section('meta_description', $region->seo_description ?: ($region->name . ' bölgesine aynı gün taze çiçek siparişi. Hızlı teslimat, WhatsApp ve canlı takip güvencesi.'))
+
+@push('schema')
+    @php
+        $regionSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'Service',
+            'name' => $region->name . ' Çiçek Siparişi ve Teslimatı',
+            'areaServed' => [
+                '@type' => 'Place',
+                'name' => $region->name . ', Aksaray',
+            ],
+            'provider' => [
+                '@type' => 'Florist',
+                'name' => $siteSettings['site_name'] ?? 'Deste Çiçekçilik',
+                'telephone' => $siteSettings['phone'] ?? '+90 541 215 84 12',
+                'url' => route('home'),
+            ],
+        ];
+        $breadcrumbSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Ana Sayfa', 'item' => route('home')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => $region->name . ' Çiçek Siparişi', 'item' => route('seo.region', $region->slug)],
+            ],
+        ];
+    @endphp
+    <x-schema-json :data="$regionSchema" />
+    <x-schema-json :data="$breadcrumbSchema" />
+@endpush
 
 @section('content')
 <div class="bg-surface py-8 border-b border-line">
