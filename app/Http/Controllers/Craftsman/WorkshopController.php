@@ -136,4 +136,22 @@ class WorkshopController extends Controller
 
         return back()->with('status', "#{$order->order_number} kuryeye teslim edildi ve dağıtıma çıktı.");
     }
+
+    /**
+     * Kurye çiçeği alıcıya ulaştırdığında siparişi 'Teslim Edildi' olarak tamamlar
+     */
+    public function markDelivered(Order $order): RedirectResponse
+    {
+        if (in_array($order->status, [OrderStatus::OnDelivery, OrderStatus::Approved, OrderStatus::PhotoReview, OrderStatus::Preparing], true)) {
+            $order->update([
+                'status' => OrderStatus::Delivered,
+                'delivered_at' => now(),
+            ]);
+
+            // Otomatik WhatsApp Gateway aktifse teslimat bildirimini müşteriye gönder
+            WhatsAppService::dispatchDeliveredNotification($order);
+        }
+
+        return back()->with('status', "#{$order->order_number} başarıyla teslim edildi olarak tamamlandı.");
+    }
 }

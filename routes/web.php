@@ -117,6 +117,7 @@ Route::middleware(['auth', 'role:admin,craftsman'])
         Route::post('/{order}/start', [WorkshopController::class, 'startPreparing'])->name('start');
         Route::post('/{order}/proof', [WorkshopController::class, 'uploadProof'])->name('proof');
         Route::post('/{order}/dispatch', [WorkshopController::class, 'dispatchToCourier'])->name('dispatch');
+        Route::post('/{order}/deliver', [WorkshopController::class, 'markDelivered'])->name('deliver');
     });
 
 // Yönetim Paneli (Sadece Admin)

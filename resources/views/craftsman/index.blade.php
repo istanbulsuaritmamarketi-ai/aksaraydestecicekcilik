@@ -374,6 +374,33 @@
                                         <span>🚀 Kuryeye Ver (Dağıtıma Çıkar)</span>
                                     </button>
                                 </form>
+                            @elseif($order->status === \App\Enums\OrderStatus::OnDelivery)
+                                <div class="p-2 rounded-lg bg-teal-500/20 border border-teal-500/40 text-teal-300 text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+                                    <span>Kurye Dağıtımda</span>
+                                </div>
+
+                                <form action="{{ route('craftsman.deliver', $order) }}" method="POST">
+                                    @csrf
+                                    <button
+                                        type="submit"
+                                        onclick="return confirm('#{{ $order->order_number }} numaralı siparişin teslim edildiğini onaylıyor musunuz?')"
+                                        class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                                        <span>✓ Teslim Edildi (Siparişi Tamamla)</span>
+                                    </button>
+                                </form>
+
+                                <a
+                                    href="{{ $order->whatsapp_delivered_message_url }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="w-full h-9 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition border border-emerald-500/30"
+                                    title="Müşteriye teslim edildi mesajını WhatsApp üzerinden gönder"
+                                >
+                                    <span>📲 Müşteriye Teslim Bilgisi Gönder (WhatsApp)</span>
+                                </a>
                             @endif
 
                             {{-- A4 Fiş & Kart Bas Butonu (Decision 5: SADECE A4) --}}
