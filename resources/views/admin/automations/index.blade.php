@@ -21,6 +21,9 @@
             $initialTab = 'paytr';
         }
         $currentDriver = $settings['whatsapp_gateway_driver'] ?? 'manual';
+        if (! in_array($currentDriver, ['manual', 'ultramsg'], true)) {
+            $currentDriver = 'manual';
+        }
 
         $triggers = [
             [
@@ -290,20 +293,17 @@
                         <p class="text-xs text-[#59645b]">Otomatik mesaj göndermek için bir WhatsApp servis sağlayıcısı seçin veya ücretsiz tek tıkla <strong>Manuel (wa.me)</strong> modunu kullanın.</p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="whatsapp_gateway_driver" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">WhatsApp Sağlayıcı</label>
+                            <label for="whatsapp_gateway_driver" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">WhatsApp Gönderim Modu</label>
                             <select
                                 id="whatsapp_gateway_driver"
                                 name="whatsapp_gateway_driver"
                                 x-model="driver"
                                 class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm font-semibold text-[#18201a] focus:border-brand-600 focus:outline-none"
                             >
-                                <option value="manual">Manuel (Sadece wa.me Butonları — Ücretsiz)</option>
-                                <option value="ultramsg">UltraMsg (WhatsApp API — Kolay QR)</option>
-                                <option value="waha">WAHA (Kendi Sunucun / Docker)</option>
-                                <option value="generic_webhook">Özel Webhook (n8n / Zapier / Node Bot)</option>
-                                <option value="netgsm">Netgsm Kurumsal API</option>
+                                <option value="manual">Manuel (Tek Tıkla wa.me Butonları — Ücretsiz)</option>
+                                <option value="ultramsg">UltraMsg (Tam Otomatik WhatsApp API — QR Bağlantılı)</option>
                             </select>
                         </div>
 
@@ -317,67 +317,48 @@
                                 placeholder="905412158412"
                                 class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
                             >
-                            <p class="text-[11px] text-[#59645b] mt-1">Yeni sipariş uyarıları bu numaraya gider.</p>
+                            <p class="text-[11px] text-[#59645b] mt-1">Dükkân iletişim hattı ve otomatik yeni sipariş uyarısı numarası.</p>
                         </div>
+                    </div>
 
+                    <div x-show="driver === 'ultramsg'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="whatsapp_gateway_instance" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Instance ID / Session</label>
+                            <label for="whatsapp_gateway_instance" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">UltraMsg Instance ID</label>
                             <input
                                 type="text"
                                 id="whatsapp_gateway_instance"
                                 name="whatsapp_gateway_instance"
                                 value="{{ old('whatsapp_gateway_instance', $settings['whatsapp_gateway_instance'] ?? '') }}"
-                                placeholder="UltraMsg: instance123 / WAHA: default"
+                                placeholder="Örn: instance12345"
                                 class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
                             >
                         </div>
 
                         <div>
-                            <label for="whatsapp_gateway_token" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">API Token / Gizli Anahtar</label>
+                            <label for="whatsapp_gateway_token" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">UltraMsg API Token</label>
                             <input
                                 type="password"
                                 id="whatsapp_gateway_token"
                                 name="whatsapp_gateway_token"
                                 value="{{ old('whatsapp_gateway_token', $settings['whatsapp_gateway_token'] ?? '') }}"
-                                placeholder="Token / X-Api-Key"
+                                placeholder="UltraMsg Token"
                                 class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
                             >
                         </div>
                     </div>
 
-                    <div x-show="driver !== 'manual' && driver !== 'ultramsg'" x-cloak>
-                        <label for="whatsapp_gateway_url" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">API Endpoint / Webhook URL</label>
-                        <input
-                            type="url"
-                            id="whatsapp_gateway_url"
-                            name="whatsapp_gateway_url"
-                            value="{{ old('whatsapp_gateway_url', $settings['whatsapp_gateway_url'] ?? '') }}"
-                            placeholder="https://bot.siteniz.com veya https://n8n.siteniz.com/webhook/..."
-                            class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
-                        >
-                    </div>
-
                     {{-- Sağlayıcı Kurulum Notu --}}
                     <div class="p-3.5 rounded-xl bg-[#f7f9f6] border border-[#e5e9e4] text-xs text-[#3b463d]">
                         <template x-if="driver === 'manual'">
-                            <p><strong>Manuel Mod:</strong> Harici ücretli servis gerekmez. Usta KDS ve Sipariş Yönetimi ekranındaki <strong>WhatsApp ile Gönder</strong> butonlarına basıldığında hazır mesaj ve sipariş takip linki doğrudan WhatsApp Web/Uygulamanızda açılır.</p>
+                            <p><strong>Manuel Mod (Ücretsiz):</strong> Ek ücret veya harici hesap gerekmez. Usta KDS ve Sipariş Yönetimi ekranındaki <strong>WhatsApp ile Gönder</strong> butonlarına basıldığında hazır mesaj ve sipariş takip linki doğrudan WhatsApp Web/Uygulamanızda açılır.</p>
                         </template>
                         <template x-if="driver === 'ultramsg'">
-                            <p><strong>UltraMsg Kurulumu:</strong> ultramsg.com hesabınızdan telefonunuzla QR okutun; paneldeki <code>Instance ID</code> ve <code>Token</code> değerlerini yukarı girip kaydedin. Endpoint URL boş bırakılabilir.</p>
-                        </template>
-                        <template x-if="driver === 'waha'">
-                            <p><strong>WAHA (Docker) Kurulumu:</strong> Sunucunuzda çalışan WAHA adresini Endpoint URL alanına (örn. <code>https://waha.alanadiniz.com</code>), oturum adını Instance alanına (varsayılan <code>default</code>) ve varsa API Key değerini Token alanına girin.</p>
-                        </template>
-                        <template x-if="driver === 'generic_webhook'">
-                            <p><strong>Özel Webhook (n8n / Zapier / Bot):</strong> Sipariş olaylarında seçili Webhook URL adresine JSON POST (<code>event, phone, message, image_url, timestamp</code>) gönderilir. İsterseniz Authorization Bearer Token tanımlayabilirsiniz.</p>
-                        </template>
-                        <template x-if="driver === 'netgsm'">
-                            <p><strong>Netgsm Kurumsal API:</strong> Netgsm panelinizden aldığınız REST API Endpoint URL ve Bearer Token bilgilerini yukarıya girin.</p>
+                            <p><strong>UltraMsg Kurulumu:</strong> ultramsg.com hesabınızdan dükkân telefonunuzla QR kodu okutun; paneldeki <code>Instance ID</code> ve <code>Token</code> değerlerini yukarı girip kaydedin. Aşağıdaki işaretli olaylarda yazı ve atölye fotoğrafı müşteriye otomatik iletilir.</p>
                         </template>
                     </div>
 
                     {{-- Otomatik Gönderim Tetikleyicileri --}}
-                    <div class="pt-3 border-t border-[#e5e9e4]">
+                    <div x-show="driver === 'ultramsg'" x-cloak class="pt-3 border-t border-[#e5e9e4]">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-[#18201a] mb-3">Otomatik Mesaj Tetikleyicileri</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             @foreach($triggers as $trigger)

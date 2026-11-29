@@ -49,7 +49,11 @@ class AutomationController extends Controller
 
         foreach ($allowed as $key) {
             if ($request->has($key)) {
-                Setting::setValue($key, trim((string) $request->input($key)));
+                $value = trim((string) $request->input($key));
+                if ($key === 'whatsapp_gateway_driver' && ! in_array($value, ['manual', 'ultramsg'], true)) {
+                    $value = 'manual';
+                }
+                Setting::setValue($key, $value);
             }
         }
 
