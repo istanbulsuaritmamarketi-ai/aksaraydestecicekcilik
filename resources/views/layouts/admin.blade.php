@@ -123,7 +123,7 @@
 
                 <a href="{{ route('admin.automations.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.automations.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">
                     <svg class="w-4 h-4 shrink-0 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z"/></svg>
-                    <span>PayTR &amp; WhatsApp Otomasyon</span>
+                    <span>PayTR, WhatsApp &amp; SMS</span>
                 </a>
 
                 <a href="{{ route('admin.legal.index') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.legal.*') ? 'bg-brand-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white' }}">

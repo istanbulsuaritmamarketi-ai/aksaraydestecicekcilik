@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Ödeme & Otomasyon — Yönetim Paneli')
-@section('page_title', 'Ödeme & WhatsApp Otomasyon Merkezi')
+@section('title', 'Ödeme, WhatsApp & SMS — Yönetim Paneli')
+@section('page_title', 'Ödeme, WhatsApp & SMS Otomasyon Merkezi')
 
 @section('header_actions')
     <button
@@ -17,39 +17,43 @@
 @section('content')
     @php
         $initialTab = request()->query('tab', 'paytr');
-        if (! in_array($initialTab, ['paytr', 'whatsapp'], true)) {
+        if (! in_array($initialTab, ['paytr', 'whatsapp', 'sms'], true)) {
             $initialTab = 'paytr';
         }
         $currentDriver = $settings['whatsapp_gateway_driver'] ?? 'manual';
         if (! in_array($currentDriver, ['manual', 'ultramsg'], true)) {
             $currentDriver = 'manual';
         }
+        $currentSmsDriver = $settings['sms_driver'] ?? 'disabled';
+        if (! in_array($currentSmsDriver, ['disabled', 'netgsm'], true)) {
+            $currentSmsDriver = 'disabled';
+        }
 
-        $triggers = [
+        $eventMeta = [
             [
-                'name' => 'whatsapp_auto_send_order',
+                'suffix' => 'order',
                 'title' => 'Sipariş & PayTR Onayı (Müşteriye)',
                 'desc' => 'Sipariş oluşturulduğunda veya PayTR kart ödemesi onaylandığında müşteriye canlı takip linki gider.',
             ],
             [
-                'name' => 'whatsapp_auto_send_admin',
+                'suffix' => 'admin',
                 'title' => 'Yeni Sipariş Uyarısı (Dükkâna)',
-                'desc' => 'Yeni sipariş düştüğünde aşağıdaki Dükkân WhatsApp hattına sipariş özeti ve KDS linki gönderir.',
+                'desc' => 'Yeni sipariş düştüğünde tanımlı dükkân bildirim hattına sipariş özeti ve tutar bilgisi gönderilir.',
             ],
             [
-                'name' => 'whatsapp_auto_send_photo',
-                'title' => 'Canlı Atölye Fotoğrafı (Müşteriye)',
-                'desc' => 'Usta KDS veya Admin panelinden ürün fotoğrafı yüklendiğinde fotoğrafı müşteriye otomatik iletir.',
+                'suffix' => 'photo',
+                'title' => 'Canlı Atölye Fotoğrafı / Hazır Bildirimi',
+                'desc' => 'Atölyeden çiçeğin fotoğrafı yüklendiğinde müşteriye canlı fotoğraf ve takip bağlantısı iletilir.',
             ],
             [
-                'name' => 'whatsapp_auto_send_delivery',
+                'suffix' => 'delivery',
                 'title' => 'Kuryeye Verildi Bildirimi',
-                'desc' => 'Sipariş durumu "Kuryede / Yola Çıktı" yapıldığında müşteriye anlık kurye bildirimi gönderir.',
+                'desc' => 'Sipariş durumu "Kuryede / Yola Çıktı" yapıldığında müşteriye anlık yola çıkış bilgisi gönderilir.',
             ],
             [
-                'name' => 'whatsapp_auto_send_delivered',
+                'suffix' => 'delivered',
                 'title' => 'Teslim Edildi Teşekkür Mesajı',
-                'desc' => 'Sipariş "Teslim Edildi" olarak işaretlendiğinde müşteriye teşekkür ve teslim teyit mesajı atar.',
+                'desc' => 'Sipariş "Teslim Edildi" olarak işaretlendiğinde müşteriye teşekkür ve teslim teyidi iletilir.',
             ],
         ];
     @endphp
@@ -57,31 +61,30 @@
     <div
         x-data="{
             activeTab: @js($initialTab),
-            driver: @js(old('whatsapp_gateway_driver', $currentDriver))
+            driver: @js(old('whatsapp_gateway_driver', $currentDriver)),
+            smsDriver: @js(old('sms_driver', $currentSmsDriver))
         }"
         class="space-y-6 max-w-6xl"
     >
         {{-- Üst Durum & Sekme Seçici Kartlar --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <button
                 type="button"
                 @click="activeTab = 'paytr'"
                 :class="activeTab === 'paytr' ? 'border-brand-600 ring-2 ring-brand-600/15 bg-white shadow-xs' : 'border-[#e5e9e4] bg-white hover:border-brand-600/40'"
-                class="text-left rounded-xl border p-4 transition cursor-pointer flex items-start justify-between gap-4"
+                class="text-left rounded-xl border p-4 transition cursor-pointer flex items-start justify-between gap-3"
             >
                 <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-extrabold text-[#18201a]">PayTR Sanal POS &amp; Ödeme Kuralları</span>
-                    </div>
-                    <p class="text-xs text-[#59645b]">Kredi kartı API bilgileri, callback adresi, kapıda ödeme ve havale ayarları.</p>
+                    <span class="block text-sm font-extrabold text-[#18201a]">PayTR &amp; Ödeme Kuralları</span>
+                    <p class="text-xs text-[#59645b]">Kredi kartı API bilgileri, kapıda ödeme ve havale IBAN ayarları.</p>
                 </div>
                 <div class="shrink-0">
                     @if($paytrSimulated)
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Kurulum Bekliyor</span>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Kurulum Bekliyor</span>
                     @elseif($paytrTestMode)
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">PayTR Test Modu</span>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-50 text-sky-800 border border-sky-200">PayTR Test</span>
                     @else
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Canlı Aktif</span>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Canlı Aktif</span>
                     @endif
                 </div>
             </button>
@@ -90,22 +93,42 @@
                 type="button"
                 @click="activeTab = 'whatsapp'"
                 :class="activeTab === 'whatsapp' ? 'border-brand-600 ring-2 ring-brand-600/15 bg-white shadow-xs' : 'border-[#e5e9e4] bg-white hover:border-brand-600/40'"
-                class="text-left rounded-xl border p-4 transition cursor-pointer flex items-start justify-between gap-4"
+                class="text-left rounded-xl border p-4 transition cursor-pointer flex items-start justify-between gap-3"
             >
                 <div class="space-y-1">
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm font-extrabold text-[#18201a]">WhatsApp Otomasyon &amp; Mesaj Motoru</span>
-                    </div>
-                    <p class="text-xs text-[#59645b]">Sipariş onayı, atölye fotoğrafı, kurye ve teslimat mesajlarının otomatik gönderimi.</p>
+                    <span class="block text-sm font-extrabold text-[#18201a]">WhatsApp Otomasyonu</span>
+                    <p class="text-xs text-[#59645b]">Ücretsiz manuel wa.me butonları veya UltraMsg otomatik mesaj.</p>
                 </div>
                 <div class="shrink-0">
                     @if($currentDriver !== 'manual')
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            {{ strtoupper($currentDriver) }}
+                            ULTRAMSG
                         </span>
                     @else
-                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700 border border-gray-200">Manuel (wa.me)</span>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">Manuel (wa.me)</span>
+                    @endif
+                </div>
+            </button>
+
+            <button
+                type="button"
+                @click="activeTab = 'sms'"
+                :class="activeTab === 'sms' ? 'border-brand-600 ring-2 ring-brand-600/15 bg-white shadow-xs' : 'border-[#e5e9e4] bg-white hover:border-brand-600/40'"
+                class="text-left rounded-xl border p-4 transition cursor-pointer flex items-start justify-between gap-3"
+            >
+                <div class="space-y-1">
+                    <span class="block text-sm font-extrabold text-[#18201a]">SMS Otomasyonu (Netgsm)</span>
+                    <p class="text-xs text-[#59645b]">Operatör üzerinden QR gerektirmeyen tam otomatik SMS bilgilendirmesi.</p>
+                </div>
+                <div class="shrink-0">
+                    @if($smsEnabled)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            NETGSM AKTİF
+                        </span>
+                    @else
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">Pasif</span>
                     @endif
                 </div>
             </button>
@@ -116,6 +139,7 @@
             @csrf
             <input type="hidden" name="active_tab" :value="activeTab">
             <input type="hidden" name="whatsapp_section_submitted" value="1">
+            <input type="hidden" name="sms_section_submitted" value="1">
 
             {{-- ===================== SEKME 1: PAYTR & ÖDEME ===================== --}}
             <div x-show="activeTab === 'paytr'" class="space-y-6">
@@ -359,20 +383,124 @@
 
                     {{-- Otomatik Gönderim Tetikleyicileri --}}
                     <div x-show="driver === 'ultramsg'" x-cloak class="pt-3 border-t border-[#e5e9e4]">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#18201a] mb-3">Otomatik Mesaj Tetikleyicileri</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#18201a] mb-3">Otomatik WhatsApp Mesaj Tetikleyicileri</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            @foreach($triggers as $trigger)
+                            @foreach($eventMeta as $event)
+                                @php $waField = 'whatsapp_auto_send_' . $event['suffix']; @endphp
                                 <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-[#fafbfa] transition cursor-pointer">
                                     <input
                                         type="checkbox"
-                                        name="{{ $trigger['name'] }}"
+                                        name="{{ $waField }}"
                                         value="1"
-                                        @checked(($settings[$trigger['name']] ?? '0') === '1')
+                                        @checked(($settings[$waField] ?? '0') === '1')
                                         class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
                                     >
                                     <div>
-                                        <span class="block text-xs font-bold text-[#18201a]">{{ $trigger['title'] }}</span>
-                                        <span class="block text-[11px] text-[#59645b] mt-0.5 leading-snug">{{ $trigger['desc'] }}</span>
+                                        <span class="block text-xs font-bold text-[#18201a]">{{ $event['title'] }}</span>
+                                        <span class="block text-[11px] text-[#59645b] mt-0.5 leading-snug">{{ $event['desc'] }}</span>
+                                    </div>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ===================== SEKME 3: SMS OTOMASYONU (NETGSM) ===================== --}}
+            <div x-show="activeTab === 'sms'" x-cloak class="space-y-6">
+                <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-5">
+                    <div class="border-b border-[#e5e9e4] pb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-[#18201a]">Netgsm Kurumsal SMS API Ayarları</h2>
+                            <p class="text-xs text-[#59645b]">Netgsm kurumsal hesabınızdaki API alt kullanıcı bilgilerini ve onaylı gönderici başlığınızı girin.</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#f3f6f2] text-[#18201a] border border-[#e5e9e4]">QR Gerektirmez • REST v2 API</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="sms_driver" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">SMS Servis Durumu</label>
+                            <select
+                                id="sms_driver"
+                                name="sms_driver"
+                                x-model="smsDriver"
+                                class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm font-semibold text-[#18201a] focus:border-brand-600 focus:outline-none"
+                            >
+                                <option value="disabled">Kapalı (SMS Gönderilmez)</option>
+                                <option value="netgsm">Netgsm SMS Aktif</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="sms_netgsm_usercode" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Netgsm Kullanıcı Adı (Usercode)</label>
+                            <input
+                                type="text"
+                                id="sms_netgsm_usercode"
+                                name="sms_netgsm_usercode"
+                                value="{{ old('sms_netgsm_usercode', $settings['sms_netgsm_usercode'] ?? '') }}"
+                                placeholder="Örn: 850XXXXXXX"
+                                class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="sms_netgsm_password" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">API Şifresi</label>
+                            <input
+                                type="password"
+                                id="sms_netgsm_password"
+                                name="sms_netgsm_password"
+                                value="{{ old('sms_netgsm_password', $settings['sms_netgsm_password'] ?? '') }}"
+                                placeholder="Netgsm Alt Kullanıcı Şifresi"
+                                class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="sms_netgsm_header" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Gönderici Başlığı (Header)</label>
+                            <input
+                                type="text"
+                                id="sms_netgsm_header"
+                                name="sms_netgsm_header"
+                                value="{{ old('sms_netgsm_header', $settings['sms_netgsm_header'] ?? '') }}"
+                                placeholder="Örn: DESTECICEK"
+                                class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="sms_admin_phone" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Dükkân Uyarı SMS Numarası (Opsiyonel)</label>
+                            <input
+                                type="text"
+                                id="sms_admin_phone"
+                                name="sms_admin_phone"
+                                value="{{ old('sms_admin_phone', $settings['sms_admin_phone'] ?? '') }}"
+                                placeholder="Boş bırakırsanız Dükkân WhatsApp Hattı numarasına gider"
+                                class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                            >
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#f7f9f6] border border-[#e5e9e4] text-xs text-[#3b463d] flex items-center">
+                            <p><strong>İpucu:</strong> Netgsm panelinizde <em>Abone Bilgileri &rarr; API İşlemleri</em> altından API erişimini açmayı ve Cenuta sunucu IP adresinize yetki vermeyi unutmayın.</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-[#e5e9e4]">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-[#18201a] mb-3">Otomatik SMS Tetikleyicileri</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            @foreach($eventMeta as $event)
+                                @php $smsField = 'sms_auto_send_' . $event['suffix']; @endphp
+                                <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-[#fafbfa] transition cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        name="{{ $smsField }}"
+                                        value="1"
+                                        @checked(($settings[$smsField] ?? '0') === '1')
+                                        class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
+                                    >
+                                    <div>
+                                        <span class="block text-xs font-bold text-[#18201a]">{{ $event['title'] }}</span>
+                                        <span class="block text-[11px] text-[#59645b] mt-0.5 leading-snug">{{ $event['desc'] }}</span>
                                     </div>
                                 </label>
                             @endforeach
@@ -505,6 +633,93 @@
                 @else
                     <div class="p-6 text-center text-xs text-[#59645b]">
                         Henüz otomatik API gönderim kaydı oluşmadı (Manuel modda kayıt tutulmaz).
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- ===================== SMS CANLI TEST & LOGLAR ===================== --}}
+        <div x-show="activeTab === 'sms'" x-cloak class="space-y-6">
+            <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
+                <div class="border-b border-[#e5e9e4] pb-3">
+                    <h3 class="text-sm font-bold text-[#18201a]">Canlı Test SMS Gönder</h3>
+                    <p class="text-xs text-[#59645b]">Netgsm bilgilerinizi kaydedip kendi numaranıza test SMS göndererek kurulumun çalıştığını hemen doğrulayın.</p>
+                </div>
+
+                <form method="POST" action="{{ route('admin.automations.test_sms') }}" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                    @csrf
+                    <div>
+                        <label for="sms_test_phone" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1">Test Cep Numarası</label>
+                        <input
+                            type="text"
+                            id="sms_test_phone"
+                            name="sms_test_phone"
+                            value="{{ old('sms_test_phone', ($settings['sms_admin_phone'] ?? '') ?: ($settings['whatsapp_number'] ?? '')) }}"
+                            placeholder="05XX XXX XX XX"
+                            required
+                            class="w-full h-10 px-3 rounded-lg border border-[#e5e9e4] font-mono text-sm text-[#18201a]"
+                        >
+                    </div>
+                    <div>
+                        <label for="sms_test_message" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1">Test Mesajı (Opsiyonel)</label>
+                        <input
+                            type="text"
+                            id="sms_test_message"
+                            name="sms_test_message"
+                            placeholder="Boş bırakırsanız otomatik test SMS gider"
+                            class="w-full h-10 px-3 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
+                        >
+                    </div>
+                    <div>
+                        <button
+                            type="submit"
+                            class="w-full h-10 px-4 rounded-lg bg-[#18201a] hover:bg-brand-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                        >
+                            <span>Test SMS Gönder</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {{-- Son SMS Gönderim Logları --}}
+            <div class="bg-white rounded-xl border border-[#e5e9e4] overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-[#e5e9e4] flex items-center justify-between">
+                    <h3 class="text-sm font-bold text-[#18201a]">Son Netgsm SMS Gönderim Kayıtları</h3>
+                    <span class="text-xs text-[#59645b]">Son 10 SMS denemesi</span>
+                </div>
+
+                @if(count($smsRecentLogs) > 0)
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#f7f9f6] text-[#59645b] border-b border-[#e5e9e4]">
+                                <tr>
+                                    <th class="py-2.5 px-4">Tarih</th>
+                                    <th class="py-2.5 px-4">Numara</th>
+                                    <th class="py-2.5 px-4">Durum</th>
+                                    <th class="py-2.5 px-4">Servis Yanıtı</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#eef1ed]">
+                                @foreach($smsRecentLogs as $log)
+                                    <tr>
+                                        <td class="py-2.5 px-4 whitespace-nowrap text-[#59645b]">{{ $log['time'] ?? '' }}</td>
+                                        <td class="py-2.5 px-4 font-mono">{{ $log['phone'] ?? '' }}</td>
+                                        <td class="py-2.5 px-4">
+                                            @if(!empty($log['success']))
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Başarılı</span>
+                                            @else
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-brand-50 text-rose-brand-700 border border-rose-brand-200">Başarısız</span>
+                                            @endif
+                                        </td>
+                                        <td class="py-2.5 px-4 text-[#18201a]">{{ $log['message'] ?? '' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="p-6 text-center text-xs text-[#59645b]">
+                        Henüz SMS gönderim kaydı oluşmadı.
                     </div>
                 @endif
             </div>

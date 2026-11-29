@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\PayTRService;
+use App\Services\SmsService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,14 +17,18 @@ class AutomationController extends Controller
     {
         $settings = Setting::allCached();
         $recentLogs = WhatsAppService::recentLogs();
+        $smsRecentLogs = SmsService::recentLogs();
         $paytrSimulated = $paytr->isSimulatedMode();
         $paytrTestMode = $paytr->isTestMode();
+        $smsEnabled = SmsService::isEnabled();
 
         return view('admin.automations.index', compact(
             'settings',
             'recentLogs',
+            'smsRecentLogs',
             'paytrSimulated',
-            'paytrTestMode'
+            'paytrTestMode',
+            'smsEnabled'
         ));
     }
 
@@ -35,6 +40,11 @@ class AutomationController extends Controller
             'whatsapp_gateway_url',
             'whatsapp_gateway_instance',
             'whatsapp_gateway_token',
+            'sms_driver',
+            'sms_netgsm_usercode',
+            'sms_netgsm_password',
+            'sms_netgsm_header',
+            'sms_admin_phone',
             'paytr_mode',
             'paytr_merchant_id',
             'paytr_merchant_key',
@@ -53,23 +63,38 @@ class AutomationController extends Controller
                 if ($key === 'whatsapp_gateway_driver' && ! in_array($value, ['manual', 'ultramsg'], true)) {
                     $value = 'manual';
                 }
+                if ($key === 'sms_driver' && ! in_array($value, ['disabled', 'netgsm'], true)) {
+                    $value = 'disabled';
+                }
                 Setting::setValue($key, $value);
             }
         }
 
+        $checkboxSuffixes = ['order', 'admin', 'photo', 'delivery', 'delivered'];
+
         if ($request->has('whatsapp_section_submitted')) {
-            Setting::setValue('whatsapp_auto_send_order', $request->boolean('whatsapp_auto_send_order') ? '1' : '0');
-            Setting::setValue('whatsapp_auto_send_admin', $request->boolean('whatsapp_auto_send_admin') ? '1' : '0');
-            Setting::setValue('whatsapp_auto_send_photo', $request->boolean('whatsapp_auto_send_photo') ? '1' : '0');
-            Setting::setValue('whatsapp_auto_send_delivery', $request->boolean('whatsapp_auto_send_delivery') ? '1' : '0');
-            Setting::setValue('whatsapp_auto_send_delivered', $request->boolean('whatsapp_auto_send_delivered') ? '1' : '0');
+            foreach ($checkboxSuffixes as $suffix) {
+                Setting::setValue(
+                    "whatsapp_auto_send_{$suffix}",
+                    $request->boolean("whatsapp_auto_send_{$suffix}") ? '1' : '0'
+                );
+            }
+        }
+
+        if ($request->has('sms_section_submitted')) {
+            foreach ($checkboxSuffixes as $suffix) {
+                Setting::setValue(
+                    "sms_auto_send_{$suffix}",
+                    $request->boolean("sms_auto_send_{$suffix}") ? '1' : '0'
+                );
+            }
         }
 
         Setting::clearCache();
 
         return redirect()
             ->route('admin.automations.index', ['tab' => $request->input('active_tab', 'paytr')])
-            ->with('status', 'PayTR ve WhatsApp otomasyon ayarları kaydedildi.');
+            ->with('status', 'Ödeme, WhatsApp ve SMS otomasyon ayarları kaydedildi.');
     }
 
     public function testPaytr(Request $request, PayTRService $paytr): RedirectResponse
@@ -109,7 +134,7 @@ class AutomationController extends Controller
 
             return redirect()
                 ->route('admin.automations.index', ['tab' => 'whatsapp'])
-                ->with('status', 'Şu an Manuel (wa.me) modundasınız. Otomatik API göndermek için yukarıdan bir sağlayıcı seçip kaydedin.')
+                ->with('status', 'Şu an Manuel (wa.me) modundasınız. Otomatik API göndermek için yukarıdan UltraMsg seçip kaydedin.')
                 ->with('test_wa_url', $waUrl);
         }
 
@@ -124,5 +149,33 @@ class AutomationController extends Controller
         return redirect()
             ->route('admin.automations.index', ['tab' => 'whatsapp'])
             ->withErrors(['whatsapp_test' => 'Gönderilemedi (' . strtoupper($driver) . '): ' . ($result['message'] ?? 'Bilinmeyen hata')]);
+    }
+
+    public function testSms(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'sms_test_phone' => ['required', 'string', 'min:10', 'max:25'],
+            'sms_test_message' => ['nullable', 'string', 'max:320'],
+        ], [
+            'sms_test_phone.required' => 'Test SMS göndermek için telefon numarası yazınız.',
+        ]);
+
+        $siteName = Setting::getValue('site_name', 'Deste Cicekcilik');
+        $message = trim((string) ($validated['sms_test_message'] ?? ''));
+        if ($message === '') {
+            $message = "{$siteName}: Netgsm SMS otomasyon baglantisi basariyla test edildi.";
+        }
+
+        $result = SmsService::send($validated['sms_test_phone'], $message);
+
+        if ($result['success']) {
+            return redirect()
+                ->route('admin.automations.index', ['tab' => 'sms'])
+                ->with('status', 'Test SMS gönderildi! (' . SmsService::sanitizePhone10($validated['sms_test_phone']) . ' — ' . $result['message'] . ')');
+        }
+
+        return redirect()
+            ->route('admin.automations.index', ['tab' => 'sms'])
+            ->withErrors(['sms_test' => 'SMS gönderilemedi: ' . ($result['message'] ?? 'Bilinmeyen hata')]);
     }
 }

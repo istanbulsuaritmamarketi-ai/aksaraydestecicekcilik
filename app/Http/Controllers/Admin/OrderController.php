@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Services\ImageService;
+use App\Services\SmsService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -79,12 +80,14 @@ class OrderController extends Controller
             'payment_status' => ! empty($validated['payment_status']) ? PaymentStatus::tryFrom($validated['payment_status']) ?? $order->payment_status : $order->payment_status,
         ]);
 
-        // Otomatik WhatsApp Servisi bildirimleri
+        // Otomatik WhatsApp & SMS bildirimleri
         if ($previousStatus !== $newStatus) {
             if ($newStatus === OrderStatus::OnDelivery) {
                 WhatsAppService::dispatchOnDeliveryNotification($order);
+                SmsService::dispatchOnDeliveryNotification($order);
             } elseif ($newStatus === OrderStatus::Delivered) {
                 WhatsAppService::dispatchDeliveredNotification($order);
+                SmsService::dispatchDeliveredNotification($order);
             }
         }
 
@@ -109,8 +112,9 @@ class OrderController extends Controller
         }
         $order->update($updates);
 
-        // Otomatik WhatsApp Servisi aktifse müşteriye atölye canlı fotoğrafını gönder
+        // Otomatik WhatsApp & SMS aktifse müşteriye atölye canlı fotoğrafını / takip linkini gönder
         WhatsAppService::dispatchPhotoNotification($order);
+        SmsService::dispatchPhotoNotification($order);
 
         return back()->with('status', 'Hazırlanan çiçeğin fotoğrafı başarıyla yüklendi.');
     }

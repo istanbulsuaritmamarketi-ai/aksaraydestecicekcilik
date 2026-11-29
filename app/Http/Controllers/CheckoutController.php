@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\Setting;
 use App\Services\CartService;
 use App\Services\PayTRService;
+use App\Services\SmsService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -174,6 +175,7 @@ class CheckoutController extends Controller
         }
 
         WhatsAppService::dispatchOrderNotifications($order, false);
+        SmsService::dispatchOrderNotifications($order, false);
 
         return redirect()
             ->route('checkout.success', $order->order_number)
@@ -253,6 +255,7 @@ class CheckoutController extends Controller
 
                 if (! $wasPaid) {
                     WhatsAppService::dispatchOrderNotifications($order, true);
+                    SmsService::dispatchOrderNotifications($order, true);
                 }
             } else {
                 $order->update(['payment_status' => PaymentStatus::Failed]);

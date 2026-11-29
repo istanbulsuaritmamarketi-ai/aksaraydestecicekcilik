@@ -170,11 +170,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('prices', [BatchPriceController::class, 'store'])->name('prices.store');
         Route::post('prices/{snapshot}/rollback', [BatchPriceController::class, 'rollback'])->name('prices.rollback');
 
-        // Ayarlar, Sözleşmeler, Ödeme & WhatsApp Otomasyon
+        // Ayarlar, Sözleşmeler, Ödeme, WhatsApp & SMS Otomasyon
         Route::get('automations', [AutomationController::class, 'index'])->name('automations.index');
         Route::post('automations', [AutomationController::class, 'store'])->name('automations.store');
         Route::post('automations/test-paytr', [AutomationController::class, 'testPaytr'])->name('automations.test_paytr');
         Route::post('automations/test-whatsapp', [AutomationController::class, 'testWhatsApp'])->name('automations.test_whatsapp');
+        Route::post('automations/test-sms', [AutomationController::class, 'testSms'])->name('automations.test_sms');
         Route::get('legal', [AdminLegalController::class, 'index'])->name('legal.index');
         Route::post('legal', [AdminLegalController::class, 'store'])->name('legal.store');
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
