@@ -122,19 +122,19 @@ class Order extends Model
     public function getWhatsAppShareUrlAttribute(): string
     {
         $phone = preg_replace('/\D/', '', Setting::getValue('whatsapp_number', '905412158412'));
-        $msg = "🌸 *YENİ SİPARİŞ* - *#{$this->order_number}*\n"
+        $msg = "*YENİ SİPARİŞ* - *#{$this->order_number}*\n"
             . "--------------------------------\n"
-            . "👤 *Sipariş Veren:* {$this->customer_name} ({$this->customer_phone})\n"
-            . "🎁 *Alıcı:* {$this->recipient_name} ({$this->recipient_phone})\n"
-            . "📍 *Adres:* {$this->delivery_district} / {$this->delivery_city}\n"
+            . "*Sipariş Veren:* {$this->customer_name} ({$this->customer_phone})\n"
+            . "*Alıcı:* {$this->recipient_name} ({$this->recipient_phone})\n"
+            . "*Adres:* {$this->delivery_district} / {$this->delivery_city}\n"
             . "{$this->delivery_address}\n"
-            . "📅 *Tarih & Saat:* " . Carbon::parse($this->delivery_date)->format('d.m.Y') . " ({$this->delivery_time_slot})\n"
-            . "💌 *Kart Notu:* " . ($this->card_note ? "\"{$this->card_note}\"" : "Not eklenmedi") . "\n"
-            . "✍️ *Karttaki İsim:* {$this->display_sender_name}\n"
-            . "💳 *Ödeme:* {$this->payment_method->label()} (" . ($this->payment_status === PaymentStatus::Paid ? 'ÖDENDİ' : 'ÖDEME BEKLİYOR') . ")\n"
-            . "💰 *Toplam:* {$this->formatted_total}\n"
+            . "*Tarih & Saat:* " . Carbon::parse($this->delivery_date)->format('d.m.Y') . " ({$this->delivery_time_slot})\n"
+            . "*Kart Notu:* " . ($this->card_note ? "\"{$this->card_note}\"" : "Not eklenmedi") . "\n"
+            . "*Karttaki İsim:* {$this->display_sender_name}\n"
+            . "*Ödeme:* {$this->payment_method->label()} (" . ($this->payment_status === PaymentStatus::Paid ? 'ÖDENDİ' : 'ÖDEME BEKLİYOR') . ")\n"
+            . "*Toplam:* {$this->formatted_total}\n"
             . "--------------------------------\n"
-            . "Siparişimin hazırlık durumunu teyit etmenizi rica ederim 🌿";
+            . "Siparişimin hazırlık durumunu teyit etmenizi rica ederim.";
 
         return WhatsAppService::buildWaMeUrl($phone, $msg);
     }

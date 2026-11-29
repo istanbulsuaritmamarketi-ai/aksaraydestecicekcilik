@@ -58,14 +58,16 @@ class WhatsAppService
         $trackUrl = self::getTrackingUrl($order);
         $customer = trim((string) $order->customer_name) ?: 'Değerli Müşterimiz';
         $recipientClause = self::getRecipientClause($order);
+        $siteName = Setting::getValue('site_name', 'Deste Çiçekçilik');
+        $city = Setting::getValue('city', 'Aksaray');
 
-        return "🌸 Merhaba Sayın {$customer},\n\n"
-            . "Deste Çiçekçilik atölyemizde #{$order->order_number} numaralı siparişiniz özenle hazırlandı!\n\n"
-            . "📸 Çiçeğinizin canlı atölye fotoğrafını ve sipariş detaylarını incelemek için:\n"
-            . "👉 {$trackUrl}\n\n"
+        return "Merhaba Sayın {$customer},\n\n"
+            . "{$siteName} atölyemizde #{$order->order_number} numaralı siparişiniz özenle hazırlandı.\n\n"
+            . "Çiçeğinizin canlı atölye fotoğrafını ve sipariş detaylarını incelemek için:\n"
+            . "{$trackUrl}\n\n"
             . "Siparişiniz {$recipientClause} teslim edilmek üzere kuryemize teslim edilecektir.\n\n"
-            . "Bizi tercih ettiğiniz için teşekkür ederiz 🌿\n"
-            . "Deste Çiçekçilik — Aksaray";
+            . "Bizi tercih ettiğiniz için teşekkür ederiz.\n"
+            . "{$siteName} - {$city}";
     }
 
     /**
@@ -76,13 +78,15 @@ class WhatsAppService
         $trackUrl = self::getTrackingUrl($order);
         $customer = trim((string) $order->customer_name) ?: 'Değerli Müşterimiz';
         $recipientClause = self::getRecipientClause($order);
+        $siteName = Setting::getValue('site_name', 'Deste Çiçekçilik');
+        $city = Setting::getValue('city', 'Aksaray');
 
-        return "🛵 Merhaba Sayın {$customer},\n\n"
-            . "#{$order->order_number} numaralı siparişiniz kuryemiz tarafından teslim alınmış olup, {$recipientClause} yola çıkmıştır!\n\n"
-            . "📍 Canlı kurye ve sipariş takibi için:\n"
-            . "👉 {$trackUrl}\n\n"
+        return "Merhaba Sayın {$customer},\n\n"
+            . "#{$order->order_number} numaralı siparişiniz kuryemiz tarafından teslim alınmış olup, {$recipientClause} yola çıkmıştır.\n\n"
+            . "Canlı kurye ve sipariş takibi için:\n"
+            . "{$trackUrl}\n\n"
             . "Teslimat tamamlandığında tarafınıza yeniden bilgi verilecektir.\n"
-            . "Deste Çiçekçilik — Aksaray";
+            . "{$siteName} - {$city}";
     }
 
     /**
@@ -92,14 +96,16 @@ class WhatsAppService
     {
         $customer = trim((string) $order->customer_name) ?: 'Değerli Müşterimiz';
         $recipient = trim((string) $order->recipient_name);
+        $siteName = Setting::getValue('site_name', 'Deste Çiçekçilik');
+        $city = Setting::getValue('city', 'Aksaray');
         $recipientText = ($recipient !== '' && mb_strtolower($recipient) !== mb_strtolower($customer))
             ? "Sayın {$recipient} kişisine"
             : "adresinize";
 
-        return "💐 Merhaba Sayın {$customer},\n\n"
-            . "Müjde! #{$order->order_number} numaralı siparişiniz {$recipientText} başarıyla teslim edilmiştir. 🎉\n\n"
-            . "Sevdiklerinizin gününü güzelleştirebildiysek ne mutlu bize! ✨\n\n"
-            . "Deste Çiçekçilik Aksaray olarak bizi tercih ettiğiniz için teşekkür eder, keyifli günler dileriz 🌸";
+        return "Merhaba Sayın {$customer},\n\n"
+            . "#{$order->order_number} numaralı siparişiniz {$recipientText} başarıyla teslim edilmiştir.\n\n"
+            . "Sevdiklerinizin gününü güzelleştirebildiysek ne mutlu bize.\n\n"
+            . "{$siteName} ({$city}) olarak bizi tercih ettiğiniz için teşekkür eder, keyifli günler dileriz.";
     }
 
     /**
@@ -117,10 +123,10 @@ class WhatsAppService
             ? "Ödemeniz başarıyla onaylanmıştır. "
             : "";
 
-        return "🌿 Merhaba Sayın {$customer},\n\n"
+        return "Merhaba Sayın {$customer},\n\n"
             . "#{$order->order_number} numaralı çiçek siparişiniz başarıyla alınmıştır. {$paymentNote}Siparişiniz taze çiçeklerle hazırlanıp {$recipientClause} ulaştırılacaktır.\n\n"
-            . "Canlı sipariş takibi: 👉 {$trackUrl}\n\n"
-            . "{$siteName} — {$city}";
+            . "Canlı sipariş takibi: {$trackUrl}\n\n"
+            . "{$siteName} - {$city}";
     }
 
     /**
@@ -132,12 +138,12 @@ class WhatsAppService
         $date = $order->delivery_date ? $order->delivery_date->format('d.m.Y') : '-';
         $kdsUrl = route('craftsman.index');
 
-        return "🔔 *YENİ SİPARİŞ!* - *#{$order->order_number}*\n"
-            . "👤 Müşteri: {$order->customer_name} ({$order->customer_phone})\n"
-            . "🎁 Alıcı: {$order->recipient_name} ({$order->delivery_district})\n"
-            . "📅 Teslimat: {$date} | {$order->delivery_time_slot}\n"
-            . "💰 Tutar: {$order->formatted_total} ({$paymentStatusText})\n"
-            . "🖥️ Atölye KDS: {$kdsUrl}";
+        return "*YENİ SİPARİŞ* - *#{$order->order_number}*\n"
+            . "Müşteri: {$order->customer_name} ({$order->customer_phone})\n"
+            . "Alıcı: {$order->recipient_name} ({$order->delivery_district})\n"
+            . "Teslimat: {$date} | {$order->delivery_time_slot}\n"
+            . "Tutar: {$order->formatted_total} ({$paymentStatusText})\n"
+            . "Atölye KDS: {$kdsUrl}";
     }
 
     /**
