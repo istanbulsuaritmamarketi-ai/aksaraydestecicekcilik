@@ -19,6 +19,7 @@ class WorkshopController extends Controller
         $statusFilter = $request->input('status');
 
         $query = Order::with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
+            ->readyForWorkshop()
             ->whereNotIn('status', [OrderStatus::Delivered, OrderStatus::Cancelled]);
 
         if ($statusFilter && $enumStatus = OrderStatus::tryFrom($statusFilter)) {
@@ -31,14 +32,14 @@ class WorkshopController extends Controller
             ->get();
 
         // Sekme sayaçları
-        $allCount = Order::activeOrders()->count();
-        $pendingCount = Order::where('status', OrderStatus::Pending)->count();
-        $preparingCount = Order::where('status', OrderStatus::Preparing)->count();
-        $photoReviewCount = Order::where('status', OrderStatus::PhotoReview)->count();
-        $approvedCount = Order::where('status', OrderStatus::Approved)->count();
-        $onDeliveryCount = Order::where('status', OrderStatus::OnDelivery)->count();
+        $allCount = Order::activeOrders()->readyForWorkshop()->count();
+        $pendingCount = Order::readyForWorkshop()->where('status', OrderStatus::Pending)->count();
+        $preparingCount = Order::readyForWorkshop()->where('status', OrderStatus::Preparing)->count();
+        $photoReviewCount = Order::readyForWorkshop()->where('status', OrderStatus::PhotoReview)->count();
+        $approvedCount = Order::readyForWorkshop()->where('status', OrderStatus::Approved)->count();
+        $onDeliveryCount = Order::readyForWorkshop()->where('status', OrderStatus::OnDelivery)->count();
 
-        $latestId = Order::max('id') ?? 0;
+        $latestId = Order::readyForWorkshop()->max('id') ?? 0;
 
         return view('craftsman.index', compact(
             'orders',
@@ -61,6 +62,7 @@ class WorkshopController extends Controller
         $lastId = (int) $request->input('last_id', 0);
 
         $newOrders = Order::where('id', '>', $lastId)
+            ->readyForWorkshop()
             ->whereNotIn('status', [OrderStatus::Delivered, OrderStatus::Cancelled])
             ->latest('id')
             ->get();

@@ -208,4 +208,15 @@ class Order extends Model
     {
         return $query->whereNotIn('status', [OrderStatus::Delivered, OrderStatus::Cancelled]);
     }
+
+    /**
+     * Ödemesi tamamlanmamış veya başarısız olmuş PayTR kart siparişlerini atölye sırasından gizler.
+     */
+    public function scopeReadyForWorkshop(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->where('payment_method', '!=', PaymentMethod::PayTR)
+                ->orWhere('payment_status', PaymentStatus::Paid);
+        });
+    }
 }
