@@ -18,43 +18,49 @@
 
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="bg-white rounded-2xl border border-line p-6 sm:p-10 shadow-xs space-y-6 text-sm text-ink/90 leading-relaxed">
-        <section>
-            <h2 class="text-base font-bold text-ink mb-2">1. VERİ SORUMLUSU</h2>
-            <p>
-                6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, <strong>{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</strong> olarak, veri sorumlusu sıfatıyla kişisel verilerinizi mevzuata uygun şekilde işlemekte ve korumaktayız.
-            </p>
-        </section>
+        @if(!empty($siteSettings['legal_kvkk_content']))
+            <div class="prose prose-sm sm:prose-base max-w-none text-ink leading-relaxed space-y-4">
+                {!! \Illuminate\Support\Str::markdown($siteSettings['legal_kvkk_content'], ['html_input' => 'strip']) !!}
+            </div>
+        @else
+            <section>
+                <h2 class="text-base font-bold text-ink mb-2">1. VERİ SORUMLUSU</h2>
+                <p>
+                    6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, <strong>{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</strong> olarak, veri sorumlusu sıfatıyla kişisel verilerinizi mevzuata uygun şekilde işlemekte ve korumaktayız.
+                </p>
+            </section>
 
-        <section>
-            <h2 class="text-base font-bold text-ink mb-2">2. İŞLENEN KİŞİSEL VERİLER</h2>
-            <p>Sipariş ve üyelik süreçlerinde aşağıdaki verileriniz işlenmektedir:</p>
-            <ul class="list-disc pl-5 mt-2 space-y-1 text-xs text-muted">
-                <li><strong>Kimlik Bilgileri:</strong> Gönderen ad-soyadı, Alıcı ad-soyadı.</li>
-                <li><strong>İletişim Bilgileri:</strong> Telefon numarası, teslimat adresi, e-posta adresi.</li>
-                <li><strong>Sipariş ve Ödeme Bilgileri:</strong> Sipariş detayları, ödeme yöntemi, kart notu mesajı. (Kredi kartı bilgileri sistemimizde tutulmaz, doğrudan BDDK lisanslı PayTR güvencesiyle işlenir).</li>
-            </ul>
-        </section>
+            <section>
+                <h2 class="text-base font-bold text-ink mb-2">2. İŞLENEN KİŞİSEL VERİLER</h2>
+                <p>Sipariş ve üyelik süreçlerinde aşağıdaki verileriniz işlenmektedir:</p>
+                <ul class="list-disc pl-5 mt-2 space-y-1 text-xs text-muted">
+                    <li><strong>Kimlik Bilgileri:</strong> Gönderen ad-soyadı, Alıcı ad-soyadı.</li>
+                    <li><strong>İletişim Bilgileri:</strong> Telefon numarası, teslimat adresi, e-posta adresi.</li>
+                    <li><strong>Sipariş ve Ödeme Bilgileri:</strong> Sipariş detayları, ödeme yöntemi, kart notu mesajı. (Kredi kartı bilgileri sistemimizde tutulmaz, doğrudan BDDK lisanslı PayTR güvencesiyle işlenir).</li>
+                </ul>
+            </section>
 
-        <section>
-            <h2 class="text-base font-bold text-ink mb-2">3. KİŞİSEL VERİLERİN İŞLENME AMACI</h2>
-            <p class="text-xs text-muted leading-relaxed">
-                Toplanan kişisel verileriniz; siparişin atölyede hazırlanması, teslimat kuryesi tarafından alıcıya ulaştırılması, fotoğraf onayı ve sipariş bilgilendirme mesajlarının iletilmesi, yasal muhasebe ve faturalandırma yükümlülüklerinin yerine getirilmesi amacıyla işlenmektedir.
-            </p>
-        </section>
+            <section>
+                <h2 class="text-base font-bold text-ink mb-2">3. KİŞİSEL VERİLERİN İŞLENME AMACI</h2>
+                <p class="text-xs text-muted leading-relaxed">
+                    Toplanan kişisel verileriniz; siparişin atölyede hazırlanması, teslimat kuryesi tarafından alıcıya ulaştırılması, sipariş bilgilendirme mesajlarının iletilmesi, yasal muhasebe ve faturalandırma yükümlülüklerinin yerine getirilmesi amacıyla işlenmektedir.
+                </p>
+            </section>
 
-        <section>
-            <h2 class="text-base font-bold text-ink mb-2">4. VERİLERİN AKTARIMI VE SAKLANMASI</h2>
-            <p class="text-xs text-muted leading-relaxed">
-                Kişisel verileriniz hiçbir üçüncü tarafa ticari amaçla satılmaz veya devredilmez. Yalnızca teslimatın ifası için Aksaray içi kurye personeline ve yasal zorunluluk halinde yetkili kamu kurumlarına aktarılır.
-            </p>
-        </section>
+            <section>
+                <h2 class="text-base font-bold text-ink mb-2">4. VERİLERİN AKTARIMI VE SAKLANMASI</h2>
+                <p class="text-xs text-muted leading-relaxed">
+                    Kişisel verileriniz hiçbir üçüncü tarafa ticari amaçla satılmaz veya devredilmez. Yalnızca teslimatın ifası için kurye personeline ve yasal zorunluluk halinde yetkili kamu kurumlarına aktarılır.
+                </p>
+            </section>
 
-        <section>
-            <h2 class="text-base font-bold text-ink mb-2">5. HAKLARINIZ</h2>
-            <p class="text-xs text-muted leading-relaxed">
-                KVKK'nın 11. maddesi uyarınca dilediğiniz zaman verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme hakkına sahipsiniz. Başvurularınızı <strong>{{ $siteSettings['email'] ?? 'info@destecicekcilik.com' }}</strong> e-posta adresimize iletebilirsiniz.
-            </p>
-        </section>
+            <section>
+                <h2 class="text-base font-bold text-ink mb-2">5. HAKLARINIZ</h2>
+                <p class="text-xs text-muted leading-relaxed">
+                    KVKK'nın 11. maddesi uyarınca dilediğiniz zaman verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme hakkına sahipsiniz. Başvurularınızı <strong>{{ $siteSettings['email'] ?? 'info@destecicekcilik.com' }}</strong> e-posta adresimize iletebilirsiniz.
+                </p>
+            </section>
+        @endif
     </div>
 </div>
 @endsection

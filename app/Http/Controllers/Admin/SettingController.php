@@ -68,6 +68,10 @@ class SettingController extends Controller
             'whatsapp_gateway_url',
             'whatsapp_gateway_instance',
             'whatsapp_gateway_token',
+            'legal_distance_sales_content',
+            'legal_pre_information_content',
+            'legal_kvkk_content',
+            'legal_delivery_returns_content',
         ];
 
         foreach ($allowed as $key) {
