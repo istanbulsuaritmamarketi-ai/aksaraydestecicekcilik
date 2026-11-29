@@ -10,12 +10,30 @@
 
     --color-brand-50: #edf5ee;
     --color-brand-100: #d5e8d7;
+    --color-brand-200: #add1b2;
+    --color-brand-300: #86b98d;
+    --color-brand-400: #4c9354;
+    --color-brand-500: #1b6b22;
     --color-brand-600: #005008;
     --color-brand-700: #003b06;
+    --color-brand-800: #002b04;
     --color-brand-900: #0c1f10;
 
+    --color-leaf-50: #f4fae9;
+    --color-leaf-100: #e6f4cd;
     --color-leaf-500: #80c030;
+    --color-leaf-600: #659e20;
+    --color-leaf-700: #4d7c0f;
+
+    --color-rose-brand-50: #fdf2f2;
+    --color-rose-brand-100: #fce1e1;
+    --color-rose-brand-200: #f8baba;
     --color-rose-brand-600: #c02828;
+
+    --color-surface: #f7f9f6;
+    --color-ink: #18201a;
+    --color-muted: #59645b;
+    --color-line: #e5e9e4;
 }
 
 @layer base {
