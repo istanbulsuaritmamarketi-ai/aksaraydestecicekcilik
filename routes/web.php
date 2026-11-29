@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\CustomBouquetItemController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BatchPriceController;
@@ -159,11 +160,18 @@ Route::middleware(['auth', 'role:admin'])
 
         // Siparişler & A4 Baskı Motoru
         Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::delete('orders/bulk-destroy', [OrderController::class, 'bulkDestroy'])->name('orders.bulk_destroy');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::delete('orders/{order}', [OrderController::class, 'destroy'])->name('orders.destroy');
         Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::post('orders/{order}/proof', [OrderController::class, 'uploadProof'])->name('orders.proof');
         Route::get('orders/{order}/print-a4', [OrderController::class, 'printA4'])->name('orders.print_a4');
         Route::get('orders-bulk-print', [OrderController::class, 'bulkPrint'])->name('orders.bulk_print');
+
+        // Müşteriler & Üyeler
+        Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+        Route::patch('customers/{customer}/toggle', [AdminCustomerController::class, 'toggle'])->name('customers.toggle');
+        Route::delete('customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
 
         // Özel Gün Toplu Fiyatlandırma & Snapshot Rollback Motoru
         Route::get('prices', [BatchPriceController::class, 'index'])->name('prices.index');

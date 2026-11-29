@@ -12,6 +12,7 @@ use App\Services\SmsService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -159,5 +160,58 @@ class OrderController extends Controller
         $settings = Setting::all()->pluck('value', 'key')->toArray();
 
         return view('admin.orders.print_a4', compact('order', 'orders', 'isBulk', 'settings'));
+    }
+
+    public function destroy(Order $order): RedirectResponse
+    {
+        $orderNumber = $order->order_number;
+        $this->deleteOrderSafely($order);
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('status', "#{$orderNumber} numaralı sipariş kalıcı olarak silindi.");
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $rawIds = $request->input('order_ids', []);
+        $ids = is_string($rawIds) ? explode(',', $rawIds) : (array) $rawIds;
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+        if (empty($cleanIds)) {
+            return back()->withErrors(['orders' => 'Silinecek en az bir sipariş seçiniz.']);
+        }
+
+        $orders = Order::whereIn('id', $cleanIds)->get();
+        foreach ($orders as $order) {
+            $this->deleteOrderSafely($order);
+        }
+
+        return redirect()
+            ->route('admin.orders.index')
+            ->with('status', $orders->count() . ' adet sipariş kalıcı olarak silindi.');
+    }
+
+    private function deleteOrderSafely(Order $order): void
+    {
+        $proofPath = $order->proof_photo_path;
+
+        DB::transaction(function () use ($order) {
+            $order->digitalCard()?->delete();
+            $order->items()->delete();
+            $order->delete();
+        });
+
+        if ($proofPath) {
+            $basename = basename(ltrim($proofPath, '/'));
+            foreach ([
+                public_path("proofs/{$basename}"),
+                storage_path("app/public/proofs/{$basename}"),
+            ] as $file) {
+                if (is_file($file)) {
+                    @unlink($file);
+                }
+            }
+        }
     }
 }

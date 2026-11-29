@@ -493,8 +493,24 @@
 
         <div class="border-t border-white/10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-16 sm:pb-5 space-y-3">
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/60">
                     <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}. Tüm hakları saklıdır.</span>
+
+                    {{-- PayTR & Güvenli Ödeme Kart Rozetleri --}}
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-extrabold tracking-wider">
+                        <span class="px-2.5 py-1 rounded bg-white text-[#1A1F71] shadow-2xs">VISA</span>
+                        <span class="px-2.5 py-1 rounded bg-white text-[#EB001B] shadow-2xs inline-flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#EB001B] inline-block"></span>
+                            <span class="w-2 h-2 rounded-full bg-[#F79E1B] -ml-2 inline-block opacity-90"></span>
+                            <span class="text-[#18201a] ml-0.5">Mastercard</span>
+                        </span>
+                        <span class="px-2.5 py-1 rounded bg-white text-[#00A8B5] shadow-2xs">TROY</span>
+                        <span class="px-2.5 py-1 rounded bg-white/10 border border-white/20 text-white inline-flex items-center gap-1">
+                            <svg class="w-3 h-3 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 1.5a5.25 5.25 0 0 0-5.25 5.25v3a3 3 0 0 0-3 3v6.75a3 3 0 0 0 3 3h10.5a3 3 0 0 0 3-3v-6.75a3 3 0 0 0-3-3v-3c0-2.9-2.35-5.25-5.25-5.25Zm3.75 8.25v-3a3.75 3.75 0 1 0-7.5 0v3h7.5Z" clip-rule="evenodd"/></svg>
+                            <span>256-Bit SSL Güvenli Ödeme</span>
+                        </span>
+                    </div>
+
                     <div class="flex items-center gap-4">
                         @if(!empty($siteSettings['instagram_url']))
                             <a href="{{ $siteSettings['instagram_url'] }}" target="_blank" rel="noopener" class="hover:text-leaf-500 transition" title="Instagram">
