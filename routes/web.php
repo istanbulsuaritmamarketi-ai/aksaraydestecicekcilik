@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AutomationController;
 use App\Http\Controllers\Admin\BlogController as AdminBlogController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CustomBouquetItemController;
@@ -169,7 +170,11 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('prices', [BatchPriceController::class, 'store'])->name('prices.store');
         Route::post('prices/{snapshot}/rollback', [BatchPriceController::class, 'rollback'])->name('prices.rollback');
 
-        // Ayarlar, Sözleşmeler & Feature Flags
+        // Ayarlar, Sözleşmeler, Ödeme & WhatsApp Otomasyon
+        Route::get('automations', [AutomationController::class, 'index'])->name('automations.index');
+        Route::post('automations', [AutomationController::class, 'store'])->name('automations.store');
+        Route::post('automations/test-paytr', [AutomationController::class, 'testPaytr'])->name('automations.test_paytr');
+        Route::post('automations/test-whatsapp', [AutomationController::class, 'testWhatsApp'])->name('automations.test_whatsapp');
         Route::get('legal', [AdminLegalController::class, 'index'])->name('legal.index');
         Route::post('legal', [AdminLegalController::class, 'store'])->name('legal.store');
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');

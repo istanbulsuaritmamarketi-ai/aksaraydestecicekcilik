@@ -163,13 +163,13 @@ class CheckoutController extends Controller
 
         // PayTR Online Ödeme Yönlendirmesi
         if ($paymentMethod === PaymentMethod::PayTR) {
-            if ($paytr->isTestMode() && $paytr->getMerchantKey() === 'test_merchant_key') {
+            if ($paytr->isTestMode() && $paytr->isSimulatedMode()) {
                 $order->update(['payment_status' => PaymentStatus::Paid]);
                 WhatsAppService::dispatchOrderNotifications($order, true);
 
                 return redirect()
                     ->route('checkout.success', $order->order_number)
-                    ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Test Modu)');
+                    ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Simülasyon Modu)');
             }
 
             return redirect()->route('checkout.paytr.iframe', $order->order_number);
@@ -194,14 +194,19 @@ class CheckoutController extends Controller
 
         $tokenResult = $paytr->createPaymentToken($order, $request->ip());
 
-        if (! $tokenResult['success'] || empty($tokenResult['token'])) {
-            return redirect()->route('checkout.index')
-                ->withErrors(['payment_method' => $tokenResult['error'] ?? 'PayTR güvenli ödeme sayfası yüklenemedi. Lütfen bilgilerinizi kontrol ediniz.']);
+        if (! empty($tokenResult['simulated'])) {
+            $order->update(['payment_status' => PaymentStatus::Paid]);
+            WhatsAppService::dispatchOrderNotifications($order, true);
+
+            return redirect()
+                ->route('checkout.success', $order->order_number)
+                ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Simülasyon Modu)');
         }
 
         return view('storefront.checkout.paytr', [
             'order' => $order,
-            'token' => $tokenResult['token'],
+            'token' => $tokenResult['success'] ? ($tokenResult['token'] ?? null) : null,
+            'paytrError' => $tokenResult['success'] ? null : ($tokenResult['error'] ?? 'PayTR güvenli ödeme sayfası yüklenemedi. Lütfen bilgilerinizi kontrol ediniz.'),
         ]);
     }
 

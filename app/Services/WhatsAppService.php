@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -213,26 +214,21 @@ class WhatsAppService
         $instance = Setting::getValue('whatsapp_gateway_instance');
 
         try {
-            switch ($driver) {
-                case 'ultramsg':
-                    return self::sendViaUltraMsg($cleanPhone, $message, $imageUrl, $instance, $token);
+            $result = match ($driver) {
+                'ultramsg' => self::sendViaUltraMsg($cleanPhone, $message, $imageUrl, $instance, $token),
+                'waha' => self::sendViaWaha($cleanPhone, $message, $imageUrl, $apiUrl, $token, $instance),
+                'netgsm' => self::sendViaNetgsm($cleanPhone, $message, $apiUrl, $token),
+                'generic_webhook' => self::sendViaWebhook($cleanPhone, $message, $imageUrl, $apiUrl, $token, $instance),
+                default => [
+                    'success' => false,
+                    'status' => 'unknown_driver',
+                    'message' => "Bilinmeyen servis sağlayıcı: {$driver}",
+                ],
+            };
 
-                case 'waha':
-                    return self::sendViaWaha($cleanPhone, $message, $imageUrl, $apiUrl, $token);
+            self::recordSendLog($driver, $cleanPhone, $result);
 
-                case 'netgsm':
-                    return self::sendViaNetgsm($cleanPhone, $message, $apiUrl, $token);
-
-                case 'generic_webhook':
-                    return self::sendViaWebhook($cleanPhone, $message, $imageUrl, $apiUrl, $token);
-
-                default:
-                    return [
-                        'success' => false,
-                        'status' => 'unknown_driver',
-                        'message' => "Bilinmeyen servis sağlayıcı: {$driver}",
-                    ];
-            }
+            return $result;
         } catch (\Throwable $e) {
             Log::error('WhatsAppService otomatik gönderim hatası: ' . $e->getMessage(), [
                 'driver' => $driver,
@@ -240,12 +236,42 @@ class WhatsAppService
                 'exception' => $e,
             ]);
 
-            return [
+            $errorResult = [
                 'success' => false,
                 'status' => 'error',
                 'message' => 'Gönderim sırasında hata oluştu: ' . $e->getMessage(),
             ];
+            self::recordSendLog($driver, $cleanPhone, $errorResult);
+
+            return $errorResult;
         }
+    }
+
+    /**
+     * Son 10 otomatik WhatsApp gönderim sonucunu döndürür.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function recentLogs(): array
+    {
+        $logs = Cache::get('whatsapp_recent_logs', []);
+
+        return is_array($logs) ? $logs : [];
+    }
+
+    protected static function recordSendLog(string $driver, string $phone, array $result): void
+    {
+        $logs = self::recentLogs();
+        array_unshift($logs, [
+            'time' => now()->format('d.m.Y H:i:s'),
+            'driver' => $driver,
+            'phone' => $phone,
+            'success' => (bool) ($result['success'] ?? false),
+            'status' => (string) ($result['status'] ?? ''),
+            'message' => mb_strimwidth((string) ($result['message'] ?? ($result['success'] ? 'Mesaj başarıyla iletildi.' : '')), 0, 180, '...'),
+        ]);
+
+        Cache::put('whatsapp_recent_logs', array_slice($logs, 0, 10), now()->addDays(14));
     }
 
     /**
@@ -261,7 +287,6 @@ class WhatsAppService
         $token = trim($token);
 
         if ($imageUrl) {
-            // Görsel + Yazı gönder
             $endpoint = "https://api.ultramsg.com/{$instance}/messages/image";
             $response = Http::timeout(15)->asForm()->post($endpoint, [
                 'token' => $token,
@@ -270,7 +295,6 @@ class WhatsAppService
                 'caption' => $message,
             ]);
         } else {
-            // Metin mesajı gönder
             $endpoint = "https://api.ultramsg.com/{$instance}/messages/chat";
             $response = Http::timeout(15)->asForm()->post($endpoint, [
                 'token' => $token,
@@ -279,19 +303,28 @@ class WhatsAppService
             ]);
         }
 
-        if ($response->successful()) {
+        $json = $response->json();
+        $hasApiError = ! empty($json['error']) || (isset($json['sent']) && ($json['sent'] === 'false' || $json['sent'] === false));
+
+        if ($response->successful() && ! $hasApiError) {
             Log::info("UltraMsg ile WhatsApp mesajı gönderildi: {$phone}");
-            return ['success' => true, 'status' => 'sent', 'response' => $response->json()];
+
+            return ['success' => true, 'status' => 'sent', 'message' => 'UltraMsg üzerinden gönderildi.', 'response' => $json];
         }
 
-        Log::warning("UltraMsg gönderim başarısız: " . $response->body());
-        return ['success' => false, 'status' => 'api_error', 'message' => $response->body()];
+        $errorMsg = is_array($json) && ! empty($json['error'])
+            ? (is_string($json['error']) ? $json['error'] : json_encode($json['error'], JSON_UNESCAPED_UNICODE))
+            : $response->body();
+
+        Log::warning("UltraMsg gönderim başarısız: " . $errorMsg);
+
+        return ['success' => false, 'status' => 'api_error', 'message' => $errorMsg ?: 'UltraMsg API hatası.'];
     }
 
     /**
      * Waha (WhatsApp HTTP API - Self-hosted Docker) ile gönderim
      */
-    protected static function sendViaWaha(string $phone, string $message, ?string $imageUrl, ?string $apiUrl, ?string $token): array
+    protected static function sendViaWaha(string $phone, string $message, ?string $imageUrl, ?string $apiUrl, ?string $token, ?string $instance = null): array
     {
         if (! $apiUrl) {
             return ['success' => false, 'status' => 'missing_config', 'message' => 'Waha API URL adresi eksik.'];
@@ -299,6 +332,7 @@ class WhatsAppService
 
         $base = rtrim($apiUrl, '/');
         $chatId = $phone . '@c.us';
+        $session = trim((string) $instance) ?: 'default';
 
         $headers = [];
         if ($token) {
@@ -308,6 +342,7 @@ class WhatsAppService
         if ($imageUrl) {
             $endpoint = "{$base}/api/sendImage";
             $payload = [
+                'session' => $session,
                 'chatId' => $chatId,
                 'file' => ['url' => $imageUrl],
                 'caption' => $message,
@@ -315,6 +350,7 @@ class WhatsAppService
         } else {
             $endpoint = "{$base}/api/sendText";
             $payload = [
+                'session' => $session,
                 'chatId' => $chatId,
                 'text' => $message,
             ];
@@ -324,11 +360,13 @@ class WhatsAppService
 
         if ($response->successful()) {
             Log::info("Waha ile WhatsApp mesajı gönderildi: {$phone}");
-            return ['success' => true, 'status' => 'sent', 'response' => $response->json()];
+
+            return ['success' => true, 'status' => 'sent', 'message' => 'Waha üzerinden gönderildi.', 'response' => $response->json()];
         }
 
         Log::warning("Waha gönderim başarısız: " . $response->body());
-        return ['success' => false, 'status' => 'api_error', 'message' => $response->body()];
+
+        return ['success' => false, 'status' => 'api_error', 'message' => $response->body() ?: ('Waha HTTP ' . $response->status())];
     }
 
     /**
@@ -347,16 +385,16 @@ class WhatsAppService
         ]);
 
         if ($response->successful()) {
-            return ['success' => true, 'status' => 'sent', 'response' => $response->json()];
+            return ['success' => true, 'status' => 'sent', 'message' => 'Netgsm üzerinden gönderildi.', 'response' => $response->json()];
         }
 
-        return ['success' => false, 'status' => 'api_error', 'message' => $response->body()];
+        return ['success' => false, 'status' => 'api_error', 'message' => $response->body() ?: ('Netgsm HTTP ' . $response->status())];
     }
 
     /**
      * Generic Webhook (n8n, Zapier, Python/Node microservice)
      */
-    protected static function sendViaWebhook(string $phone, string $message, ?string $imageUrl, ?string $apiUrl, ?string $token): array
+    protected static function sendViaWebhook(string $phone, string $message, ?string $imageUrl, ?string $apiUrl, ?string $token, ?string $instance = null): array
     {
         if (! $apiUrl) {
             return ['success' => false, 'status' => 'missing_config', 'message' => 'Webhook URL adresi eksik.'];
@@ -372,14 +410,15 @@ class WhatsAppService
             'phone' => $phone,
             'message' => $message,
             'image_url' => $imageUrl,
+            'instance' => trim((string) $instance),
             'timestamp' => now()->toIso8601String(),
         ]);
 
         if ($response->successful()) {
-            return ['success' => true, 'status' => 'sent', 'response' => $response->body()];
+            return ['success' => true, 'status' => 'sent', 'message' => 'Webhook tetiklendi (HTTP ' . $response->status() . ').', 'response' => $response->body()];
         }
 
-        return ['success' => false, 'status' => 'webhook_error', 'message' => $response->body()];
+        return ['success' => false, 'status' => 'webhook_error', 'message' => $response->body() ?: ('Webhook HTTP ' . $response->status())];
     }
 
     /**
