@@ -412,7 +412,7 @@
                     class="h-12 w-auto object-contain"
                 >
                 <p class="text-xs text-white/75 leading-relaxed max-w-sm">
-                    {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }} güvencesiyle Aksaray'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı. Yola çıkmadan önce WhatsApp canlı çiçek fotoğrafı.
+                    {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} güvencesiyle {{ $siteSettings['city'] ?? 'Aksaray' }}'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı.
                 </p>
                 <div class="flex items-center gap-2 pt-1 flex-wrap">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
@@ -480,7 +480,7 @@
         <div class="border-t border-white/10">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-16 sm:pb-5 space-y-3">
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
-                    <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — {{ $siteSettings['site_owner'] ?? 'Yunus Kargın' }}. Tüm hakları saklıdır.</span>
+                    <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}. Tüm hakları saklıdır.</span>
                     <div class="flex items-center gap-4">
                         @if(!empty($siteSettings['instagram_url']))
                             <a href="{{ $siteSettings['instagram_url'] }}" target="_blank" rel="noopener" class="hover:text-leaf-500 transition" title="Instagram">

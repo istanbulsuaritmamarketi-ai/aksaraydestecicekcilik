@@ -76,7 +76,7 @@
             },
             get whatsappUrl() {
                 const base = 'https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}';
-                const msg = encodeURIComponent('Merhaba Yunus Usta, sitenizdeki \'' + '{{ addslashes($product->name) }}' + '\' (' + this.selectedVariantName + ' x' + this.quantity + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\nÜrün linki: ' + window.location.href);
+                const msg = encodeURIComponent('Merhaba, sitenizdeki \'' + '{{ addslashes($product->name) }}' + '\' (' + this.selectedVariantName + ' x' + this.quantity + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\nÜrün linki: ' + window.location.href);
                 return base + '?text=' + msg;
             }
         }"

@@ -21,7 +21,7 @@
         <section>
             <h2 class="text-base font-bold text-ink mb-2">MADDE 1 – TARAFLAR</h2>
             <div class="bg-surface p-4 rounded-xl border border-line space-y-1 text-xs">
-                <p><strong>SATICI:</strong> Deste Çiçekçilik (Yunus Kargın)</p>
+                <p><strong>SATICI:</strong> {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</p>
                 <p><strong>Adres:</strong> {{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray' }}</p>
                 <p><strong>Telefon:</strong> {{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</p>
                 <p><strong>E-posta:</strong> {{ $siteSettings['email'] ?? 'info@destecicekcilik.com' }}</p>

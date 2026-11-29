@@ -26,7 +26,7 @@
         <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted">
             <span class="inline-flex items-center gap-1.5 font-medium text-ink">
                 <svg class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
-                Yunus Kargın (Deste Çiçekçilik)
+                {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}
             </span>
             <span>•</span>
             <span>{{ $post->published_at ? $post->published_at->translatedFormat('d F Y') : '' }}</span>
@@ -64,13 +64,13 @@
     {{-- Yazar Kartı & Atölye Notu --}}
     <div class="mt-12 p-6 rounded-2xl bg-surface border border-line flex flex-col sm:flex-row items-center sm:items-start gap-4">
         <div class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0 shadow-xs">
-            YK
+            {{ mb_strtoupper(mb_substr($siteSettings['site_name'] ?? 'DÇ', 0, 2)) }}
         </div>
         <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-leaf-500">Çiçekçi Ustasından</span>
-            <h3 class="text-base font-bold text-ink">Yunus Kargın — Deste Çiçekçilik</h3>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-leaf-500">Atölye Notu</span>
+            <h3 class="text-base font-bold text-ink">{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</h3>
             <p class="text-xs text-muted mt-1 leading-relaxed">
-                Aksaray Taşpazar atölyemizde her gün en taze mezat çiçeklerini sevdikleriniz için özenle hazırlıyoruz. Çiçek bakımı veya özel siparişleriniz hakkında danışmak için doğrudan WhatsApp hattımızdan bize ulaşabilirsiniz.
+                Atölyemizde her gün en taze mezat çiçeklerini sevdikleriniz için özenle hazırlıyoruz. Çiçek bakımı veya özel siparişleriniz hakkında danışmak için doğrudan WhatsApp hattımızdan bize ulaşabilirsiniz.
             </p>
             <div class="mt-3">
                 <a
@@ -80,7 +80,7 @@
                     class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-800 transition"
                 >
                     <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
-                    Yunus Usta'ya WhatsApp'tan Danış
+                    WhatsApp'tan Danış
                 </a>
             </div>
         </div>
@@ -138,8 +138,8 @@
   "description": "{{ $post->summary }}",
   "image": "{{ $post->image_url ? asset($post->image_url) : asset('images/logo.png') }}",
   "author": {
-    "@type": "Person",
-    "name": "Yunus Kargın"
+    "@type": "Organization",
+    "name": "{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}"
   },
   "publisher": {
     "@type": "Organization",

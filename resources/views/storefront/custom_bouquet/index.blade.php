@@ -170,14 +170,14 @@
                                 <span class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-xl mx-auto">✂️</span>
                                 <h3 class="text-sm font-bold text-ink">Günlük Mezat Çiçek Stoğu Güncelleniyor</h3>
                                 <p class="text-xs text-muted max-w-md mx-auto">
-                                    Atölyemizde taze mezat çiçeklerimiz hazırlandıkça dal stokları buraya eklenecektir. Özel bir aranjman veya tasarım için hemen WhatsApp üzerinden Yunus Usta'ya danışabilirsiniz.
+                                    Atölyemizde taze mezat çiçeklerimiz hazırlandıkça dal stokları buraya eklenecektir. Özel bir aranjman veya tasarım için hemen WhatsApp üzerinden bize danışabilirsiniz.
                                 </p>
                                 <a
-                                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, özel buket tasarımı hakkında bilgi almak istiyorum.') }}"
+                                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, özel buket tasarımı hakkında bilgi almak istiyorum.') }}"
                                     target="_blank"
                                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-leaf-500 hover:bg-leaf-600 text-brand-950 font-bold text-xs transition shadow-xs"
                                 >
-                                    <span>WhatsApp'tan Ustaya Danış</span>
+                                    <span>WhatsApp'tan Danış</span>
                                 </a>
                             </div>
                         @endforelse

@@ -14,7 +14,7 @@
                     id="q"
                     name="q"
                     value="{{ request('q') }}"
-                    placeholder="Örn: DST-2026..., Yunus..."
+                    placeholder="Örn: DST-2026..., Ahmet..."
                     class="w-full h-10 px-3 rounded-lg border border-[#e5e9e4] text-xs text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
                 >
             </div>

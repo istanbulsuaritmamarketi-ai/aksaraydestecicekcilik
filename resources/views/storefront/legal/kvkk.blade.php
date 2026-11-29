@@ -21,7 +21,7 @@
         <section>
             <h2 class="text-base font-bold text-ink mb-2">1. VERİ SORUMLUSU</h2>
             <p>
-                6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, <strong>Deste Çiçekçilik — Yunus Kargın</strong> olarak, veri sorumlusu sıfatıyla kişisel verilerinizi mevzuata uygun şekilde işlemekte ve korumaktayız.
+                6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) uyarınca, <strong>{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</strong> olarak, veri sorumlusu sıfatıyla kişisel verilerinizi mevzuata uygun şekilde işlemekte ve korumaktayız.
             </p>
         </section>
 

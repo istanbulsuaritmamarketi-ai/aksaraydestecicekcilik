@@ -124,7 +124,7 @@
                         type="text"
                         id="site_owner"
                         name="site_owner"
-                        value="{{ old('site_owner', $settings['site_owner'] ?? 'Yunus Kargın') }}"
+                        value="{{ old('site_owner', $settings['site_owner'] ?? '') }}"
                         class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
                     >
                 </div>
@@ -462,7 +462,7 @@
                             type="text"
                             id="bank_account_holder"
                             name="bank_account_holder"
-                            value="{{ old('bank_account_holder', $settings['bank_account_holder'] ?? 'Yunus Kargın (Deste Çiçekçilik)') }}"
+                            value="{{ old('bank_account_holder', $settings['bank_account_holder'] ?? 'Deste Çiçekçilik') }}"
                             class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a]"
                         >
                     </div>

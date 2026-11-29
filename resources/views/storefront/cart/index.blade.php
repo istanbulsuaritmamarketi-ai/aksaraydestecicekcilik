@@ -202,7 +202,7 @@
                                             id="card_sender_name"
                                             name="sender_name"
                                             x-model="senderName"
-                                            placeholder="Örn: Yunus, Bir Dost..."
+                                            placeholder="Örn: Ahmet, Bir Dost..."
                                             class="w-full h-10 px-3 rounded-lg border border-line text-xs text-ink focus:border-brand-600 focus:ring-brand-600"
                                         >
                                     </div>

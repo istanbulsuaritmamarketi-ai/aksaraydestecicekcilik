@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', 'İletişim & Atölye Adresi — Deste Çiçekçilik Aksaray')
-@section('meta_description', 'Aksaray Deste Çiçekçilik iletişim bilgileri, Taşpazar atölye adresi, telefon ve WhatsApp sipariş hattı. Yunus Kargın.')
+@section('meta_description', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' iletişim bilgileri, atölye adresi, telefon ve WhatsApp sipariş hattı.')
 
 @section('content')
 <div class="bg-surface py-8 border-b border-line">
@@ -22,7 +22,7 @@
         <div class="space-y-4">
             <div class="bg-white rounded-2xl border border-line p-6 shadow-xs">
                 <span class="text-xs font-bold uppercase tracking-wider text-leaf-500">Atölye &amp; Mağaza</span>
-                <h3 class="text-base font-bold text-ink mt-1">Deste Çiçekçilik — Yunus Kargın</h3>
+                <h3 class="text-base font-bold text-ink mt-1">{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</h3>
                 <p class="text-xs text-muted mt-2 leading-relaxed">
                     {{ $siteSettings['address'] ?? 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray' }}
                 </p>
@@ -49,7 +49,7 @@
                     </a>
 
                     <a
-                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, Aksaray çiçek siparişi hakkında görüşmek istiyorum.') }}"
+                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, çiçek siparişi hakkında görüşmek istiyorum.') }}"
                         target="_blank"
                         rel="noopener"
                         class="flex items-center gap-3 p-3 rounded-xl bg-leaf-500/10 hover:bg-leaf-500/20 border border-leaf-500/30 transition group"

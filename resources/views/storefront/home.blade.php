@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
 @section('title', ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' — Aksaray Aynı Gün Taze Çiçek Siparişi')
-@section('meta_description', 'Aksaray içi aynı gün teslimatlı gül buketleri, vazo çiçekleri, orkide ve butik aranjmanlar. Deste Çiçekçilik Yunus Kargın güvencesiyle.')
+@section('meta_description', ($siteSettings['city'] ?? 'Aksaray') . ' içi aynı gün teslimatlı gül buketleri, vazo çiçekleri, orkide ve butik aranjmanlar. ' . ($siteSettings['site_name'] ?? 'Deste Çiçekçilik') . ' güvencesiyle.')
 
 @section('content')
     {{-- Hero Bölümü (Kampanya & Ustalık Vurgusu) --}}
@@ -39,7 +39,7 @@
                         </a>
 
                         <a
-                            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba Yunus Usta, Aksaray içi özel bir çiçek buketi yaptırmak istiyorum.') }}"
+                            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, özel bir çiçek buketi yaptırmak istiyorum.') }}"
                             target="_blank"
                             rel="noopener"
                             class="w-full sm:w-auto h-12 px-6 rounded-xl bg-white hover:bg-surface border border-line text-ink text-sm font-bold shadow-xs transition flex items-center justify-center gap-2.5"
@@ -246,7 +246,7 @@
                     </div>
                     <h3 class="font-bold text-sm text-brand-900">Usta Çiçekçi Garantisi</h3>
                     <p class="text-xs text-muted leading-relaxed">
-                        Yunus Kargın önderliğindeki çiçek ustalarımız, aracı firma komisyonu olmadan doğrudan yerel atölye kalitesi sunar.
+                        Deneyimli çiçek ustalarımız, aracı firma komisyonu olmadan doğrudan yerel atölye kalitesi sunar.
                     </p>
                 </div>
             </div>
@@ -256,12 +256,12 @@
     {{-- Ustadan Mesaj / Hikaye --}}
     <section class="py-14 sm:py-20 bg-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-            <span class="text-xs font-bold uppercase tracking-wider text-leaf-500">Deste Çiçekçilik Hikayesi</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-leaf-500">{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} Hikayesi</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-900">"Çiçek, Duygularınızın En Zarif Elçisidir."</h2>
             <p class="text-sm sm:text-base text-ink/75 leading-relaxed">
-                Aksaray'da açtığımız ilk günden bu yana amacımız sadece çiçek satmak değil, sevdiklerinizin kapısı çalındığında yüzlerinde beliren o eşsiz tebessümün bir parçası olmak. İthal ekvator güllerinden yerel orkidelere kadar her bir dalı özenle seçiyor, kendi ellerimizle hazırlıyoruz.
+                Açtığımız ilk günden bu yana amacımız sadece çiçek satmak değil, sevdiklerinizin kapısı çalındığında yüzlerinde beliren o eşsiz tebessümün bir parçası olmak. İthal ekvator güllerinden yerel orkidelere kadar her bir dalı özenle seçiyor, kendi ellerimizle hazırlıyoruz.
             </p>
-            <p class="text-xs font-bold text-brand-900 pt-2">— Yunus Kargın, Usta Çiçekçi</p>
+            <p class="text-xs font-bold text-brand-900 pt-2">— {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} Atölyesi</p>
         </div>
     </section>
 

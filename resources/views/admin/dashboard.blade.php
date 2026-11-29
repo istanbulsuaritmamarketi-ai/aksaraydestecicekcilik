@@ -14,7 +14,7 @@
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Aksaray Canlı Atölye Sistemi</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Hoş Geldiniz, Yunus Usta
+                Hoş Geldiniz, {{ auth()->user()->name ?? 'Yönetici' }}
             </h1>
             <p class="text-xs sm:text-sm text-white/70 max-w-xl">
                 Deste Çiçekçilik operasyon merkezindesiniz. Sipariş akışını, atölye hazırlıklarını, kurye dağıtımlarını ve mezat stoklarını buradan anlık olarak yönetebilirsiniz.

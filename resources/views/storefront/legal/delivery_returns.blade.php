@@ -56,7 +56,7 @@
         <section class="p-4 rounded-xl bg-brand-50 border border-brand-200">
             <h2 class="text-base font-bold text-brand-900 mb-2">4. %100 TAZELİK VE HASAR DEĞİŞİM GARANTİSİ</h2>
             <p class="text-xs text-brand-950/90 leading-relaxed">
-                Yunus Kargın güvencesiyle; teslim edilen çiçeğin tazeliğinden memnun kalmazsanız veya kurye taşımasında bir hasar meydana gelmişse, teslimattan sonraki <strong>2 saat içinde</strong> bize ulaştığınız takdirde derhal aynı gün yenisi hazırlanıp ücretsiz teslim edilir.
+                {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} güvencesiyle; teslim edilen çiçeğin tazeliğinden memnun kalmazsanız veya kurye taşımasında bir hasar meydana gelmişse, teslimattan sonraki <strong>2 saat içinde</strong> bize ulaştığınız takdirde derhal aynı gün yenisi hazırlanıp ücretsiz teslim edilir.
             </p>
         </section>
     </div>
