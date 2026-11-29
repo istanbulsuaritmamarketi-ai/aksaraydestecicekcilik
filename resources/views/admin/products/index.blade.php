@@ -70,20 +70,39 @@
 
     {{-- Ürün Tablosu --}}
     <div class="bg-white rounded-xl border border-[#e5e9e4] overflow-hidden">
-        <div class="p-4 border-b border-[#e5e9e4] flex items-center justify-between">
-            <h2 class="text-sm font-bold text-[#18201a]">
-                Ürün Listesi
-                @if($products->total() > 0)
-                    <span class="text-xs font-normal text-[#59645b]">({{ $products->total() }} ürün kayıtlı)</span>
-                @endif
-            </h2>
-            <span class="text-xs text-[#59645b]">Otomatik WebP resim optimizasyonu aktiftir</span>
+        <form id="reorder-form" method="POST" action="{{ route('admin.products.reorder') }}">
+            @csrf
+        </form>
+
+        <div class="p-4 border-b border-[#e5e9e4] flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-sm font-bold text-[#18201a]">
+                    Ürün Listesi
+                    @if($products->total() > 0)
+                        <span class="text-xs font-normal text-[#59645b]">({{ $products->total() }} ürün kayıtlı)</span>
+                    @endif
+                </h2>
+                <p class="text-[11px] text-[#59645b] mt-0.5">
+                    Ana sayfa ve tüm ürünlerdeki gösterim sırası küçükten büyüğe göre belirlenir (ilk 8 aktif ürün ana sayfada listelenir).
+                </p>
+            </div>
+            @if($products->count() > 0)
+                <button
+                    type="submit"
+                    form="reorder-form"
+                    class="h-9 px-4 rounded-lg bg-[#18201a] hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
+                >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h9.75M3 13.5h5.25m5.25-.75L17.25 9m0 0L21 12.75M17.25 9v12"/></svg>
+                    <span>Sıralamayı Kaydet</span>
+                </button>
+            @endif
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
                 <thead class="bg-[#f7f9f6] text-xs font-semibold text-[#59645b] border-b border-[#e5e9e4]">
                     <tr>
+                        <th class="py-3 px-4 w-20 text-center">Sıra</th>
                         <th class="py-3 px-4 w-14">Görsel</th>
                         <th class="py-3 px-4">Ürün Adı</th>
                         <th class="py-3 px-4">Kategori</th>
@@ -96,6 +115,18 @@
                 <tbody class="divide-y divide-[#eef1ed]">
                     @forelse($products as $product)
                         <tr class="hover:bg-[#fafbfa]">
+                            <td class="py-3 px-4 text-center">
+                                <input
+                                    type="number"
+                                    form="reorder-form"
+                                    name="orders[{{ $product->id }}]"
+                                    value="{{ old('orders.' . $product->id, $product->sort_order) }}"
+                                    min="0"
+                                    max="9999"
+                                    aria-label="{{ $product->name }} sıra numarası"
+                                    class="w-16 h-8 px-2 rounded-lg border border-[#d5dcd3] text-center text-xs font-mono font-semibold text-[#18201a] focus:border-brand-600 focus:outline-none"
+                                >
+                            </td>
                             <td class="py-3 px-4">
                                 <img
                                     src="{{ $product->primary_image_thumb ?: $product->image_url }}"
@@ -165,14 +196,14 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 px-4 text-center">
+                            <td colspan="8" class="py-12 px-4 text-center">
                                 <div class="max-w-md mx-auto space-y-3">
                                     <div class="w-12 h-12 mx-auto rounded-full bg-brand-50 flex items-center justify-center text-brand-600">
                                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                                     </div>
                                     <p class="font-bold text-[#18201a]">Henüz ürün kaydı bulunmuyor</p>
                                     <p class="text-xs text-[#59645b] leading-relaxed">
-                                        Gerçek çiçek buketi ve aranjman fotoğrafları, kullanıcının yüklediği katalog PDF'inden doğrudan <strong>Faz 8 (Katalog &amp; Canlı Ürün Aktarımı)</strong> aşamasında sisteme aktarılacaktır. İsterseniz şimdi manuel olarak ilk çiçeği ekleyebilirsiniz.
+                                        Henüz listelenecek çiçek veya aranjman bulunamadı. İsterseniz hemen yeni bir ürün ekleyebilirsiniz.
                                     </p>
                                     <a href="{{ route('admin.products.create') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
                                         <span>Yeni Çiçek Ekle</span>

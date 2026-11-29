@@ -193,9 +193,13 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                 <div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-brand-900">Tüm Çiçek &amp; Aranjmanlar</h2>
-                    <p class="text-xs sm:text-sm text-muted">Usta eliyle özenle hazırlanan taze çiçek koleksiyonumuz</p>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-brand-900">Öne Çıkan Çiçek &amp; Aranjmanlar</h2>
+                    <p class="text-xs sm:text-sm text-muted">Özenle hazırlanan taze çiçek koleksiyonumuz</p>
                 </div>
+                <a href="{{ route('catalog.all') }}" class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:text-brand-900 transition shrink-0">
+                    <span>Tüm Ürünleri Gör &amp; Ara</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                </a>
             </div>
 
             @if($featuredProducts->count() > 0)
@@ -203,6 +207,16 @@
                     @foreach($featuredProducts as $product)
                         <x-product-card :product="$product" />
                     @endforeach
+                </div>
+
+                <div class="mt-10 text-center">
+                    <a
+                        href="{{ route('catalog.all') }}"
+                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-xs transition"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>
+                        <span>Tüm Ürünleri İncele &amp; Çiçek Ara</span>
+                    </a>
                 </div>
             @else
                 <div class="p-12 text-center rounded-2xl border border-line bg-surface max-w-lg mx-auto space-y-3">

@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 
 // Vitrin & Katalog
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/tum-urunler', [CatalogController::class, 'all'])->name('catalog.all');
 Route::get('/kategori/{slug}', [CatalogController::class, 'category'])->name('catalog.category');
 Route::get('/cicek/{slug}', [CatalogController::class, 'product'])->name('catalog.product');
 Route::get('/ara', [CatalogController::class, 'search'])->name('catalog.search');
@@ -132,6 +133,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('categories', CategoryController::class);
 
         // Ürünler & Galeri
+        Route::post('products/reorder', [ProductController::class, 'reorder'])->name('products.reorder');
         Route::patch('products/{product}/toggle', [ProductController::class, 'toggle'])->name('products.toggle');
         Route::delete('product-images/{image}', [ProductController::class, 'deleteImage'])->name('product-images.destroy');
         Route::post('product-images/{image}/primary', [ProductController::class, 'setPrimaryImage'])->name('product-images.primary');

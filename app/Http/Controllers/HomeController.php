@@ -21,12 +21,12 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
-        // Öne Çıkan / En Çok Tercih Edilen Çiçekler
+        // Ana Sayfa Çiçekleri (Admin panelindeki Sıra / sort_order değerine göre sıralanır)
         $featuredProducts = Product::query()
             ->where('is_active', true)
             ->with(['images', 'category'])
-            ->orderByDesc('is_featured')
             ->orderBy('sort_order')
+            ->orderByDesc('is_featured')
             ->orderByDesc('id')
             ->take(8)
             ->get();

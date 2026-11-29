@@ -4,11 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    public function all(Request $request): View
+    {
+        return $this->renderCatalogListing($request, isSearchPage: false);
+    }
+
     public function category(Request $request, string $slug): View
     {
         $category = Category::where('slug', $slug)
@@ -20,14 +26,8 @@ class CatalogController extends Controller
             ->where('is_active', true)
             ->with(['images', 'category']);
 
-        $sort = $request->input('sirala', 'varsayilan');
-        match ($sort) {
-            'fiyat_artan' => $query->orderByRaw('COALESCE(campaign_price, base_price) ASC'),
-            'fiyat_azalan' => $query->orderByRaw('COALESCE(campaign_price, base_price) DESC'),
-            'indirimli' => $query->whereNotNull('campaign_price')->whereColumn('campaign_price', '<', 'base_price')->orderBy('sort_order'),
-            'en_yeniler' => $query->orderBy('id', 'desc'),
-            default => $query->orderBy('sort_order')->orderBy('id', 'desc'),
-        };
+        $sort = (string) $request->input('sirala', 'varsayilan');
+        $this->applySort($query, $sort);
 
         $products = $query->paginate(12)->withQueryString();
 
@@ -64,25 +64,64 @@ class CatalogController extends Controller
 
     public function search(Request $request): View
     {
+        return $this->renderCatalogListing($request, isSearchPage: true);
+    }
+
+    private function renderCatalogListing(Request $request, bool $isSearchPage): View
+    {
         $searchTerm = trim((string) $request->input('q', ''));
+        $selectedCategorySlug = trim((string) $request->input('kategori', ''));
+        $sort = (string) $request->input('sirala', 'varsayilan');
+
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->withCount(['products' => fn (Builder $q) => $q->where('is_active', true)])
+            ->orderBy('sort_order')
+            ->get();
+
+        $selectedCategory = $selectedCategorySlug !== ''
+            ? $categories->firstWhere('slug', $selectedCategorySlug)
+            : null;
 
         $query = Product::query()
             ->where('is_active', true)
             ->with(['images', 'category']);
 
+        if ($selectedCategory) {
+            $query->where('category_id', $selectedCategory->id);
+        }
+
         if ($searchTerm !== '') {
-            $query->where(function ($q) use ($searchTerm) {
+            $query->where(function (Builder $q) use ($searchTerm) {
                 $q->where('name', 'like', "%{$searchTerm}%")
                     ->orWhere('summary', 'like', "%{$searchTerm}%")
-                    ->orWhere('description', 'like', "%{$searchTerm}%");
+                    ->orWhere('description', 'like', "%{$searchTerm}%")
+                    ->orWhereHas('category', fn (Builder $cq) => $cq->where('name', 'like', "%{$searchTerm}%"));
             });
         }
 
-        $products = $query->orderBy('sort_order')->paginate(12)->withQueryString();
+        $this->applySort($query, $sort);
 
-        return view('storefront.catalog.search', [
+        $products = $query->paginate(16)->withQueryString();
+
+        return view('storefront.catalog.all', [
             'products' => $products,
+            'categories' => $categories,
+            'selectedCategory' => $selectedCategory,
             'searchTerm' => $searchTerm,
+            'sort' => $sort,
+            'isSearchPage' => $isSearchPage,
         ]);
+    }
+
+    private function applySort(Builder $query, string $sort): void
+    {
+        match ($sort) {
+            'fiyat_artan' => $query->orderByRaw('COALESCE(campaign_price, base_price) ASC'),
+            'fiyat_azalan' => $query->orderByRaw('COALESCE(campaign_price, base_price) DESC'),
+            'indirimli' => $query->whereNotNull('campaign_price')->whereColumn('campaign_price', '<', 'base_price')->orderBy('sort_order'),
+            'en_yeniler' => $query->orderBy('id', 'desc'),
+            default => $query->orderBy('sort_order')->orderByDesc('is_featured')->orderBy('id', 'desc'),
+        };
     }
 }

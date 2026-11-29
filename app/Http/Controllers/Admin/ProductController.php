@@ -294,6 +294,24 @@ class ProductController extends Controller
         return back()->with('status', 'Fotoğraf silindi.');
     }
 
+    public function reorder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'orders' => ['required', 'array'],
+            'orders.*' => ['required', 'integer', 'min:0', 'max:9999'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['orders'] as $productId => $sortOrder) {
+                Product::whereKey((int) $productId)->update([
+                    'sort_order' => (int) $sortOrder,
+                ]);
+            }
+        });
+
+        return back()->with('status', 'Ürün sıralaması kaydedildi.');
+    }
+
     public function setPrimaryImage(ProductImage $image): RedirectResponse
     {
         ProductImage::query()
