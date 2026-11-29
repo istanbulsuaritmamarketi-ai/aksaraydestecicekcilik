@@ -598,73 +598,16 @@
             </div>
         </div>
 
-        {{-- Sözleşmeler & Yasal Sayfa Metinleri --}}
-        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4" x-data="{ legalTab: 'kvkk' }">
-            <div class="border-b border-[#e5e9e4] pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h3 class="text-sm font-bold text-[#18201a]">Sözleşmeler &amp; Yasal Sayfa Metinleri</h3>
-                    <p class="text-xs text-[#59645b]">Boş bırakılan alanlarda yukarıdaki şirket bilgilerinizle otomatik oluşturulan hazır metin gösterilir. Kendi metninizi yazarsanız sitede doğrudan o metin yayınlanır.</p>
-                </div>
+        {{-- Sözleşmeler & Yasal Sayfa Metinleri Yönlendirmesi --}}
+        <div class="bg-[#fafbfa] rounded-xl border border-[#e5e9e4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <h3 class="text-sm font-bold text-[#18201a]">Sözleşmeler &amp; Yasal Sayfa Metinleri (KVKK, Mesafeli Satış)</h3>
+                <p class="text-xs text-[#59645b]">Canlı önizlemeli, hazır şablon destekli ve ayrıntılı düzenleme ekranı artık sol menüdeki <strong>Sözleşmeler &amp; Yasal</strong> sekmesinde yer almaktadır.</p>
             </div>
-
-            <div class="flex flex-wrap gap-2">
-                <button type="button" @click="legalTab = 'kvkk'" :class="legalTab === 'kvkk' ? 'bg-brand-600 text-white' : 'bg-surface text-ink hover:bg-brand-50 border border-line'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
-                    KVKK Aydınlatma Metni
-                </button>
-                <button type="button" @click="legalTab = 'distance'" :class="legalTab === 'distance' ? 'bg-brand-600 text-white' : 'bg-surface text-ink hover:bg-brand-50 border border-line'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
-                    Mesafeli Satış Sözleşmesi
-                </button>
-                <button type="button" @click="legalTab = 'pre'" :class="legalTab === 'pre' ? 'bg-brand-600 text-white' : 'bg-surface text-ink hover:bg-brand-50 border border-line'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
-                    Ön Bilgilendirme Formu
-                </button>
-                <button type="button" @click="legalTab = 'delivery'" :class="legalTab === 'delivery' ? 'bg-brand-600 text-white' : 'bg-surface text-ink hover:bg-brand-50 border border-line'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
-                    Teslimat &amp; İade Şartları
-                </button>
-            </div>
-
-            <div x-show="legalTab === 'kvkk'" class="space-y-1.5">
-                <label for="legal_kvkk_content" class="block text-xs font-semibold text-[#18201a]">KVKK Aydınlatma Metni (Özel Metin — Opsiyonel)</label>
-                <textarea
-                    id="legal_kvkk_content"
-                    name="legal_kvkk_content"
-                    rows="8"
-                    placeholder="Boş bırakırsanız sitedeki varsayılan KVKK Aydınlatma Metni gösterilir. İsterseniz buraya kendi metninizi yazabilirsiniz (# Başlık, **kalın** desteklenir)..."
-                    class="w-full p-3.5 rounded-lg border border-[#e5e9e4] text-xs font-mono leading-relaxed text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('legal_kvkk_content', $settings['legal_kvkk_content'] ?? '') }}</textarea>
-            </div>
-
-            <div x-show="legalTab === 'distance'" x-cloak class="space-y-1.5">
-                <label for="legal_distance_sales_content" class="block text-xs font-semibold text-[#18201a]">Mesafeli Satış Sözleşmesi (Özel Metin — Opsiyonel)</label>
-                <textarea
-                    id="legal_distance_sales_content"
-                    name="legal_distance_sales_content"
-                    rows="8"
-                    placeholder="Boş bırakırsanız yukarıdaki şirket bilgilerinizle otomatik hazırlanan Mesafeli Satış Sözleşmesi gösterilir..."
-                    class="w-full p-3.5 rounded-lg border border-[#e5e9e4] text-xs font-mono leading-relaxed text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('legal_distance_sales_content', $settings['legal_distance_sales_content'] ?? '') }}</textarea>
-            </div>
-
-            <div x-show="legalTab === 'pre'" x-cloak class="space-y-1.5">
-                <label for="legal_pre_information_content" class="block text-xs font-semibold text-[#18201a]">Ön Bilgilendirme Formu (Özel Metin — Opsiyonel)</label>
-                <textarea
-                    id="legal_pre_information_content"
-                    name="legal_pre_information_content"
-                    rows="8"
-                    placeholder="Boş bırakırsanız sitedeki varsayılan Ön Bilgilendirme Formu gösterilir..."
-                    class="w-full p-3.5 rounded-lg border border-[#e5e9e4] text-xs font-mono leading-relaxed text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('legal_pre_information_content', $settings['legal_pre_information_content'] ?? '') }}</textarea>
-            </div>
-
-            <div x-show="legalTab === 'delivery'" x-cloak class="space-y-1.5">
-                <label for="legal_delivery_returns_content" class="block text-xs font-semibold text-[#18201a]">Teslimat &amp; İade Şartları (Özel Metin — Opsiyonel)</label>
-                <textarea
-                    id="legal_delivery_returns_content"
-                    name="legal_delivery_returns_content"
-                    rows="8"
-                    placeholder="Boş bırakırsanız sitedeki varsayılan Teslimat ve İade Şartları gösterilir..."
-                    class="w-full p-3.5 rounded-lg border border-[#e5e9e4] text-xs font-mono leading-relaxed text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('legal_delivery_returns_content', $settings['legal_delivery_returns_content'] ?? '') }}</textarea>
-            </div>
+            <a href="{{ route('admin.legal.index') }}" class="h-9 px-4 rounded-lg bg-[#18201a] hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition">
+                <span>Sözleşmeler Sekmesine Git</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+            </a>
         </div>
 
         {{-- Duyuru Bandı, Harita & Sosyal Medya --}}

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\BatchPriceController;
 use App\Http\Controllers\Admin\DeliveryRegionController;
 use App\Http\Controllers\Admin\DeliveryTimeSlotController;
 use App\Http\Controllers\Admin\FeatureFlagController;
+use App\Http\Controllers\Admin\LegalController as AdminLegalController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -168,7 +169,9 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('prices', [BatchPriceController::class, 'store'])->name('prices.store');
         Route::post('prices/{snapshot}/rollback', [BatchPriceController::class, 'rollback'])->name('prices.rollback');
 
-        // Ayarlar & Feature Flags
+        // Ayarlar, Sözleşmeler & Feature Flags
+        Route::get('legal', [AdminLegalController::class, 'index'])->name('legal.index');
+        Route::post('legal', [AdminLegalController::class, 'store'])->name('legal.store');
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'store'])->name('settings.store');
         Route::get('feature-flags', [FeatureFlagController::class, 'index'])->name('feature-flags.index');

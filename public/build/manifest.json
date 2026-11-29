@@ -4,12 +4,12 @@
     "name": "module.esm"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-DKVy9oVy.css",
+    "file": "assets/admin-BCnGgfpZ.css",
     "src": "resources/css/admin.css",
     "isEntry": true
   },
   "resources/css/storefront.css": {
-    "file": "assets/storefront-8hPCtMnP.css",
+    "file": "assets/storefront-C-L08otS.css",
     "src": "resources/css/storefront.css",
     "isEntry": true
   },
