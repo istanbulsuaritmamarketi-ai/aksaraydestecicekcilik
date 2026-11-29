@@ -149,7 +149,13 @@ class WorkshopController extends Controller
             ]);
 
             // Otomatik WhatsApp Gateway aktifse teslimat bildirimini müşteriye gönder
-            WhatsAppService::dispatchDeliveredNotification($order);
+            $autoResult = WhatsAppService::dispatchDeliveredNotification($order);
+
+            if (! ($autoResult['success'] ?? false)) {
+                return back()
+                    ->with('status', "#{$order->order_number} başarıyla teslim edildi olarak tamamlandı.")
+                    ->with('whatsapp_delivered_url', $order->whatsapp_delivered_message_url);
+            }
         }
 
         return back()->with('status', "#{$order->order_number} başarıyla teslim edildi olarak tamamlandı.");

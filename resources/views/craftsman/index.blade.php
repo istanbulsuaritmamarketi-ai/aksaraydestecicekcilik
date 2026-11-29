@@ -163,12 +163,24 @@
 
     {{-- BİLDİRİM VE UYARI MESAJLARI --}}
     @if(session('status'))
-        <div class="mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex items-center justify-between shadow-lg">
+        <div class="mx-4 sm:mx-6 mt-4 p-3.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 shadow-lg">
             <div class="flex items-center gap-2">
                 <span>✓</span>
                 <span>{{ session('status') }}</span>
             </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-400 hover:text-white">✕</button>
+            <div class="flex items-center gap-2">
+                @if(session('whatsapp_delivered_url'))
+                    <a
+                        href="{{ session('whatsapp_delivered_url') }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="px-3 py-1 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold transition"
+                    >
+                        WhatsApp'tan Teslim Mesajı Gönder ↗
+                    </a>
+                @endif
+                <button type="button" onclick="this.closest('div.mx-4').remove()" class="text-emerald-400 hover:text-white px-1">✕</button>
+            </div>
         </div>
     @endif
 
@@ -312,26 +324,28 @@
                                         </a>
                                     </div>
 
-                                    {{-- Fotoğrafı Değiştirme / Yeniden Çekme Butonu --}}
-                                    <form action="{{ route('craftsman.proof', $order) }}" method="POST" enctype="multipart/form-data">
-                                        @csrf
-                                        <label class="w-full py-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-[11px] font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer border border-white/10">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                                            <span>Fotoğrafı Değiştir / Yenisini Çek</span>
-                                            <input type="file" name="proof_photo" accept="image/*" capture="environment" class="hidden" onchange="this.form.submit()">
-                                        </label>
-                                    </form>
+                                    @if($order->status !== \App\Enums\OrderStatus::OnDelivery)
+                                        {{-- Fotoğrafı Değiştirme / Yeniden Çekme Butonu --}}
+                                        <form action="{{ route('craftsman.proof', $order) }}" method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            <label class="w-full py-1.5 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-[11px] font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer border border-white/10">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                                                <span>Fotoğrafı Değiştir / Yenisini Çek</span>
+                                                <input type="file" name="proof_photo" accept="image/*" capture="environment" class="hidden" onchange="this.form.submit()">
+                                            </label>
+                                        </form>
 
-                                    <a
-                                        href="{{ $order->whatsapp_photo_message_url }}"
-                                        target="_blank"
-                                        rel="noopener"
-                                        class="w-full h-9 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
-                                        title="WhatsApp üzerinden müşteriye taze çiçek fotoğrafını ve sipariş takip linkini gönder"
-                                    >
-                                        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
-                                        <span>Müşteriye Canlı Fotoğrafı Gönder</span>
-                                    </a>
+                                        <a
+                                            href="{{ $order->whatsapp_photo_message_url }}"
+                                            target="_blank"
+                                            rel="noopener"
+                                            class="w-full h-9 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                                            title="WhatsApp üzerinden müşteriye taze çiçek fotoğrafını ve sipariş takip linkini gönder"
+                                        >
+                                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.087-.179.182-.077.357.101.174.449.741.964 1.2.662.59 1.221.773 1.394.86.173.087.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.144.39-.087s1.011.477 1.184.564.289.13.332.202c.043.073.043.419-.101.824z"/></svg>
+                                            <span>Müşteriye Canlı Fotoğrafı Gönder</span>
+                                        </a>
+                                    @endif
                                 </div>
                             @endif
                         </div>
@@ -375,11 +389,6 @@
                                     </button>
                                 </form>
                             @elseif($order->status === \App\Enums\OrderStatus::OnDelivery)
-                                <div class="p-2 rounded-lg bg-teal-500/20 border border-teal-500/40 text-teal-300 text-xs font-bold text-center flex items-center justify-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
-                                    <span>Kurye Dağıtımda</span>
-                                </div>
-
                                 <form action="{{ route('craftsman.deliver', $order) }}" method="POST">
                                     @csrf
                                     <button
@@ -388,19 +397,9 @@
                                         class="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
-                                        <span>✓ Teslim Edildi (Siparişi Tamamla)</span>
+                                        <span>Teslim Edildi (Siparişi Tamamla)</span>
                                     </button>
                                 </form>
-
-                                <a
-                                    href="{{ $order->whatsapp_delivered_message_url }}"
-                                    target="_blank"
-                                    rel="noopener"
-                                    class="w-full h-9 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition border border-emerald-500/30"
-                                    title="Müşteriye teslim edildi mesajını WhatsApp üzerinden gönder"
-                                >
-                                    <span>📲 Müşteriye Teslim Bilgisi Gönder (WhatsApp)</span>
-                                </a>
                             @endif
 
                             {{-- A4 Fiş & Kart Bas Butonu (Decision 5: SADECE A4) --}}
