@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\Setting;
 use App\Services\CartService;
 use App\Services\PayTRService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -164,6 +165,8 @@ class CheckoutController extends Controller
         if ($paymentMethod === PaymentMethod::PayTR) {
             if ($paytr->isTestMode() && $paytr->getMerchantKey() === 'test_merchant_key') {
                 $order->update(['payment_status' => PaymentStatus::Paid]);
+                WhatsAppService::dispatchOrderNotifications($order, true);
+
                 return redirect()
                     ->route('checkout.success', $order->order_number)
                     ->with('status', 'Siparişiniz başarıyla alındı! (PayTR Test Modu)');
@@ -171,6 +174,8 @@ class CheckoutController extends Controller
 
             return redirect()->route('checkout.paytr.iframe', $order->order_number);
         }
+
+        WhatsAppService::dispatchOrderNotifications($order, false);
 
         return redirect()
             ->route('checkout.success', $order->order_number)
@@ -232,13 +237,21 @@ class CheckoutController extends Controller
             return response('FAIL', 400);
         }
 
-        $orderNumber = $request->input('merchant_oid');
+        $merchantOid = (string) $request->input('merchant_oid');
         $status = $request->input('status');
 
-        $order = Order::where('order_number', $orderNumber)->first();
+        $order = Order::where('order_number', $merchantOid)
+            ->orWhereRaw("REPLACE(order_number, '-', '') = ?", [$merchantOid])
+            ->first();
+
         if ($order) {
             if ($status === 'success') {
+                $wasPaid = $order->payment_status === PaymentStatus::Paid;
                 $order->update(['payment_status' => PaymentStatus::Paid]);
+
+                if (! $wasPaid) {
+                    WhatsAppService::dispatchOrderNotifications($order, true);
+                }
             } else {
                 $order->update(['payment_status' => PaymentStatus::Failed]);
             }

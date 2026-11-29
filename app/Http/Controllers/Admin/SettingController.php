@@ -78,6 +78,8 @@ class SettingController extends Controller
 
         // WhatsApp Otomatik Gönderim Tetikleyicileri (Checkbox'lar)
         if ($request->has('whatsapp_gateway_driver')) {
+            Setting::setValue('whatsapp_auto_send_order', $request->has('whatsapp_auto_send_order') ? '1' : '0');
+            Setting::setValue('whatsapp_auto_send_admin', $request->has('whatsapp_auto_send_admin') ? '1' : '0');
             Setting::setValue('whatsapp_auto_send_photo', $request->has('whatsapp_auto_send_photo') ? '1' : '0');
             Setting::setValue('whatsapp_auto_send_delivery', $request->has('whatsapp_auto_send_delivery') ? '1' : '0');
             Setting::setValue('whatsapp_auto_send_delivered', $request->has('whatsapp_auto_send_delivered') ? '1' : '0');

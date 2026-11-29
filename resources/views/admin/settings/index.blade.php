@@ -307,7 +307,35 @@
             {{-- Otomatik Gönderim Tetikleyicileri --}}
             <div class="border-t border-[#e5e9e4] pt-4">
                 <h4 class="text-xs font-bold text-[#18201a] uppercase tracking-wider mb-2">Otomatik Gönderim Olayları (Tetikleyiciler)</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-surface transition cursor-pointer">
+                        <input
+                            type="checkbox"
+                            name="whatsapp_auto_send_order"
+                            value="1"
+                            {{ ($settings['whatsapp_auto_send_order'] ?? '0') === '1' ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
+                        >
+                        <div>
+                            <span class="block text-xs font-bold text-[#18201a]">🧾 Sipariş &amp; PayTR Onayı (Müşteriye)</span>
+                            <span class="block text-[11px] text-[#59645b] mt-0.5">Sipariş alındığında veya PayTR ödemesi onaylandığında müşteriye teyit linki atar.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-surface transition cursor-pointer">
+                        <input
+                            type="checkbox"
+                            name="whatsapp_auto_send_admin"
+                            value="1"
+                            {{ ($settings['whatsapp_auto_send_admin'] ?? '0') === '1' ? 'checked' : '' }}
+                            class="mt-0.5 rounded border-[#c2cbbe] text-brand-600 focus:ring-brand-500"
+                        >
+                        <div>
+                            <span class="block text-xs font-bold text-[#18201a]">🔔 Yeni Sipariş Uyarısı (Dükkâna)</span>
+                            <span class="block text-[11px] text-[#59645b] mt-0.5">Yeni sipariş/ödeme düştüğünde yukarıdaki dükkân WhatsApp hattına bildirim atar.</span>
+                        </div>
+                    </label>
+
                     <label class="flex items-start gap-2.5 p-3 rounded-lg border border-[#e5e9e4] hover:bg-surface transition cursor-pointer">
                         <input
                             type="checkbox"

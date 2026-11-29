@@ -103,18 +103,41 @@ class WhatsAppService
     }
 
     /**
-     * 4. ŞABLON: Sipariş Alındı / Teyit Bildirimi
+     * 4. ŞABLON: Sipariş Alındı / PayTR Ödeme Teyit Bildirimi (Müşteriye)
      */
-    public static function formatOrderCreatedMessage(Order $order): string
+    public static function formatOrderCreatedMessage(Order $order, bool $paidViaCard = false): string
     {
         $trackUrl = self::getTrackingUrl($order);
         $customer = trim((string) $order->customer_name) ?: 'Değerli Müşterimiz';
         $recipientClause = self::getRecipientClause($order);
+        $siteName = Setting::getValue('site_name', 'Deste Çiçekçilik');
+        $city = Setting::getValue('city', 'Aksaray');
+
+        $paymentNote = $paidViaCard
+            ? "Ödemeniz başarıyla onaylanmıştır. "
+            : "";
 
         return "🌿 Merhaba Sayın {$customer},\n\n"
-            . "#{$order->order_number} numaralı çiçek siparişiniz başarıyla alınmıştır. Siparişiniz taze çiçeklerle hazırlanıp {$recipientClause} ulaştırılacaktır.\n\n"
+            . "#{$order->order_number} numaralı çiçek siparişiniz başarıyla alınmıştır. {$paymentNote}Siparişiniz taze çiçeklerle hazırlanıp {$recipientClause} ulaştırılacaktır.\n\n"
             . "Canlı sipariş takibi: 👉 {$trackUrl}\n\n"
-            . "Deste Çiçekçilik — Aksaray";
+            . "{$siteName} — {$city}";
+    }
+
+    /**
+     * 5. ŞABLON: Yeni Sipariş Geldi Bildirimi (Dükkân / Usta Hattına)
+     */
+    public static function formatAdminNewOrderMessage(Order $order): string
+    {
+        $paymentStatusText = $order->payment_status?->value === 'paid' ? 'ÖDENDİ (Kart)' : ($order->payment_method?->label() ?? 'Bekliyor');
+        $date = $order->delivery_date ? $order->delivery_date->format('d.m.Y') : '-';
+        $kdsUrl = route('craftsman.index');
+
+        return "🔔 *YENİ SİPARİŞ!* - *#{$order->order_number}*\n"
+            . "👤 Müşteri: {$order->customer_name} ({$order->customer_phone})\n"
+            . "🎁 Alıcı: {$order->recipient_name} ({$order->delivery_district})\n"
+            . "📅 Teslimat: {$date} | {$order->delivery_time_slot}\n"
+            . "💰 Tutar: {$order->formatted_total} ({$paymentStatusText})\n"
+            . "🖥️ Atölye KDS: {$kdsUrl}";
     }
 
     /**
@@ -356,6 +379,26 @@ class WhatsAppService
     /**
      * Otomatik Olay Gönderimleri (Ayar kontrolleri ile)
      */
+    public static function dispatchOrderNotifications(Order $order, bool $paidViaCard = false): array
+    {
+        $results = [];
+
+        if (Setting::getValue('whatsapp_auto_send_order', '0') === '1') {
+            $msg = self::formatOrderCreatedMessage($order, $paidViaCard);
+            $results['customer'] = self::sendAutomated($order->customer_phone, $msg);
+        }
+
+        if (Setting::getValue('whatsapp_auto_send_admin', '0') === '1') {
+            $shopPhone = Setting::getValue('whatsapp_number', '');
+            if ($shopPhone !== '') {
+                $adminMsg = self::formatAdminNewOrderMessage($order);
+                $results['admin'] = self::sendAutomated($shopPhone, $adminMsg);
+            }
+        }
+
+        return $results;
+    }
+
     public static function dispatchPhotoNotification(Order $order): array
     {
         $auto = (Setting::getValue('whatsapp_auto_send_photo', '0') === '1');

@@ -39,7 +39,7 @@ class PayTRService
         $merchantKey = $this->getMerchantKey();
         $merchantSalt = $this->getMerchantSalt();
 
-        $merchantOid = $order->order_number;
+        $merchantOid = str_replace('-', '', $order->order_number);
         $email = $order->customer_email ?: 'musteri@destecicekcilik.com';
         $paymentAmount = (int) round($order->total_amount * 100); // Kuruş cinsinden
 
