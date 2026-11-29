@@ -203,45 +203,26 @@
 
                     @if($currentOrder)
                         <!-- ====================================================== -->
-                        <!-- SOL BÖLME: MÜŞTERİ KART NOTU (85mm x 74.25mm)          -->
+                        <!-- SOL BÖLME: SADE MÜŞTERİ KART NOTU (85mm x 74.25mm)     -->
                         <!-- ====================================================== -->
-                        <div class="slip-left relative flex flex-col justify-between p-3.5 bg-white"
+                        <div class="slip-left relative flex flex-col items-center justify-center p-5 bg-white text-center"
                              :class="showGuides ? 'border-r border-dashed border-slate-300' : ''">
-                            
-                            <!-- Kart Üst Başlık & Logo -->
-                            <div class="flex items-center justify-between pb-1 border-b border-emerald-100">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs">🌸</span>
-                                    <span class="font-black text-[11px] uppercase tracking-tight text-slate-900 font-sans">
-                                        {{ $siteTitle }}
-                                    </span>
+                            @if($currentOrder->card_note)
+                                <div class="space-y-2.5 max-w-full">
+                                    <p class="font-serif text-slate-900 text-[11.5px] leading-relaxed whitespace-pre-line">
+                                        {{ $currentOrder->card_note }}
+                                    </p>
+                                    @if(!$currentOrder->is_anonymous && ($currentOrder->card_sender_name || $currentOrder->customer_name))
+                                        <p class="font-serif text-slate-800 text-[10.5px] font-semibold pt-1">
+                                            {{ $currentOrder->card_sender_name ?: $currentOrder->customer_name }}
+                                        </p>
+                                    @endif
                                 </div>
-                                <span class="text-[8px] font-mono text-slate-400">#{{ $currentOrder->order_number }}</span>
-                            </div>
-
-                            <!-- Müşteri Kart Notu (Zarf İçine Konulacak Özel Yazı) -->
-                            <div class="my-auto py-1 px-1">
-                                @if($currentOrder->card_note)
-                                    <p class="font-serif italic text-slate-800 text-[10.5px] leading-snug line-clamp-3">
-                                        “{{ $currentOrder->card_note }}”
-                                    </p>
-                                @else
-                                    <p class="font-serif italic text-slate-400 text-[9px] text-center">
-                                        (Müşteri kart notu eklemedi)
-                                    </p>
-                                @endif
-                            </div>
-
-                            <!-- İmza / Gönderici & Zarf İbaresi -->
-                            <div class="pt-1 border-t border-emerald-100 flex items-end justify-between text-[8.5px]">
-                                <span class="text-slate-400 font-sans uppercase tracking-wider text-[7.5px]">Zarf İçi Kart</span>
-                                <span class="font-serif font-black text-emerald-800 text-[9.5px]">
-                                    {{ $currentOrder->display_sender_name }}
-                                </span>
-                            </div>
-
-                            <!-- Alt Çiçek Yaprağı Pastel Filigranı -->
-                            <div class="absolute bottom-0 left-0 right-0 h-1.5 opacity-40 pointer-events-none bg-gradient-to-r from-emerald-400 via-leaf-300 to-teal-400"></div>
+                            @else
+                                <p class="no-print text-slate-400 text-[10px] italic">
+                                    (Müşteri kart notu eklemedi)
+                                </p>
+                            @endif
                         </div>
 
                         <!-- ====================================================== -->
