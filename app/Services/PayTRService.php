@@ -17,17 +17,17 @@ class PayTRService
 
     public function getMerchantId(): string
     {
-        return Setting::getValue('paytr_merchant_id') ?: (config('services.paytr.merchant_id') ?: env('PAYTR_MERCHANT_ID', 'test_merchant_id'));
+        return trim((string) (Setting::getValue('paytr_merchant_id') ?: (config('services.paytr.merchant_id') ?: env('PAYTR_MERCHANT_ID', 'test_merchant_id'))));
     }
 
     public function getMerchantKey(): string
     {
-        return Setting::getValue('paytr_merchant_key') ?: (config('services.paytr.merchant_key') ?: env('PAYTR_MERCHANT_KEY', 'test_merchant_key'));
+        return trim((string) (Setting::getValue('paytr_merchant_key') ?: (config('services.paytr.merchant_key') ?: env('PAYTR_MERCHANT_KEY', 'test_merchant_key'))));
     }
 
     public function getMerchantSalt(): string
     {
-        return Setting::getValue('paytr_merchant_salt') ?: (config('services.paytr.merchant_salt') ?: env('PAYTR_MERCHANT_SALT', 'test_merchant_salt'));
+        return trim((string) (Setting::getValue('paytr_merchant_salt') ?: (config('services.paytr.merchant_salt') ?: env('PAYTR_MERCHANT_SALT', 'test_merchant_salt'))));
     }
 
     /**
@@ -38,6 +38,13 @@ class PayTRService
         $merchantId = $this->getMerchantId();
         $merchantKey = $this->getMerchantKey();
         $merchantSalt = $this->getMerchantSalt();
+
+        if (isset($_SERVER['HTTP_X_FORWARDED_FOR']) && ($userIp === '127.0.0.1' || $userIp === '::1' || $userIp === '')) {
+            $forwarded = trim(explode(',', (string) $_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
+            if (filter_var($forwarded, FILTER_VALIDATE_IP)) {
+                $userIp = $forwarded;
+            }
+        }
 
         $merchantOid = str_replace('-', '', $order->order_number);
         $email = $order->customer_email ?: 'musteri@destecicekcilik.com';
@@ -51,18 +58,24 @@ class PayTRService
                 (int) $item->quantity,
             ];
         }
+        if ((float) $order->delivery_fee > 0) {
+            $userBasket[] = ['Teslimat Ücreti', number_format((float) $order->delivery_fee, 2, '.', ''), 1];
+        }
+        if ((float) $order->slot_fee > 0) {
+            $userBasket[] = ['Özel Saat Dilimi Farkı', number_format((float) $order->slot_fee, 2, '.', ''), 1];
+        }
         $userBasketBase64 = base64_encode(json_encode($userBasket));
 
         $merchantOkUrl = route('checkout.success', $order->order_number);
-        $merchantFailUrl = route('checkout.index', ['fail' => 1]);
+        $merchantFailUrl = route('checkout.track', ['orderNumber' => $order->order_number, 'payment_failed' => 1]);
         $testMode = $this->isTestMode() ? '1' : '0';
 
         // Hash oluşturma
         $hashStr = $merchantId . $userIp . $merchantOid . $email . $paymentAmount . $userBasketBase64 . '0' . '0' . 'TL' . $testMode;
         $paytrToken = base64_encode(hash_hmac('sha256', $hashStr . $merchantSalt, $merchantKey, true));
 
-        // Test modunda veya API anahtarları girilmemişse güvenli simülasyon tokenı
-        if ($merchantKey === 'test_merchant_key' || $this->isTestMode()) {
+        // Gerçek API anahtarları henüz girilmemişse güvenli simülasyon tokenı döndür
+        if ($merchantKey === 'test_merchant_key' || $merchantId === 'test_merchant_id' || $merchantSalt === 'test_merchant_salt') {
             return [
                 'success' => true,
                 'token' => 'mock_token_' . md5($order->order_number),

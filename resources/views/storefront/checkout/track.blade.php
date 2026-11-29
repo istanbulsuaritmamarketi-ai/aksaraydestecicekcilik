@@ -30,6 +30,18 @@
         </div>
 
         @if($order)
+            @if(request()->boolean('payment_failed') || ($order->payment_method === \App\Enums\PaymentMethod::PayTR && $order->payment_status !== \App\Enums\PaymentStatus::Paid))
+                <div class="bg-rose-brand-50 border border-rose-brand-100 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-rose-brand-700 space-y-0.5">
+                        <p class="font-bold text-sm">Kart Ödemesi Tamamlanmadı</p>
+                        <p>Siparişiniz kaydedildi ancak PayTR kart ödemesi henüz onaylanmadı. Aşağıdan tekrar ödeme yapabilirsiniz.</p>
+                    </div>
+                    <a href="{{ route('checkout.paytr.iframe', $order->order_number) }}" class="h-10 px-4 rounded-xl bg-rose-brand-600 hover:bg-rose-brand-700 text-white text-xs font-bold inline-flex items-center justify-center shrink-0 transition">
+                        Kart ile Tekrar Öde
+                    </a>
+                </div>
+            @endif
+
             {{-- Sipariş Bilgi Kartı --}}
             <div class="bg-white rounded-3xl border border-line p-6 sm:p-8 space-y-6 shadow-xs">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
