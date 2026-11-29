@@ -77,13 +77,7 @@
                     </h1>
 
                     <p class="text-base sm:text-lg text-ink/75 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                        @php
-                            $heroSub = $siteSettings['hero_subtitle'] ?? '';
-                            if (empty($heroSub) || str_contains(mb_strtolower($heroSub), 'onay') || str_contains($heroSub, 'Kurye yola çıkmadan')) {
-                                $heroSub = 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.';
-                            }
-                        @endphp
-                        {{ $heroSub }}
+                        {{ ($siteSettings['hero_subtitle'] ?? '') !== '' ? $siteSettings['hero_subtitle'] : 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.' }}
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">

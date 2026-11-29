@@ -1,6 +1,7 @@
 /.phpunit.cache
 /node_modules
 /public/hot
+/public/proofs
 /public/storage
 /storage/*.key
 /storage/pail
