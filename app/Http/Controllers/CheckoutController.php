@@ -249,7 +249,10 @@ class CheckoutController extends Controller
             ->first();
 
         if ($order) {
-            if ($status === 'success') {
+            $paidKurus = (int) $request->input('total_amount', 0);
+            $expectedKurus = (int) round(((float) $order->total_amount) * 100);
+
+            if ($status === 'success' && $paidKurus >= $expectedKurus) {
                 $wasPaid = $order->payment_status === PaymentStatus::Paid;
                 $order->update(['payment_status' => PaymentStatus::Paid]);
 

@@ -227,6 +227,10 @@ class PayTRService
 
     public function verifyCallback(Request $request): bool
     {
+        if ($this->isSimulatedMode()) {
+            return false;
+        }
+
         $post = $request->all();
         if (empty($post['merchant_oid']) || empty($post['status']) || empty($post['total_amount']) || empty($post['hash'])) {
             return false;
@@ -237,6 +241,6 @@ class PayTRService
 
         $hash = base64_encode(hash_hmac('sha256', $post['merchant_oid'] . $merchantSalt . $post['status'] . $post['total_amount'], $merchantKey, true));
 
-        return hash_equals($hash, $post['hash']);
+        return hash_equals($hash, (string) $post['hash']);
     }
 }
