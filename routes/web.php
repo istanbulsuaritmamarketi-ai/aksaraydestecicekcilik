@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\BatchPriceController;
 use App\Http\Controllers\Admin\DeliveryRegionController;
 use App\Http\Controllers\Admin\DeliveryTimeSlotController;
 use App\Http\Controllers\Admin\FeatureFlagController;
+use App\Http\Controllers\Admin\HomepageController as AdminHomepageController;
 use App\Http\Controllers\Admin\LegalController as AdminLegalController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
@@ -190,6 +191,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::post('settings', [SettingController::class, 'store'])->name('settings.store');
         Route::get('feature-flags', [FeatureFlagController::class, 'index'])->name('feature-flags.index');
         Route::post('feature-flags/{flag}/toggle', [FeatureFlagController::class, 'toggle'])->name('feature-flags.toggle');
+
+        // Ana Sayfa & Banner Yönetimi
+        Route::get('homepage', [AdminHomepageController::class, 'index'])->name('homepage.index');
+        Route::post('homepage', [AdminHomepageController::class, 'store'])->name('homepage.store');
 
         // Müşteri Yorumları (Faz 8)
         Route::post('reviews/sync-google', [AdminReviewController::class, 'syncGoogle'])->name('reviews.sync_google');

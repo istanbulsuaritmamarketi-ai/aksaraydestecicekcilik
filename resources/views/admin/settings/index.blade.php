@@ -7,95 +7,16 @@
     <form method="POST" action="{{ route('admin.settings.store') }}" enctype="multipart/form-data" class="max-w-4xl space-y-6">
         @csrf
 
-        {{-- Ana Sayfa Vitrin & Hero Banner Yönetimi --}}
-        <div class="bg-white rounded-xl border border-[#e5e9e4] p-5 sm:p-6 space-y-4">
-            <div class="border-b border-[#e5e9e4] pb-3 flex items-center justify-between">
-                <div>
-                    <h3 class="text-sm font-bold text-[#18201a]">Ana Sayfa Vitrin &amp; Hero Banner Yönetimi</h3>
-                    <p class="text-xs text-[#59645b]">Müşterilerin ana sayfaya girdiğinde karşılaştığı ana başlık, slogan ve vitrin görseli</p>
-                </div>
-                <span class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700 border border-brand-200">
-                    Özel Günler &amp; Kampanyalar
-                </span>
+        {{-- Ana Sayfa Vitrin & Hero Banner Yönlendirmesi --}}
+        <div class="bg-[#fafbfa] rounded-xl border border-[#e5e9e4] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <h3 class="text-sm font-bold text-[#18201a]">Ana Sayfa Bento Banner, Kategori Şeridi &amp; SSS Yönetimi</h3>
+                <p class="text-xs text-[#59645b]">Üst 3'lü banner, kategori kartları, karusel bölümleri ve SSS artık sol menüdeki <strong>Ana Sayfa &amp; Banner</strong> sekmesinden yönetilmektedir.</p>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="hero_badge_text" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Üst Rozet Metni</label>
-                    <input
-                        type="text"
-                        id="hero_badge_text"
-                        name="hero_badge_text"
-                        value="{{ old('hero_badge_text', $settings['hero_badge_text'] ?? 'Aksaray\'ın Yerel Butik Çiçekçisi') }}"
-                        placeholder="Örn: Aksaray'ın Yerel Butik Çiçekçisi veya 14 Şubat Sevgililer Günü"
-                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                    >
-                </div>
-
-                <div>
-                    <label for="hero_button_text" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Ana Buton Yazısı</label>
-                    <input
-                        type="text"
-                        id="hero_button_text"
-                        name="hero_button_text"
-                        value="{{ old('hero_button_text', $settings['hero_button_text'] ?? 'Çiçekleri İncele') }}"
-                        placeholder="Örn: Çiçekleri İncele"
-                        class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                    >
-                </div>
-            </div>
-
-            <div>
-                <label for="hero_title" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Büyük Ana Başlık</label>
-                <input
-                    type="text"
-                    id="hero_title"
-                    name="hero_title"
-                    value="{{ old('hero_title', $settings['hero_title'] ?? 'En Taze Çiçekler, Usta Eliyle Hazırlanır.') }}"
-                    placeholder="Örn: En Taze Çiçekler, Usta Eliyle Hazırlanır."
-                    class="w-full h-11 px-3.5 rounded-lg border border-[#e5e9e4] text-sm font-bold text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >
-            </div>
-
-            <div>
-                <label for="hero_subtitle" class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Açıklama &amp; Alt Tanıtım Cümlesi</label>
-                <textarea
-                    id="hero_subtitle"
-                    name="hero_subtitle"
-                    rows="2"
-                    placeholder="Aksaray içi aynı gün sevdiklerinize özel gün buketleri..."
-                    class="w-full p-3 rounded-lg border border-[#e5e9e4] text-sm text-[#18201a] focus:border-brand-600 focus:ring-brand-600"
-                >{{ old('hero_subtitle', $settings['hero_subtitle'] ?? 'Aksaray içi aynı gün sevdiklerinize özel gün buketleri, taze vazo çiçekleri ve orkide aranjmanları.') }}</textarea>
-            </div>
-
-            <div class="border-t border-[#e5e9e4] pt-4">
-                <label class="block text-xs font-semibold text-[#18201a] uppercase tracking-wider mb-1.5">Özel Banner Görseli (Sağ Alan)</label>
-                <p class="text-xs text-[#59645b] mb-3">Dükkanınızın veya özel gün buketinizin fotoğrafını yükleyebilirsiniz. Boş bırakırsanız sistem vitrindeki en popüler çiçeği otomatik gösterir.</p>
-
-                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                    @if(!empty($settings['hero_image']))
-                        <div class="relative w-24 h-24 rounded-xl overflow-hidden border border-[#e5e9e4] shrink-0 bg-surface">
-                            <img src="{{ asset('storage/' . $settings['hero_image']) }}" alt="Hero Banner" class="w-full h-full object-cover">
-                        </div>
-                    @endif
-
-                    <div class="space-y-2 flex-1">
-                        <input
-                            type="file"
-                            name="hero_image"
-                            accept="image/*"
-                            class="block w-full text-xs text-[#59645b] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer"
-                        >
-
-                        @if(!empty($settings['hero_image']))
-                            <label class="inline-flex items-center gap-2 text-xs text-rose-600 font-semibold cursor-pointer">
-                                <input type="checkbox" name="remove_hero_image" value="1" class="rounded text-rose-600 focus:ring-rose-500">
-                                <span>Mevcut özel banner görselini kaldır (Vitrindeki çiçeği göster)</span>
-                            </label>
-                        @endif
-                    </div>
-                </div>
-            </div>
+            <a href="{{ route('admin.homepage.index') }}" class="h-9 px-4 rounded-lg bg-[#18201a] hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition">
+                <span>Ana Sayfa &amp; Banner'a Git</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+            </a>
         </div>
 
         {{-- Marka & Genel Bilgiler --}}
