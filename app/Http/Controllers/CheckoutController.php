@@ -69,6 +69,13 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index');
         }
 
+        $requestedDate = $cart->getDeliveryDate();
+        $activeSlot = $cart->getSelectedSlot();
+        if ($activeSlot && ! $activeSlot->isAvailableForDate($requestedDate)) {
+            return redirect()->route('cart.index')
+                ->with('status', 'Seçtiğiniz teslimat saat dilimi bugün için dolmuştur. Lütfen yeni bir saat veya tarih seçiniz.');
+        }
+
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:120'],
             'customer_phone' => ['required', 'string', 'max:30'],

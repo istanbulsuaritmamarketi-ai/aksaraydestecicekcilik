@@ -261,7 +261,7 @@
                                     id="delivery_date"
                                     name="delivery_date"
                                     value="{{ $deliveryDate }}"
-                                    min="{{ date('Y-m-d') }}"
+                                    min="{{ \Illuminate\Support\Carbon::today()->format('Y-m-d') }}"
                                     onchange="document.getElementById('deliveryForm').submit()"
                                     required
                                     class="w-full h-11 px-3 rounded-xl border border-line text-xs font-semibold text-ink focus:border-brand-600 focus:ring-brand-600"
@@ -300,15 +300,23 @@
                                     class="w-full h-11 px-3 rounded-xl border border-line text-xs font-semibold text-ink focus:border-brand-600 focus:ring-brand-600"
                                 >
                                     @foreach($slots as $slot)
-                                        <option value="{{ $slot->id }}" {{ ($selectedSlot?->id === $slot->id) ? 'selected' : '' }}>
+                                        @php $slotOpen = $slot->isAvailableForDate($deliveryDate); @endphp
+                                        <option value="{{ $slot->id }}" @selected($selectedSlot?->id === $slot->id) @disabled(! $slotOpen)>
                                             {{ $slot->title }} ({{ $slot->start_time }} - {{ $slot->end_time }})
-                                            @if($slot->extra_fee > 0)
-                                                — +{{ number_format($slot->extra_fee, 0, ',', '.') }} ₺
+                                            @if(! $slotOpen)
+                                                — (Bugün İçin Süresi Doldu)
+                                            @else
+                                                @if($slot->extra_fee > 0)
+                                                    — +{{ number_format($slot->extra_fee, 0, ',', '.') }} ₺
+                                                @endif
+                                                @if($slot->is_vip) [VIP Randevu] @endif
                                             @endif
-                                            @if($slot->is_vip) [VIP Randevu] @endif
                                         </option>
                                     @endforeach
                                 </select>
+                                <p class="text-[11px] text-muted mt-1.5">
+                                    Saat bitimine 30 dakika kala aynı gün sipariş kapanır. Yarın veya sonraki bir günü seçerseniz tüm saat dilimleri açılır.
+                                </p>
                             </div>
                         </form>
                     </div>

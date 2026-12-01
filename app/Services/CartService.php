@@ -52,15 +52,35 @@ class CartService
 
     public function getDeliveryDate(): string
     {
+        $today = Carbon::today();
         $saved = Session::get(self::SESSION_DELIVERY . '.date');
+
         if ($saved && Carbon::canBeCreatedFromFormat($saved, 'Y-m-d')) {
-            $date = Carbon::parse($saved);
-            if ($date->isToday() || $date->isFuture()) {
+            $date = Carbon::parse($saved)->startOfDay();
+            if ($date->gt($today)) {
                 return $date->format('Y-m-d');
+            }
+            if ($date->isSameDay($today) && $this->hasAvailableSlotsForDate($today->format('Y-m-d'))) {
+                return $today->format('Y-m-d');
             }
         }
 
-        return Carbon::today()->format('Y-m-d');
+        // Bugün için uygun saat dilimi kalmadıysa otomatik yarına geçir
+        if ($this->hasAvailableSlotsForDate($today->format('Y-m-d'))) {
+            return $today->format('Y-m-d');
+        }
+
+        $tomorrow = Carbon::tomorrow()->format('Y-m-d');
+        Session::put(self::SESSION_DELIVERY . '.date', $tomorrow);
+
+        return $tomorrow;
+    }
+
+    public function hasAvailableSlotsForDate(string $date): bool
+    {
+        return DeliveryTimeSlot::active()
+            ->get()
+            ->contains(fn (DeliveryTimeSlot $slot) => $slot->isAvailableForDate($date));
     }
 
     public function getSelectedRegionId(): ?int
@@ -103,16 +123,24 @@ class CartService
 
     public function getSelectedSlot(): ?DeliveryTimeSlot
     {
+        $deliveryDate = $this->getDeliveryDate();
         $id = $this->getSelectedSlotId();
+
         if ($id) {
-            return DeliveryTimeSlot::where('id', $id)->where('is_active', true)->first();
+            $savedSlot = DeliveryTimeSlot::where('id', $id)->where('is_active', true)->first();
+            if ($savedSlot && $savedSlot->isAvailableForDate($deliveryDate)) {
+                return $savedSlot;
+            }
         }
 
-        // İlk aktif standart saat dilimi
-        $default = DeliveryTimeSlot::where('is_active', true)->orderBy('sort_order')->first();
-        if ($default) {
-            Session::put(self::SESSION_DELIVERY . '.slot_id', $default->id);
-            return $default;
+        // Seçili gün için hâlâ geçerli olan ilk aktif saat dilimini seç
+        $firstAvailable = DeliveryTimeSlot::active()
+            ->get()
+            ->first(fn (DeliveryTimeSlot $slot) => $slot->isAvailableForDate($deliveryDate));
+
+        if ($firstAvailable) {
+            Session::put(self::SESSION_DELIVERY . '.slot_id', $firstAvailable->id);
+            return $firstAvailable;
         }
 
         return null;
@@ -223,8 +251,11 @@ class CartService
 
     public function setDeliveryInfo(?string $date, ?int $regionId, ?int $slotId): void
     {
-        if ($date) {
-            Session::put(self::SESSION_DELIVERY . '.date', $date);
+        if ($date && Carbon::canBeCreatedFromFormat($date, 'Y-m-d')) {
+            $parsed = Carbon::parse($date)->startOfDay();
+            if ($parsed->gte(Carbon::today())) {
+                Session::put(self::SESSION_DELIVERY . '.date', $parsed->format('Y-m-d'));
+            }
         }
 
         if ($regionId) {
@@ -232,7 +263,13 @@ class CartService
         }
 
         if ($slotId) {
-            Session::put(self::SESSION_DELIVERY . '.slot_id', $slotId);
+            $targetDate = $this->getDeliveryDate();
+            $slot = DeliveryTimeSlot::where('id', $slotId)->where('is_active', true)->first();
+            if ($slot && $slot->isAvailableForDate($targetDate)) {
+                Session::put(self::SESSION_DELIVERY . '.slot_id', $slot->id);
+            } else {
+                Session::forget(self::SESSION_DELIVERY . '.slot_id');
+            }
         }
     }
 

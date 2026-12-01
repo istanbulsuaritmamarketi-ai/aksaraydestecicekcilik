@@ -135,22 +135,33 @@ class CartController extends Controller
             'delivery_time_slot_id' => ['nullable', 'exists:delivery_time_slots,id'],
         ]);
 
+        $requestedSlotId = ! empty($validated['delivery_time_slot_id']) ? (int) $validated['delivery_time_slot_id'] : null;
+
         $cart->setDeliveryInfo(
             $validated['delivery_date'] ?? null,
             ! empty($validated['delivery_region_id']) ? (int) $validated['delivery_region_id'] : null,
-            ! empty($validated['delivery_time_slot_id']) ? (int) $validated['delivery_time_slot_id'] : null
+            $requestedSlotId
         );
+
+        $effectiveSlot = $cart->getSelectedSlot();
+        $notice = 'Teslimat bilgileri güncellendi.';
+        if ($requestedSlotId && $effectiveSlot && $effectiveSlot->id !== $requestedSlotId) {
+            $notice = 'Seçtiğiniz saat dilimi bugün için dolduğundan uygun olan sonraki saat seçildi.';
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success' => true,
+                'delivery_date' => $cart->getDeliveryDate(),
+                'slot_id' => $effectiveSlot?->id,
                 'delivery_fee' => $cart->getDeliveryFee(),
                 'slot_fee' => $cart->getTimeSlotFee(),
                 'total' => $cart->getTotal(),
+                'message' => $notice,
             ]);
         }
 
-        return back()->with('status', 'Teslimat bilgileri güncellendi.');
+        return back()->with('status', $notice);
     }
 
     public function updateNote(Request $request, CartService $cart): JsonResponse|RedirectResponse
