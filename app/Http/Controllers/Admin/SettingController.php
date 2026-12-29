@@ -98,7 +98,7 @@ class SettingController extends Controller
             Setting::setValue('hero_image', '');
         } elseif ($request->hasFile('hero_image') && $request->file('hero_image')->isValid()) {
             $file = $request->file('hero_image');
-            $filename = 'hero_banner_' . time() . '.' . ($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = 'hero_banner_' . time() . '.' . \App\Services\ImageService::guvenliUzanti($file);
             $path = $file->storeAs('hero', $filename, 'public');
             Setting::setValue('hero_image', $path);
         }

@@ -33,7 +33,7 @@ class WhatsAppService
      */
     public static function getTrackingUrl(Order $order): string
     {
-        return route('checkout.track', $order->order_number);
+        return $order->takip_url;
     }
 
     /**

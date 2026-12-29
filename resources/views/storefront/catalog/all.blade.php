@@ -126,12 +126,14 @@
                     id="sirala"
                     name="sirala"
                     onchange="this.form.submit()"
-                    class="h-9 px-3 rounded-lg border border-line bg-white text-xs font-semibold text-ink focus:outline-none focus:border-brand-600 cursor-pointer"
+                    class="h-9 pl-3 pr-9 rounded-lg border border-line bg-white text-xs font-semibold text-ink focus:outline-none focus:border-brand-600 cursor-pointer"
                 >
                     <option value="varsayilan" @selected($sort === 'varsayilan')>Önerilen Sıralama</option>
+@satisacik
                     <option value="fiyat_artan" @selected($sort === 'fiyat_artan')>Fiyata Göre Artan</option>
                     <option value="fiyat_azalan" @selected($sort === 'fiyat_azalan')>Fiyata Göre Azalan</option>
                     <option value="indirimli" @selected($sort === 'indirimli')>Kampanyalı Ürünler</option>
+@endsatisacik
                     <option value="en_yeniler" @selected($sort === 'en_yeniler')>En Yeniler</option>
                 </select>
             </form>

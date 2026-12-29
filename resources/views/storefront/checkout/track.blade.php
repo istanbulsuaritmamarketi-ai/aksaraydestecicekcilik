@@ -14,14 +14,25 @@
 
         {{-- Arama Kutusu --}}
         <div class="bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-xs max-w-lg mx-auto">
-            <form action="{{ route('checkout.track') }}" method="GET" class="flex gap-2">
+            <form action="{{ route('checkout.track') }}" method="GET" class="flex flex-col sm:flex-row gap-2">
                 <input
                     type="text"
                     name="order_number"
+                    aria-label="Sipariş numarası"
                     value="{{ $searchedNumber }}"
                     placeholder="Örn: DST-20261119-XXXX"
                     required
-                    class="flex-1 h-11 px-3.5 rounded-xl border border-line font-mono text-xs text-ink focus:border-brand-600 focus:ring-brand-600 uppercase"
+                    class="flex-1 min-w-0 h-11 px-3.5 rounded-xl border border-line font-mono text-xs text-ink focus:border-brand-600 focus:ring-brand-600 uppercase"
+                >
+                <input
+                    type="text"
+                    name="phone"
+                    aria-label="Telefonunuzun son 4 hanesi"
+                    inputmode="numeric"
+                    maxlength="4"
+                    pattern="[0-9]{4}"
+                    placeholder="Tel. son 4 hane"
+                    class="sm:w-36 h-11 px-3.5 rounded-xl border border-line font-mono text-xs text-ink focus:border-brand-600 focus:ring-brand-600"
                 >
                 <button type="submit" class="h-11 px-5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
                     Sorgula
@@ -30,7 +41,8 @@
         </div>
 
         @if($order)
-            @if(request()->boolean('payment_failed') || ($order->payment_method === \App\Enums\PaymentMethod::PayTR && $order->payment_status !== \App\Enums\PaymentStatus::Paid))
+@satisacik
+            @if($ayrintiGorunur && (request()->boolean('payment_failed') || ($order->payment_method === \App\Enums\PaymentMethod::PayTR && $order->payment_status !== \App\Enums\PaymentStatus::Paid)))
                 <div class="bg-rose-brand-50 border border-rose-brand-100 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="text-xs text-rose-brand-700 space-y-0.5">
                         <p class="font-bold text-sm">Kart Ödemesi Tamamlanmadı</p>
@@ -41,6 +53,7 @@
                     </a>
                 </div>
             @endif
+@endsatisacik
 
             {{-- Sipariş Bilgi Kartı --}}
             <div class="bg-white rounded-3xl border border-line p-6 sm:p-8 space-y-6 shadow-xs">
@@ -98,6 +111,14 @@
                     </div>
                 </div>
 
+                @unless($ayrintiGorunur)
+                    <div class="p-4 rounded-2xl bg-surface border border-line text-xs text-ink/80">
+                        @if($telefonHatali)
+                            <p class="font-bold text-rose-brand-700">Telefonun son 4 hanesi bu siparişle eşleşmedi.</p>
+                        @endif
+                        <p>Çiçeğinizin fotoğrafını ve teslimat ayrıntılarını görmek için sipariş verirken yazdığınız telefon numarasının son 4 hanesini yukarıya girin.</p>
+                    </div>
+                @else
                 {{-- Atölye Fotoğraf Onayı (Varsa) --}}
                 @if($order->proof_photo_path)
                     <div class="p-4 rounded-2xl bg-surface border border-line space-y-2">
@@ -136,6 +157,7 @@
 
                 {{-- WhatsApp Butonu --}}
                 <div class="pt-2">
+@satisacik
                     <a
                         href="{{ $order->whatsapp_share_url }}"
                         target="_blank"
@@ -145,7 +167,19 @@
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                         <span>Siparişim Hakkında WhatsApp'tan Bilgi Al</span>
                     </a>
+@else
+                    <a
+                        href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, #' . $order->order_number . ' numaralı siparişim hakkında bilgi almak istiyorum.') }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="w-full h-11 rounded-xl bg-leaf-500 hover:bg-leaf-600 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        <span>Siparişim Hakkında WhatsApp'tan Bilgi Al</span>
+                    </a>
+@endsatisacik
                 </div>
+                @endunless
             </div>
         @elseif($searchedNumber)
             <div class="p-8 rounded-2xl bg-white border border-line text-center max-w-md mx-auto space-y-2">

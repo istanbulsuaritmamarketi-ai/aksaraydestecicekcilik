@@ -115,7 +115,7 @@
                                                 Siparişleri
                                             </a>
                                             <a
-                                                href="https://wa.me/{{ $waPhone }}"
+                                                href="https://wa.me/{{ \App\Support\Telefon::wa($waPhone) }}"
                                                 target="_blank"
                                                 rel="noopener"
                                                 class="h-8 px-2.5 rounded-lg bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#128C7E] text-xs font-semibold inline-flex items-center transition"

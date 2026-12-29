@@ -14,12 +14,8 @@ class AccountController extends Controller
         $user = auth()->user();
 
         $orders = Order::query()
-            ->where(function ($q) use ($user) {
-                $q->where('user_id', $user->id);
-                if (! empty($user->phone)) {
-                    $q->orWhere('customer_phone', $user->phone);
-                }
-            })
+            // Telefon numarası doğrulanmadığı için siparişler yalnızca hesaba göre listelenir.
+            ->where('user_id', $user->id)
             ->with(['items'])
             ->latest('id')
             ->get();

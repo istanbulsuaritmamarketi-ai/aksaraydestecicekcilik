@@ -135,7 +135,7 @@ class SmsService
         }
 
         $siteName = Setting::getValue('site_name', 'Deste Cicekcilik');
-        $trackUrl = route('checkout.track', $order->order_number);
+        $trackUrl = $order->takip_url;
 
         if (Setting::getValue('sms_auto_send_order', '0') === '1' && ! empty($order->customer_phone)) {
             $paidText = $paidViaCard ? 'Odemeniz onaylandi. ' : '';
@@ -160,7 +160,7 @@ class SmsService
         }
 
         $siteName = Setting::getValue('site_name', 'Deste Cicekcilik');
-        $trackUrl = route('checkout.track', $order->order_number);
+        $trackUrl = $order->takip_url;
         $msg = "{$siteName}: #{$order->order_number} numarali ciceginiz atolyemizde hazirlandi! Canli atolye fotografini gormek icin: {$trackUrl}";
 
         self::send($order->customer_phone, $msg);
@@ -173,7 +173,7 @@ class SmsService
         }
 
         $siteName = Setting::getValue('site_name', 'Deste Cicekcilik');
-        $trackUrl = route('checkout.track', $order->order_number);
+        $trackUrl = $order->takip_url;
         $msg = "{$siteName}: #{$order->order_number} numarali siparisiniz kuryemizle yola cikmistir. Takip: {$trackUrl}";
 
         self::send($order->customer_phone, $msg);

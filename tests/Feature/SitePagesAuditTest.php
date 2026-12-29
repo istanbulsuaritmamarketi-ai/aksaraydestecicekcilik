@@ -166,14 +166,14 @@ class SitePagesAuditTest extends TestCase
 
     public function test_order_success_page_renders_successfully(): void
     {
-        $response = $this->get(route('checkout.success', ['orderNumber' => $this->sampleOrder->order_number]));
+        $response = $this->get(route('checkout.success', ['orderNumber' => $this->sampleOrder->order_number, 't' => $this->sampleOrder->ensureApprovalToken()]));
         $response->assertOk();
         $response->assertSee($this->sampleOrder->order_number);
     }
 
     public function test_photo_approval_page_renders_successfully(): void
     {
-        $response = $this->get(route('checkout.approval', ['orderNumber' => $this->sampleOrder->order_number]));
+        $response = $this->get(route('checkout.approval', ['orderNumber' => $this->sampleOrder->order_number, 't' => $this->sampleOrder->ensureApprovalToken()]));
         $response->assertOk();
         $response->assertSee('Fotoğraf Onayı');
     }

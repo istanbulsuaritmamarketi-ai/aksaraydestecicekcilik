@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureUserRole;
+use App\Http\Middleware\GuestPageCache;
+use App\Http\Middleware\SatisKapaliyken;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             SecurityHeaders::class,
+            GuestPageCache::class,
+            SatisKapaliyken::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

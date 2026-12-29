@@ -103,7 +103,7 @@ class PhaseOneCoreTest extends TestCase
 
         $this->post('/giris', [
             'identifier' => 'usta@destecicekcilik.com',
-            'password' => 'DesteUsta2026!',
+            'password' => 'Test-Yonetici-2026',
         ])->assertRedirect(route('craftsman.index'));
 
         $this->actingAs($usta)->get('/usta')->assertOk()->assertSee('Usta Atölye Ekranı');
@@ -115,7 +115,7 @@ class PhaseOneCoreTest extends TestCase
     {
         $this->post('/giris', [
             'identifier' => '05412158412',
-            'password' => 'DesteAdmin2026!',
+            'password' => 'Test-Yonetici-2026',
         ])->assertRedirect(route('admin.dashboard'));
 
         $adminPage = $this->get('/admin');
@@ -136,31 +136,24 @@ class PhaseOneCoreTest extends TestCase
         // 1. Gmail ile giriş (yigituzar43@gmail.com)
         $this->post('/giris', [
             'identifier' => 'yigituzar43@gmail.com',
-            'password' => 'DesteAdmin2026!',
+            'password' => 'Test-Yonetici-2026',
         ])->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticated();
         $this->post('/cikis');
 
-        // 2. admin@gmail.com ile giriş
-        $this->post('/giris', [
-            'identifier' => 'admin@gmail.com',
-            'password' => 'DesteAdmin2026!',
-        ])->assertRedirect(route('admin.dashboard'));
-        $this->assertAuthenticated();
-        $this->post('/cikis');
-
-        // 3. Doğrudan "admin" yazarak ve cicek123456 şifresiyle giriş
+        // 2. Doğrudan "admin" yazarak giriş
         $this->post('/giris', [
             'identifier' => 'admin',
-            'password' => 'cicek123456',
+            'password' => 'Test-Yonetici-2026',
         ])->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticated();
         $this->post('/cikis');
 
-        // 4. Türkçe klavye İ harfiyle (DesteAdmİn2026!) giriş
+        // 3. Türkçe klavyede "I" yerine yazılan "İ" harfiyle giriş
+        User::query()->where('email', 'admin@destecicekcilik.com')->firstOrFail()->update(['password' => 'BURASI-Test-2026']);
         $this->post('/giris', [
             'identifier' => 'admin@destecicekcilik.com',
-            'password' => 'DesteAdmİn2026!',
+            'password' => 'BURASİ-Test-2026',
         ])->assertRedirect(route('admin.dashboard'));
         $this->assertAuthenticated();
     }

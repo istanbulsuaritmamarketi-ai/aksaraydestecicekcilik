@@ -5,9 +5,29 @@ namespace App\Services;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ImageService
 {
+    /** Dosyanın içeriğine göre verilen uzantılar; kullanıcının yazdığı dosya adına güvenilmez. */
+    private const UZANTILAR = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+        'image/heic' => 'heic',
+        'image/heif' => 'heif',
+        'image/avif' => 'avif',
+    ];
+
+    /** @throws ValidationException Dosya görsel değilse. */
+    public static function guvenliUzanti(UploadedFile $file): string
+    {
+        return self::UZANTILAR[(string) $file->getMimeType()] ?? throw ValidationException::withMessages([
+            'image' => 'Yalnızca JPG, PNG, WebP, GIF veya HEIC görsel yükleyebilirsiniz.',
+        ]);
+    }
+
     /**
      * Ürün fotoğrafını alır, WebP'ye dönüştürür ve 3 boyutta kaydeder:
      * - thumb: 320x320 (Kare, beyaz zemin korumalı, kırpma yok)
@@ -24,7 +44,7 @@ class ImageService
         $disk->makeDirectory($directory);
 
         // Orijinal dosyayı kaydet
-        $originalExt = $file->getClientOriginalExtension() ?: 'jpg';
+        $originalExt = self::guvenliUzanti($file);
         $originalPath = "{$directory}/{$baseName}_orig.{$originalExt}";
         $disk->put($originalPath, file_get_contents($file->getRealPath()));
 
@@ -60,18 +80,18 @@ class ImageService
         $this->syncToPublic($thumbImg, $thumbPath, 85);
         imagedestroy($thumbImg);
 
-        // 2. Card (800x800 Kare, vitrin ve mobil retina için kristal netlik, kırpma yok)
+        // 2. Card (640x640 Kare, vitrin ve mobil retina için dengeli boyut, kırpma yok)
         $cardPath = "{$directory}/{$baseName}_card.webp";
-        $cardImg = $this->resizeToSquare($sourceImage, $origW, $origH, 800);
-        $this->saveWebp($cardImg, $disk->path($cardPath), 92);
-        $this->syncToPublic($cardImg, $cardPath, 92);
+        $cardImg = $this->resizeToSquare($sourceImage, $origW, $origH, 640);
+        $this->saveWebp($cardImg, $disk->path($cardPath), 80);
+        $this->syncToPublic($cardImg, $cardPath, 80);
         imagedestroy($cardImg);
 
-        // 3. Detail (Orantılı max 1600px - yüksek kalite stüdyo netliği)
+        // 3. Detail (Orantılı max 1200px - hızlı ve net stüdyo görseli)
         $detailPath = "{$directory}/{$baseName}_detail.webp";
-        $detailImg = $this->resizeProportional($sourceImage, $origW, $origH, 1600, 1600);
-        $this->saveWebp($detailImg, $disk->path($detailPath), 95);
-        $this->syncToPublic($detailImg, $detailPath, 95);
+        $detailImg = $this->resizeProportional($sourceImage, $origW, $origH, 1200, 1200);
+        $this->saveWebp($detailImg, $disk->path($detailPath), 82);
+        $this->syncToPublic($detailImg, $detailPath, 82);
         imagedestroy($detailImg);
 
         imagedestroy($sourceImage);
@@ -98,7 +118,7 @@ class ImageService
         $sourceImage = $this->createImageFromFile($file->getRealPath());
 
         if (! $sourceImage) {
-            $ext = $file->getClientOriginalExtension() ?: 'jpg';
+            $ext = self::guvenliUzanti($file);
             $fallback = "{$directory}/{$baseName}.{$ext}";
             $disk->put($fallback, file_get_contents($file->getRealPath()));
 
@@ -117,7 +137,7 @@ class ImageService
         $origH = imagesy($sourceImage);
         $resized = $this->resizeProportional($sourceImage, $origW, $origH, $maxW, $maxH);
 
-        $this->saveWebp($resized, $disk->path($path), 90);
+        $this->saveWebp($resized, $disk->path($path), 82);
 
         try {
             $publicDir = public_path($directory);

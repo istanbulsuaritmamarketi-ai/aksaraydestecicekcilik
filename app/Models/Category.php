@@ -55,6 +55,22 @@ class Category extends Model
         return $query->where('is_active', true)->orderBy('sort_order')->orderBy('name');
     }
 
+    /**
+     * Vitrin kutusunun ve yuvarlak kategori simgesinin görseli.
+     * Panelden yüklenen kategori görseli önceliklidir; yoksa ilk ürünün beyaz kenarlıksız fotoğrafı kullanılır.
+     */
+    public function getVitrinGorseliAttribute(): string
+    {
+        if ($this->image_path && ! str_starts_with($this->image_path, 'products/')) {
+            return $this->image_url;
+        }
+
+        $urun = $this->products()->where('is_active', true)->with('images')
+            ->orderBy('sort_order')->orderByDesc('id')->first();
+
+        return $urun?->primaryImage() ? $urun->vitrin_gorseli : $this->image_url;
+    }
+
     public function getImageUrlAttribute(): string
     {
         if ($this->image_path && (file_exists(public_path('storage/' . $this->image_path)) || file_exists(storage_path('app/public/' . $this->image_path)))) {

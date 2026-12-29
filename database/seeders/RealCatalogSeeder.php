@@ -849,9 +849,9 @@ Orkide aydınlık ortamı çok sever ancak cam arkasından gelen dik öğle gün
 
         // 6. Google Analytics, Meta Pixel ve İletişim Ayarları
         $settings = [
-            ['key' => 'google_analytics_id', 'value' => 'G-DESTECICEK2026', 'group' => 'seo', 'type' => 'text'],
-            ['key' => 'meta_pixel_id', 'value' => '123456789012345', 'group' => 'seo', 'type' => 'text'],
-            ['key' => 'google_ads_id', 'value' => 'AW-987654321', 'group' => 'seo', 'type' => 'text'],
+            ['key' => 'google_analytics_id', 'value' => '', 'group' => 'seo', 'type' => 'text'],
+            ['key' => 'meta_pixel_id', 'value' => '', 'group' => 'seo', 'type' => 'text'],
+            ['key' => 'google_ads_id', 'value' => '', 'group' => 'seo', 'type' => 'text'],
             ['key' => 'meta_title', 'value' => 'Deste Çiçekçilik — Aksaray Aynı Gün Taze Çiçek Siparişi', 'group' => 'seo', 'type' => 'text'],
             ['key' => 'meta_description', 'value' => "Aksaray'da Yunus Kargın güvencesiyle aynı gün taze çiçek buketi, vazo, orkide, açılış çelengi ve kız isteme çiçekleri. WhatsApp fotoğraf onaylı hızlı teslimat.", 'group' => 'seo', 'type' => 'textarea'],
             ['key' => 'address', 'value' => 'Taşpazar Mah. Atatürk Bulvarı No:42/A, Merkez / Aksaray', 'group' => 'contact', 'type' => 'textarea'],

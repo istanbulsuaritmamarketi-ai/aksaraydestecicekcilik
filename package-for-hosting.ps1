@@ -56,12 +56,24 @@ if (Test-Path $zipFile) {
     Remove-Item $zipFile -Force
 }
 
-$excludeDirs = @('.git', 'node_modules', '.github', 'tests')
-$itemsToCompress = Get-ChildItem -Path $projectDir -Exclude $excludeDirs
+# Sırlar (.env), veritabanı, loglar ve oturumlar pakete girmez.
+$packageDir = Join-Path ([System.IO.Path]::GetTempPath()) "deste-canli-paket"
+if (Test-Path $packageDir) {
+    Remove-Item $packageDir -Recurse -Force
+}
+$excludeDirs = '.git', 'node_modules', '.github', 'tests', 'storage\logs', 'storage\framework\sessions', 'storage\framework\page-cache' |
+    ForEach-Object { Join-Path $projectDir $_ }
+robocopy $projectDir $packageDir /E /NFL /NDL /NJH /NJS /NP /XD $excludeDirs /XF '.env' '.env.*' '*.sqlite' '*.sql' '*.log' | Out-Null
+foreach ($klasor in 'storage\logs', 'storage\framework\sessions', 'storage\framework\page-cache') {
+    New-Item -ItemType Directory -Path (Join-Path $packageDir $klasor) -Force | Out-Null
+}
+Copy-Item (Join-Path $projectDir '.env.example') $packageDir
 
-Compress-Archive -Path $itemsToCompress.FullName -DestinationPath $zipFile -CompressionLevel Optimal
+Compress-Archive -Path (Get-ChildItem -Path $packageDir -Force).FullName -DestinationPath $zipFile -CompressionLevel Optimal
+Remove-Item $packageDir -Recurse -Force
 
 Write-Host "`n==========================================================" -ForegroundColor Green
 Write-Host " ✓ Canlı Yayın Paketi Başarıyla Hazırlandı!" -ForegroundColor Green
 Write-Host " Paket Konumu: $zipFile" -ForegroundColor Yellow
+Write-Host " SQL dökümü ve .env pakete girmez; dökümü phpMyAdmin'den ayrıca yükleyin." -ForegroundColor Yellow
 Write-Host "==========================================================" -ForegroundColor Green

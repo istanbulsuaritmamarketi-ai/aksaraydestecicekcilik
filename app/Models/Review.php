@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
+    /** Google Haritalar eşitlemesinin yorumlara yazdığı bölge etiketi. */
+    public const GOOGLE_ETIKETI = 'Google Doğrulanmış Müşteri';
+
     protected $fillable = [
         'customer_name',
         'rating',
@@ -28,6 +31,12 @@ class Review extends Model
             'sort_order' => 'integer',
             'reviewed_at' => 'date',
         ];
+    }
+
+    /** Yorum elle yazılmadı, Google Haritalar'dan eşitlendi. */
+    public function googledanAlindi(): bool
+    {
+        return $this->source === 'google' && $this->district === self::GOOGLE_ETIKETI;
     }
 
     public function scopeActive(Builder $query): Builder

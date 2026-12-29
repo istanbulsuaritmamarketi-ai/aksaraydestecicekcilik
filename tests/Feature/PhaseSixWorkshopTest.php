@@ -354,7 +354,7 @@ class PhaseSixWorkshopTest extends TestCase
             'status' => OrderStatus::PhotoReview,
         ]);
 
-        $response = $this->post(route('checkout.approval.process', $order->order_number), [
+        $response = $this->post(route('checkout.approval.process', ['orderNumber' => $order->order_number, 't' => $order->ensureApprovalToken()]), [
             'action' => 'approve',
         ]);
 
@@ -389,7 +389,7 @@ class PhaseSixWorkshopTest extends TestCase
             'status' => OrderStatus::PhotoReview,
         ]);
 
-        $response = $this->post(route('checkout.approval.process', $order->order_number), [
+        $response = $this->post(route('checkout.approval.process', ['orderNumber' => $order->order_number, 't' => $order->ensureApprovalToken()]), [
             'action' => 'revise',
             'revision_note' => 'Kurdele rengini bordo yerine krem yapabilir miyiz lütfen?',
         ]);

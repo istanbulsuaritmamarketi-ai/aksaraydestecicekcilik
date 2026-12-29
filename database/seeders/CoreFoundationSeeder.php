@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\FeatureFlag;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\SizanSifreler;
 use Illuminate\Database\Seeder;
 
 class CoreFoundationSeeder extends Seeder
@@ -24,39 +25,14 @@ class CoreFoundationSeeder extends Seeder
                 'name' => 'Yiğit Uzar',
                 'phone' => '05412158412',
             ],
-            [
-                'email' => 'admin@gmail.com',
-                'name' => 'Yönetici',
-                'phone' => '05412158412',
-            ],
         ];
 
+        // Var olan hesaba dokunulmaz: tohumlama canlıdaki şifreyi asla geri almaz.
         foreach ($admins as $adm) {
-            User::query()->updateOrCreate(
-                ['email' => $adm['email']],
-                [
-                    'name' => $adm['name'],
-                    'phone' => $adm['phone'],
-                    'password' => 'DesteAdmin2026!',
-                    'role' => UserRole::Admin,
-                    'is_active' => true,
-                    'email_verified_at' => now(),
-                ]
-            );
+            $this->yonetimHesabi($adm['email'], $adm['name'], $adm['phone'], UserRole::Admin);
         }
 
-        // Atölye Ustası Hesabı
-        User::query()->updateOrCreate(
-            ['email' => 'usta@destecicekcilik.com'],
-            [
-                'name' => 'Atölye Ustası',
-                'phone' => '05412158413',
-                'password' => 'DesteUsta2026!',
-                'role' => UserRole::Craftsman,
-                'is_active' => true,
-                'email_verified_at' => now(),
-            ]
-        );
+        $this->yonetimHesabi('usta@destecicekcilik.com', 'Atölye Ustası', '05412158413', UserRole::Craftsman);
 
         // Temel işletme ayarları
         $settings = [
@@ -155,5 +131,21 @@ class CoreFoundationSeeder extends Seeder
             );
         }
         FeatureFlag::clearCache();
+    }
+
+    private function yonetimHesabi(string $eposta, string $ad, string $telefon, UserRole $rol): void
+    {
+        if (User::query()->where('email', $eposta)->exists()) {
+            return;
+        }
+
+        User::query()->create([
+            'email' => $eposta,
+            'name' => $ad,
+            'phone' => $telefon,
+            'password' => SizanSifreler::ilkSifre($this->command, $eposta),
+            'role' => $rol,
+            'is_active' => true,
+        ]);
     }
 }

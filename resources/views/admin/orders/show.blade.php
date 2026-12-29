@@ -36,7 +36,7 @@
                 $custMsg = "Merhaba Sayın {$order->customer_name},\n\nDeste Çiçekçilik siparişiniz (#{$order->order_number}) hakkında bilgilendirme:\nDurum: {$order->status->label()}\n\nCanlı sipariş takibi: " . \App\Services\WhatsAppService::getTrackingUrl($order);
             @endphp
             <a
-                href="https://wa.me/{{ $cleanCustomerPhone }}?text={{ rawurlencode($custMsg) }}"
+                href="https://wa.me/{{ \App\Support\Telefon::wa($cleanCustomerPhone) }}?text={{ rawurlencode($custMsg) }}"
                 target="_blank"
                 rel="noopener"
                 class="h-9 px-3 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-semibold flex items-center gap-1.5 transition"
@@ -399,7 +399,7 @@
                                     $cleanRecPhone = '90' . $cleanRecPhone;
                                 }
                             @endphp
-                            <a href="https://wa.me/{{ $cleanRecPhone }}" target="_blank" class="text-emerald-700 text-[11px] font-bold hover:underline">
+                            <a href="https://wa.me/{{ \App\Support\Telefon::wa($cleanRecPhone) }}" target="_blank" class="text-emerald-700 text-[11px] font-bold hover:underline">
                                 (WhatsApp)
                             </a>
                         </div>

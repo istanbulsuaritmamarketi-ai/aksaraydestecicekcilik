@@ -106,7 +106,7 @@
                     $waMsg = "Merhaba, #" . $order->order_number . " numaralı çiçeğimin fotoğrafını gördüm, elinize sağlık! Teslimat hakkında bilgi alabilir miyim?";
                 @endphp
                 <a
-                    href="https://wa.me/{{ $cleanWhatsApp }}?text={{ urlencode($waMsg) }}"
+                    href="https://wa.me/{{ \App\Support\Telefon::wa($cleanWhatsApp) }}?text={{ urlencode($waMsg) }}"
                     target="_blank"
                     rel="noopener"
                     class="w-full sm:w-auto h-12 px-6 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2"

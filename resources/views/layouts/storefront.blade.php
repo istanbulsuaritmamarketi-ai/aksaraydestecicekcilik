@@ -34,40 +34,62 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     @vite(['resources/css/storefront.css', 'resources/js/storefront.js'])
 
-    @if(!empty($siteSettings['google_analytics_id']))
-        <!-- Google Analytics 4 (GA4) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $siteSettings['google_analytics_id'] }}"></script>
+    <x-cerez-izni anahtar="deste_cookie_consent" />
+    @if(!empty($siteSettings['google_analytics_id']) || !empty($siteSettings['meta_pixel_id']))
+        <!-- Gecikmeli Analitik & Piksel Yükleyici (İlk Etkileşim veya 3sn sonra — LCP/FCP Kilitlenmez) -->
         <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '{{ $siteSettings['google_analytics_id'] }}');
+            (function () {
+                var loaded = false;
+                function loadScript(src) {
+                    var s = document.createElement('script');
+                    s.async = true;
+                    s.src = src;
+                    document.head.appendChild(s);
+                }
+                function bootAnalytics() {
+                    if (loaded || !window.cerezIzni()) return;
+                    loaded = true;
+                    @if(!empty($siteSettings['google_analytics_id']))
+                        window.dataLayer = window.dataLayer || [];
+                        window.gtag = function(){dataLayer.push(arguments);};
+                        gtag('js', new Date());
+                        gtag('config', '{{ $siteSettings['google_analytics_id'] }}');
+                        loadScript('https://www.googletagmanager.com/gtag/js?id={{ $siteSettings['google_analytics_id'] }}');
+                    @endif
+                    @if(!empty($siteSettings['meta_pixel_id']))
+                        !function(f,b,e,v,n,t,s)
+                        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                        n.queue=[];t=b.createElement(e);t.async=!0;
+                        t.src=v;s=b.getElementsByTagName(e)[0];
+                        s.parentNode.insertBefore(t,s)}(window, document,'script',
+                        'https://connect.facebook.net/en_US/fbevents.js');
+                        fbq('init', '{{ $siteSettings['meta_pixel_id'] }}');
+                        fbq('track', 'PageView');
+                    @endif
+                }
+                ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+                    window.addEventListener(ev, bootAnalytics, { once: true, passive: true });
+                });
+                window.addEventListener('load', function () {
+                    setTimeout(bootAnalytics, 3000);
+                });
+                window.addEventListener('cerez-kabul', bootAnalytics);
+            })();
         </script>
     @endif
 
-    @if(!empty($siteSettings['meta_pixel_id']))
-        <!-- Meta Pixel Code -->
-        <script>
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '{{ $siteSettings['meta_pixel_id'] }}');
-            fbq('track', 'PageView');
-        </script>
-    @endif
-
-    {!! $siteSettings['header_scripts'] ?? '' !!}
+    {!! \App\Support\CerezIzni::bagla($siteSettings['header_scripts'] ?? '') !!}
 </head>
 <body class="min-h-screen flex flex-col bg-white text-ink pb-16 md:pb-0">
+@satisacik
     {{-- Üst Bilgi / Kampanya Bandı --}}
     @if(!isset($featureFlags['campaign_ribbon']) || $featureFlags['campaign_ribbon'])
         <div class="bg-brand-900 text-white text-xs py-2 px-4 border-b border-brand-800">
@@ -94,7 +116,7 @@
                         </a>
                     @endif
                     <a
-                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi hakkında bilgi almak istiyorum.') }}"
+                        href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi hakkında bilgi almak istiyorum.') }}"
                         target="_blank"
                         rel="noopener"
                         class="hover:text-leaf-100 transition inline-flex items-center gap-1.5"
@@ -106,6 +128,9 @@
             </div>
         </div>
     @endif
+@else
+    <x-katalog-serit />
+@endsatisacik
 
     {{-- Ana Header --}}
     <header x-data="{ mobileMenu: false }" class="sticky top-0 z-40 bg-white border-b border-line shadow-xs">
@@ -141,9 +166,10 @@
 
                 {{-- Sağ Butonlar & Profil --}}
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+@satisacik
                     {{-- WhatsApp Hızlı Sipariş Butonu --}}
                     <a
-                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Deste Çiçekçilik Aksaray üzerinden çiçek siparişi vermek istiyorum.') }}"
+                        href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, Deste Çiçekçilik Aksaray üzerinden çiçek siparişi vermek istiyorum.') }}"
                         target="_blank"
                         rel="noopener"
                         class="hidden lg:inline-flex h-10 px-3.5 rounded-xl bg-leaf-500/10 hover:bg-leaf-500/20 text-brand-900 border border-leaf-500/30 text-xs font-bold items-center gap-2 transition"
@@ -168,6 +194,17 @@
                         </div>
                         <span class="hidden sm:inline">Sepetim</span>
                     </a>
+@else
+                    <a
+                        href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="hidden lg:inline-flex h-10 px-3.5 rounded-xl bg-leaf-500/10 hover:bg-leaf-500/20 text-brand-900 border border-leaf-500/30 text-xs font-bold items-center gap-2 transition"
+                    >
+                        <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        <span>WhatsApp Bilgi Hattı</span>
+                    </a>
+@endsatisacik
 
                     @auth
                         <div x-data="{ open: false }" class="relative">
@@ -236,6 +273,7 @@
             <div class="bg-surface border-t border-line/60">
                 <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
                     <nav class="flex items-center justify-start gap-1.5 sm:gap-2 py-2 overflow-x-auto text-xs font-semibold whitespace-nowrap [&::-webkit-scrollbar]:hidden" style="scrollbar-width: none; -webkit-overflow-scrolling: touch;">
+@satisacik
                         @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
                             <a
                                 href="{{ route('custom_bouquet.index') }}"
@@ -246,6 +284,7 @@
                                 <span class="text-[9px] px-1 py-0.2 rounded bg-purple-200 text-purple-900 font-extrabold uppercase">Yeni</span>
                             </a>
                         @endif
+@endsatisacik
                         <a
                             href="{{ route('catalog.all') }}"
                             class="px-3 py-1.5 rounded-lg transition shrink-0 {{ request()->routeIs('catalog.all', 'catalog.search') ? 'bg-brand-600 text-white' : 'text-ink/80 hover:bg-white hover:text-brand-900' }}"
@@ -292,6 +331,7 @@
                 <button type="submit" class="px-4 h-10 rounded-xl bg-brand-600 text-white text-xs font-bold">Ara</button>
             </form>
 
+@satisacik
             @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
                 <div>
                     <a
@@ -304,6 +344,7 @@
                     </a>
                 </div>
             @endif
+@endsatisacik
 
             <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line">
                 <a href="{{ route('catalog.all') }}" class="col-span-2 px-3 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 flex items-center justify-center gap-1.5 transition">
@@ -335,13 +376,23 @@
             @endif
 
             <div class="pt-2 border-t border-line">
+@satisacik
                 <a
-                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
+                    href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
                     class="w-full h-11 rounded-xl bg-leaf-500 text-white text-xs font-bold flex items-center justify-center gap-2"
                 >
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
                     <span>WhatsApp Hızlı Sipariş</span>
                 </a>
+@else
+                <a
+                    href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+                    class="w-full h-11 rounded-xl bg-leaf-500 text-white text-xs font-bold flex items-center justify-center gap-2"
+                >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                    <span>WhatsApp Bilgi Hattı</span>
+                </a>
+@endsatisacik
             </div>
         </div>
     </header>
@@ -372,8 +423,9 @@
             </a>
         @endif
 
+@satisacik
         <a
-            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
+            href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
             target="_blank"
             class="flex flex-col items-center justify-center -mt-5"
         >
@@ -394,6 +446,18 @@
             </div>
             <span>Sepetim</span>
         </a>
+@else
+        <a
+            href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+            target="_blank"
+            class="flex flex-col items-center justify-center -mt-5"
+        >
+            <div class="w-12 h-12 rounded-full bg-leaf-500 text-white shadow-md flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            </div>
+            <span class="text-[10px] font-bold text-brand-900 mt-0.5">WhatsApp</span>
+        </a>
+@endsatisacik
 
         <a href="{{ route('login') }}" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold {{ request()->routeIs('login', 'register', 'customer.*') ? 'text-brand-600' : 'text-muted hover:text-ink' }}">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -402,9 +466,10 @@
     </nav>
 
     {{-- Masaüstü WhatsApp Yüzen Aksiyon Butonu --}}
-    <aside class="hidden md:block fixed bottom-6 right-6 z-40">
+    <aside class="hidden md:block fixed bottom-6 right-6 z-40 transition-[margin] duration-300" style="margin-bottom: var(--cerez, 0px)">
+@satisacik
         <a
-            href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
+            href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, Aksaray çiçek siparişi vermek istiyorum.') }}"
             target="_blank"
             rel="noopener"
             class="group h-12 px-5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-xl hover:shadow-2xl transition-all duration-200 flex items-center gap-2.5 font-bold text-xs"
@@ -412,6 +477,17 @@
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
             <span>WhatsApp'tan Ulaş</span>
         </a>
+@else
+        <a
+            href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+            target="_blank"
+            rel="noopener"
+            class="group h-12 px-5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-xl hover:shadow-2xl transition-all duration-200 flex items-center gap-2.5 font-bold text-xs"
+        >
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+            <span>WhatsApp Bilgi Hattı</span>
+        </a>
+@endsatisacik
     </aside>
 
     {{-- Alt Bilgi (Footer) --}}
@@ -424,6 +500,7 @@
                     alt="{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}"
                     class="h-12 w-auto object-contain"
                 >
+@satisacik
                 <p class="text-xs text-white/75 leading-relaxed max-w-sm">
                     {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} güvencesiyle {{ $siteSettings['city'] ?? 'Aksaray' }}'ın tüm mahallelerine ve ilçelerine aynı gün taze çiçek buketi, vazo aranjmanı ve özel tasarım çelenk teslimatı.
                 </p>
@@ -441,6 +518,25 @@
                         Aksaray Kurye
                     </span>
                 </div>
+@else
+                <p class="text-xs text-white/75 leading-relaxed max-w-sm">
+                    {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }} — {{ $siteSettings['city'] ?? 'Aksaray' }} atölyemizde hazırlanan taze çiçek buketleri, vazo aranjmanları ve özel tasarımlar.
+                </p>
+                <div class="flex items-center gap-2 pt-1 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        Taze Mezat Çiçeği
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        Özel Tasarım Aranjman
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-white">
+                        <svg class="w-3.5 h-3.5 text-leaf-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>
+                        Aksaray Atölye
+                    </span>
+                </div>
+@endsatisacik
             </div>
 
             {{-- 2. Hızlı Menü & Rehber --}}
@@ -449,11 +545,17 @@
                 <ul class="space-y-2 text-xs text-white/80 font-medium">
                     <li><a href="{{ route('home') }}" class="hover:text-leaf-500 transition">Ana Sayfa</a></li>
                     <li><a href="{{ route('catalog.all') }}" class="hover:text-leaf-500 transition">Tüm Ürünler &amp; Arama</a></li>
+@satisacik
                     @if(\App\Models\FeatureFlag::enabled('custom_bouquet', true))
                         <li><a href="{{ route('custom_bouquet.index') }}" class="hover:text-leaf-500 transition">Kendi Buketini Tasarla</a></li>
                     @endif
+@endsatisacik
                     <li><a href="{{ route('blog.index') }}" class="hover:text-leaf-500 transition">Bakım Rehberi &amp; Blog</a></li>
+@satisacik
                     <li><a href="{{ route('checkout.track') }}" class="hover:text-leaf-500 transition">Canlı Sipariş Takip</a></li>
+@else
+                    <li><a href="{{ route('checkout.track') }}" class="hover:text-leaf-500 transition">Geçmiş Sipariş Takibi</a></li>
+@endsatisacik
                     <li><a href="{{ route('legal.contact') }}" class="hover:text-leaf-500 transition">İletişim &amp; Harita</a></li>
                 </ul>
             </div>
@@ -462,16 +564,25 @@
             <div class="space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Hukuki &amp; Güvenlik</h3>
                 <ul class="space-y-2 text-xs text-white/80 font-medium">
+@satisacik
                     <li><a href="{{ route('legal.distance_sales') }}" class="hover:text-leaf-500 transition">Mesafeli Satış Sözleşmesi</a></li>
                     <li><a href="{{ route('legal.pre_information') }}" class="hover:text-leaf-500 transition">Ön Bilgilendirme Formu</a></li>
+@endsatisacik
                     <li><a href="{{ route('legal.kvkk') }}" class="hover:text-leaf-500 transition">KVKK Aydınlatma Metni</a></li>
+                    <li><button type="button" onclick="window.dispatchEvent(new Event('cerez-ayar'))" class="hover:text-leaf-500 transition cursor-pointer">Çerez Tercihleri</button></li>
+@satisacik
                     <li><a href="{{ route('legal.delivery_returns') }}" class="hover:text-leaf-500 transition">Teslimat &amp; İade Şartları</a></li>
+@endsatisacik
                 </ul>
             </div>
 
             {{-- 4. Aksaray Teslimat Bölgeleri --}}
             <div class="space-y-3">
+@satisacik
                 <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Aksaray Teslimat</h3>
+@else
+                <h3 class="text-xs font-bold uppercase tracking-wider text-leaf-500">Aksaray Bölgeleri</h3>
+@endsatisacik
                 <ul class="space-y-2 text-xs text-white/80 font-medium">
                     @if(isset($footerRegions) && $footerRegions->isNotEmpty())
                         @foreach($footerRegions as $fr)
@@ -496,6 +607,7 @@
                 <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/60">
                     <span>&copy; {{ date('Y') }} {{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}. Tüm hakları saklıdır.</span>
 
+@satisacik
                     {{-- PayTR & Güvenli Ödeme Kart Rozetleri --}}
                     <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] font-extrabold tracking-wider">
                         <span class="px-2.5 py-1 rounded bg-white text-[#1A1F71] shadow-2xs">VISA</span>
@@ -510,6 +622,7 @@
                             <span>256-Bit SSL Güvenli Ödeme</span>
                         </span>
                     </div>
+@endsatisacik
 
                     <div class="flex items-center gap-4">
                         @if(!empty($siteSettings['instagram_url']))
@@ -536,6 +649,6 @@
     {{-- KVKK Çerez Onay Çubuğu --}}
     <x-cookie-banner />
 
-    {!! $siteSettings['footer_scripts'] ?? '' !!}
+    {!! \App\Support\CerezIzni::bagla($siteSettings['footer_scripts'] ?? '') !!}
 </body>
 </html>

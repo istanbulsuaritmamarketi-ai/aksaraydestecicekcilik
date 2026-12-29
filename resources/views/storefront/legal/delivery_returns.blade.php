@@ -19,8 +19,8 @@
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <div class="bg-white rounded-2xl border border-line p-6 sm:p-10 shadow-xs space-y-6 text-sm text-ink/90 leading-relaxed">
         @if(!empty($siteSettings['legal_delivery_returns_content']))
-            <div class="prose prose-sm sm:prose-base max-w-none text-ink leading-relaxed space-y-4">
-                {!! \Illuminate\Support\Str::markdown($siteSettings['legal_delivery_returns_content'], ['html_input' => 'strip']) !!}
+            <div class="prose prose-sm sm:prose-base max-w-none text-ink leading-relaxed">
+                {!! \Illuminate\Support\Str::markdown($siteSettings['legal_delivery_returns_content'], ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
             </div>
         @else
             <section>

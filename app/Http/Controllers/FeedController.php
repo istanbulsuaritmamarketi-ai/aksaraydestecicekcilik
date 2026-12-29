@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\DeliveryRegion;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Support\Katalog;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
@@ -14,7 +15,8 @@ class FeedController extends Controller
 {
     public function googleMerchant(): Response
     {
-        $products = Product::query()
+        // Satış kapalıyken besleme boş döner; Google Alışveriş ilanları kendiliğinden kalkar.
+        $products = ! Katalog::satisAcik() ? collect() : Product::query()
             ->active()
             ->with(['category', 'images'])
             ->get();
@@ -27,7 +29,7 @@ class FeedController extends Controller
         $xml .= '  <channel>' . "\n";
         $xml .= '    <title>' . htmlspecialchars($siteName) . ' — Aksaray Çiçek Kataloğu</title>' . "\n";
         $xml .= '    <link>' . htmlspecialchars($siteUrl) . '</link>' . "\n";
-        $xml .= '    <description>Aksaray aynı gün teslim taze çiçekler, buketler, orkide ve çelenkler.</description>' . "\n";
+        $xml .= '    <description>' . (Katalog::satisAcik() ? 'Aksaray aynı gün teslim taze çiçekler, buketler, orkide ve çelenkler.' : 'Aksaray taze çiçekler, buketler, orkide ve çelenkler.') . '</description>' . "\n";
 
         foreach ($products as $p) {
             $desc = $p->summary ?: ($p->description ? Str::limit(strip_tags($p->description), 500) : $p->name);

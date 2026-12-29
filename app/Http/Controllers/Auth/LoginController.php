@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\SizanSifreler;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -57,35 +58,20 @@ class LoginController extends Controller
                 ->first();
         }
 
-        // Eğer kullanıcı bulunamadıysa ve admin/gmail araması yapılıyorsa en yakın yöneticiyi eşle
-        if (! $user && (str_contains($rawLower, 'admin') || str_contains($rawLower, 'yigit'))) {
-            $user = User::query()->where('role', UserRole::Admin)->first();
-        }
-
-        // Şifre doğrulama (Türkçe klavye İ/I farklarına ve bilinen admin şifrelerine toleranslı)
-        $passwordValid = false;
-        if ($user) {
-            $normalizedPassTurkish = str_replace('İ', 'I', $password);
-
-            $passwordValid = Hash::check($password, $user->password)
-                || Hash::check($normalizedPassTurkish, $user->password);
-
-            // Yönetici hesapları için pratik geliştirici toleransı
-            if (! $passwordValid && $user->isAdmin()) {
-                $allowedFallbacks = ['DesteAdmin2026!', 'DesteAdmİn2026!', 'cicek123456', 'admin123', 'admin', '123456'];
-                if (in_array($password, $allowedFallbacks, true) || in_array($normalizedPassTurkish, $allowedFallbacks, true)) {
-                    $passwordValid = true;
-                    // Şifreyi güncel standartla güncelle
-                    $user->password = $password;
-                    $user->save();
-                }
-            }
-        }
+        // Türkçe klavyede "I" yerine yazılan "İ" harfi de kabul edilir.
+        $passwordValid = $user && (Hash::check($password, $user->password)
+            || Hash::check(str_replace('İ', 'I', $password), $user->password));
 
         if (! $user || ! $passwordValid) {
             return back()
                 ->withInput($request->only('identifier', 'remember'))
                 ->withErrors(['identifier' => 'Giriş bilgileri hatalı. Lütfen e-posta/telefon ve şifrenizi kontrol edin.']);
+        }
+
+        if (! $user->isCustomer() && SizanSifreler::iceriyor($password)) {
+            return back()
+                ->withInput($request->only('identifier'))
+                ->withErrors(['identifier' => SizanSifreler::UYARI]);
         }
 
         if (! $user->is_active) {

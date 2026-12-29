@@ -60,7 +60,9 @@ Route::get('/teslimat-ve-iade', [LegalController::class, 'deliveryReturns'])->na
 Route::get('/iletisim', [LegalController::class, 'contact'])->name('legal.contact');
 
 // Yenilikçi Modüller (Faz 7 - Feature Flag'li)
-Route::get('/kart/{token}', [DigitalCardController::class, 'show'])->name('digital_card.show');
+Route::get('/kart/{token}', [DigitalCardController::class, 'show'])
+    ->middleware('throttle:30,1,kart')
+    ->name('digital_card.show');
 Route::get('/kendi-buketini-tasarla', [CustomBouquetController::class, 'index'])->name('custom_bouquet.index');
 Route::post('/kendi-buketini-tasarla', [CustomBouquetController::class, 'addToCart'])->name('custom_bouquet.store');
 Route::post('/api/card-notes/generate', [AiCardNoteController::class, 'generate'])
@@ -83,12 +85,14 @@ Route::get('/siparis', [CheckoutController::class, 'index'])->name('checkout.ind
 Route::post('/siparis', [CheckoutController::class, 'store'])
     ->middleware('throttle:20,1')
     ->name('checkout.store');
-Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
-Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
-Route::get('/siparis/gorsel/{orderNumber}', [CheckoutController::class, 'proofImage'])->name('order.proof_image');
-Route::get('/siparis/onay/{orderNumber}', [CheckoutController::class, 'photoApproval'])->name('checkout.approval');
-Route::post('/siparis/onay/{orderNumber}', [CheckoutController::class, 'processPhotoApproval'])->name('checkout.approval.process');
-Route::get('/odeme/paytr/{orderNumber}', [CheckoutController::class, 'paytrIframe'])->name('checkout.paytr.iframe');
+Route::middleware('throttle:60,1,siparis')->group(function () {
+    Route::get('/siparis/basarili/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
+    Route::get('/siparis/takip/{orderNumber?}', [CheckoutController::class, 'track'])->name('checkout.track');
+    Route::get('/siparis/gorsel/{orderNumber}', [CheckoutController::class, 'proofImage'])->name('order.proof_image');
+    Route::get('/siparis/onay/{orderNumber}', [CheckoutController::class, 'photoApproval'])->name('checkout.approval');
+    Route::post('/siparis/onay/{orderNumber}', [CheckoutController::class, 'processPhotoApproval'])->name('checkout.approval.process');
+    Route::get('/odeme/paytr/{orderNumber}', [CheckoutController::class, 'paytrIframe'])->name('checkout.paytr.iframe');
+});
 Route::post('/odeme/paytr/callback', [CheckoutController::class, 'paytrCallback'])->name('checkout.paytr.callback');
 
 // Kimlik Doğrulama
@@ -206,32 +210,21 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('blog', AdminBlogController::class);
     });
 
-// Güvenli Storage Fallback Rotası (Cenuta / cPanel / Apache Symlink garantisi)
-Route::get('/storage/{folder}/{file}', function (string $folder, string $file) {
-    if (str_contains($folder, '..') || str_contains($file, '..')) {
-        abort(403);
-    }
+// Yüklenen görseller: public/storage bağlantısı çalışmayan sunucuda (Cenuta / cPanel) dosyayı Laravel sunar.
+$gorselSun = function (string $yol) {
+    $kok = realpath(storage_path('app/public'));
+    $dosya = realpath(storage_path('app/public/'.$yol));
 
-    $path = storage_path("app/public/{$folder}/{$file}");
-    if (file_exists($path)) {
-        return response()->file($path, [
-            'Cache-Control' => 'public, max-age=31536000',
-        ]);
-    }
+    abort_unless($kok && $dosya && is_file($dosya)
+        && str_starts_with($dosya, $kok.DIRECTORY_SEPARATOR)
+        && preg_match('/\.(?:jpe?g|png|webp|gif|avif|heic|heif)$/i', $dosya) === 1, 404);
 
-    abort(404);
-})->where('file', '.*')->name('storage.fallback');
+    return response()->file($dosya, ['Cache-Control' => 'public, max-age=31536000']);
+};
 
-// Doğrudan /proofs/{file} istekleri için de köprü garantisi (Eski veya doğrudan yollar)
-Route::get('/proofs/{file}', function (string $file) {
-    if (str_contains($file, '..')) {
-        abort(403);
-    }
-    $path = storage_path("app/public/proofs/{$file}");
-    if (file_exists($path)) {
-        return response()->file($path, [
-            'Cache-Control' => 'public, max-age=31536000',
-        ]);
-    }
-    return redirect('/storage/proofs/' . $file);
-});
+Route::get('/storage/{folder}/{file}', fn (string $folder, string $file) => $gorselSun("{$folder}/{$file}"))
+    ->where('file', '.*')
+    ->name('storage.fallback');
+
+// Eski /proofs/... bağlantıları
+Route::get('/proofs/{file}', fn (string $file) => $gorselSun("proofs/{$file}"));

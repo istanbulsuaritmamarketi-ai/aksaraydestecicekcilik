@@ -2,17 +2,18 @@
 
 <div class="group bg-white rounded-2xl border border-line hover:border-brand-600/40 hover:shadow-lg transition-all duration-200 overflow-hidden flex flex-col h-full">
     {{-- Ürün Fotoğrafı & Rozetler --}}
-    <a href="{{ route('catalog.product', $product->slug) }}" class="relative block aspect-square bg-white overflow-hidden p-2 sm:p-3">
+    <a href="{{ route('catalog.product', $product->slug) }}" class="relative block aspect-[10/11] bg-white overflow-hidden">
         <img
-            src="{{ $product->image_url }}"
+            src="{{ $product->vitrin_gorseli }}"
             alt="{{ $product->name }}"
             loading="lazy"
             decoding="async"
-            width="640"
-            height="640"
-            class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            width="600"
+            height="660"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         >
 
+@satisacik
         {{-- Rozet Alanı (Sol Üst) --}}
         <div class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
             @if($product->hasDiscount())
@@ -39,6 +40,19 @@
                 <span>Aksaray Aynı Gün</span>
             </span>
         </div>
+@else
+        <div class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
+            @if($product->badge && \App\Support\Katalog::notr($product->badge))
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-900/90 text-white backdrop-blur-xs">
+                    {{ $product->badge }}
+                </span>
+            @elseif($product->is_featured)
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500 text-white">
+                    Öne Çıkan
+                </span>
+            @endif
+        </div>
+@endsatisacik
     </a>
 
     {{-- Ürün Bilgisi --}}
@@ -61,6 +75,7 @@
             @endif
         </div>
 
+@satisacik
         {{-- Fiyat & Aksiyon --}}
         <div class="pt-4 mt-3 border-t border-line/70 flex items-center justify-between gap-2">
             <div class="space-y-0.5">
@@ -89,5 +104,16 @@
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
             </a>
         </div>
+@else
+        <div class="pt-4 mt-3 border-t border-line/70">
+            <a
+                href="{{ route('catalog.product', $product->slug) }}"
+                class="w-full h-9 px-3.5 rounded-lg bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white text-xs font-bold transition inline-flex items-center justify-center gap-1.5"
+            >
+                <span>İncele</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+            </a>
+        </div>
+@endsatisacik
     </div>
 </div>

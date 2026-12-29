@@ -12,7 +12,11 @@
             <span class="text-brand-700 font-semibold">İletişim &amp; Künye</span>
         </nav>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-ink font-display">İletişim &amp; Atölyemiz</h1>
+@satisacik
         <p class="text-xs sm:text-sm text-muted mt-1">Aksaray Merkez'de taze çiçek atölyemiz ve hızlı sipariş hattımız</p>
+@else
+        <p class="text-xs sm:text-sm text-muted mt-1">Aksaray Merkez'de taze çiçek atölyemiz ve iletişim bilgilerimiz</p>
+@endsatisacik
     </div>
 </div>
 
@@ -48,8 +52,9 @@
                         </div>
                     </a>
 
+@satisacik
                     <a
-                        href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, çiçek siparişi hakkında görüşmek istiyorum.') }}"
+                        href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, çiçek siparişi hakkında görüşmek istiyorum.') }}"
                         target="_blank"
                         rel="noopener"
                         class="flex items-center gap-3 p-3 rounded-xl bg-leaf-500/10 hover:bg-leaf-500/20 border border-leaf-500/30 transition group"
@@ -62,6 +67,22 @@
                             <span class="text-xs font-bold text-ink group-hover:text-leaf-500 font-mono">+90 541 215 84 12</span>
                         </div>
                     </a>
+@else
+                    <a
+                        href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="flex items-center gap-3 p-3 rounded-xl bg-leaf-500/10 hover:bg-leaf-500/20 border border-leaf-500/30 transition group"
+                    >
+                        <div class="w-9 h-9 rounded-lg bg-leaf-500 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-muted block">WhatsApp Bilgi Hattı</span>
+                            <span class="text-xs font-bold text-ink group-hover:text-leaf-500 font-mono">{{ $siteSettings['phone'] ?? '+90 541 215 84 12' }}</span>
+                        </div>
+                    </a>
+@endsatisacik
                 </div>
             </div>
         </div>
@@ -69,10 +90,17 @@
         {{-- Harita ve Konum Görsel Alanı --}}
         <div class="lg:col-span-2 bg-white rounded-2xl border border-line p-6 shadow-xs flex flex-col justify-between">
             <div>
+@satisacik
                 <h3 class="text-base font-bold text-ink">Aksaray Şehir Haritası &amp; Teslimat Merkezi</h3>
                 <p class="text-xs text-muted mt-1 leading-relaxed">
                     Atölyemiz Aksaray'ın merkezinde, Taşpazar Mahallesi Atatürk Bulvarı üzerindedir. Tüm merkez mahallelere kuryelerimiz ortalama 45 dakika içerisinde ulaşmaktadır.
                 </p>
+@else
+                <h3 class="text-base font-bold text-ink">Aksaray Şehir Haritası &amp; Atölye Konumu</h3>
+                <p class="text-xs text-muted mt-1 leading-relaxed">
+                    Atölyemiz Aksaray'ın merkezinde, Taşpazar Mahallesi Atatürk Bulvarı üzerindedir. Ürünlerimizi yerinde görmek için atölyemizi ziyaret edebilirsiniz.
+                </p>
+@endsatisacik
 
             @if(!empty($siteSettings['google_maps_embed']))
                 <div class="mt-4 rounded-xl overflow-hidden border border-line aspect-video bg-surface shadow-xs">
@@ -107,6 +135,7 @@
             @endif
             </div>
 
+@satisacik
             <div class="mt-6 pt-4 border-t border-line/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div class="p-2">
                     <span class="text-[10px] text-muted block">Merkez Teslimat</span>
@@ -125,6 +154,7 @@
                     <span class="text-xs font-bold text-brand-700">%100 Garanti</span>
                 </div>
             </div>
+@endsatisacik
         </div>
     </div>
 </div>

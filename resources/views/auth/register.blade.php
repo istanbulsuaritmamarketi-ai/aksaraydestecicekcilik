@@ -7,7 +7,11 @@
         <div class="rounded-2xl border border-line bg-white p-6 sm:p-8 shadow-xs">
             <div class="mb-6">
                 <h1 class="text-2xl font-bold text-ink">Hızlı Üyelik</h1>
+@satisacik
                 <p class="text-sm text-muted mt-1">Siparişlerinizi ve kuponlarınızı kolayca takip etmek için birkaç saniyede üye olun.</p>
+@else
+                <p class="text-sm text-muted mt-1">Hesabınızı oluşturmak için birkaç saniyede üye olun.</p>
+@endsatisacik
             </div>
 
             @if($errors->any())

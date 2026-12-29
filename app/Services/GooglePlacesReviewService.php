@@ -74,7 +74,7 @@ class GooglePlacesReviewService
                     [
                         'rating' => (int) ($gr['rating'] ?? 5),
                         'comment' => (string) $gr['text'],
-                        'district' => 'Google Doğrulanmış Müşteri',
+                        'district' => Review::GOOGLE_ETIKETI,
                         'is_verified' => true,
                         'is_active' => true,
                         'reviewed_at' => $reviewedAt,

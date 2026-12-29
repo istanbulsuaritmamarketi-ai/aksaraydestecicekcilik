@@ -113,7 +113,7 @@
                     }
                 }
             },
-            basePrice: {{ (float) $product->effective_price }},
+            basePrice: {{ \App\Support\Katalog::satisAcik() ? (float) $product->effective_price : 0 }},
             selectedPriceDiff: 0,
             selectedVariantId: {{ $product->variants->first()?->id ?? 'null' }},
             selectedVariantName: '{{ addslashes($product->variants->first()?->name ?? 'Standart') }}',
@@ -122,8 +122,8 @@
                 return ((this.basePrice + this.selectedPriceDiff) * this.quantity).toFixed(2);
             },
             get whatsappUrl() {
-                const base = 'https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}';
-                const msg = encodeURIComponent('Merhaba, sitenizdeki \'' + '{{ addslashes($product->name) }}' + '\' (' + this.selectedVariantName + ' x' + this.quantity + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\nÜrün linki: ' + window.location.href);
+                const base = 'https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}';
+                const msg = encodeURIComponent({!! \App\Support\Katalog::satisAcik() ? "'Merhaba, sitenizdeki \\'' + '" . e(addslashes($product->name)) . "' + '\\' (' + this.selectedVariantName + ' x' + this.quantity + ' - ' + this.currentTotal + ' ₺) ürününden sipariş vermek istiyorum.\\nÜrün linki: ' + window.location.href" : "'Merhaba, ürünleriniz hakkında bilgi almak istiyorum.'" !!});
                 return base + '?text=' + msg;
             }
         }"
@@ -181,6 +181,7 @@
                         <span>Büyüt</span>
                     </button>
 
+@satisacik
                     {{-- Rozetler --}}
                     <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
                         @if($product->hasDiscount())
@@ -202,6 +203,15 @@
                             Aksaray Aynı Gün Teslimat
                         </span>
                     </div>
+@else
+                    @if($product->badge && \App\Support\Katalog::notr($product->badge))
+                        <div class="absolute top-4 left-4 flex flex-col gap-2 z-10 pointer-events-none">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-900 text-white shadow-xs">
+                                {{ $product->badge }}
+                            </span>
+                        </div>
+                    @endif
+@endsatisacik
 
                     {{-- Sağa / Sola Kaydırma Butonları (Sadece birden fazla fotoğraf varsa) --}}
                     {{-- Sol Ok --}}
@@ -281,6 +291,7 @@
                     @endif
                 </div>
 
+@satisacik
                 {{-- Fiyat Bölümü --}}
                 <div class="p-4 rounded-2xl bg-surface border border-line flex items-baseline gap-3">
                     <div class="space-y-0.5">
@@ -404,6 +415,22 @@
                         </div>
                     </div>
                 </div>
+@else
+                @if($product->variants->count() > 0)
+                    <div class="space-y-2.5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-ink">Boyut / Aranjman Seçenekleri:</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($product->variants as $variant)
+                                <span class="px-3 py-1.5 rounded-xl border border-line bg-surface text-xs font-semibold text-ink">
+                                    {{ $variant->name }}
+                                </span>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <x-katalog-bilgi :urun="$product->name" />
+@endsatisacik
 
                 {{-- Ustadan Çiçek Bakım Tavsiyesi --}}
                 @if($product->care_tips)
@@ -423,7 +450,7 @@
                     <div class="pt-4 border-t border-line space-y-2">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-muted">Çiçek Detayları &amp; Hikayesi</h2>
                         <div class="text-xs sm:text-sm text-ink/75 leading-relaxed whitespace-pre-line">
-                            {{ $product->description }}
+                            {{ \App\Support\Katalog::icerik((string) $product->description) }}
                         </div>
                     </div>
                 @endif

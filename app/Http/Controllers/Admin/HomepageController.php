@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Services\HomepageService;
+use App\Services\ImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -141,10 +142,10 @@ class HomepageController extends Controller
         }
 
         if ($file && $file->isValid()) {
+            $ext = ImageService::guvenliUzanti($file);
             if ($existingPath !== '' && Storage::disk('public')->exists($existingPath)) {
                 Storage::disk('public')->delete($existingPath);
             }
-            $ext = $file->getClientOriginalExtension() ?: 'jpg';
             $filename = $prefix . '_' . time() . '.' . $ext;
 
             return (string) $file->storeAs('banners', $filename, 'public');

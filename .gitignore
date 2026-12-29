@@ -21,3 +21,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Müşteri verisi ve veritabanı dökümleri depoya girmez
+/database/*.sql

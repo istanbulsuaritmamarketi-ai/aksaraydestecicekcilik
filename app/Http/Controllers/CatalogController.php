@@ -33,9 +33,11 @@ class CatalogController extends Controller
 
         $categories = Category::query()
             ->where('is_active', true)
-            ->withCount('products')
+            ->withCount(['products' => fn (Builder $q) => $q->where('is_active', true)])
             ->orderBy('sort_order')
-            ->get();
+            ->get()
+            ->filter(fn (Category $c) => $c->products_count > 0 || $c->is($category))
+            ->values();
 
         return view('storefront.catalog.category', compact('category', 'products', 'categories', 'sort'));
     }

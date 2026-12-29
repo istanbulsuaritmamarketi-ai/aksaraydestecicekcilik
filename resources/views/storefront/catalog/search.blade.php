@@ -59,15 +59,27 @@
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                 </div>
                 <h3 class="font-bold text-ink">Aradığınız kriterde çiçek bulunamadı</h3>
+@satisacik
                 <p class="text-xs text-muted leading-relaxed">
                     Farklı bir kelimeyle arayabilir veya aradığınız özel tasarım çiçeği WhatsApp hattımızdan ustamıza sorabilirsiniz.
                 </p>
                 <a
-                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}?text={{ urlencode('Merhaba, sitenizde aradığım ' . $searchTerm . ' çiçeğini bulamadım. Bilgi alabilir miyim?') }}"
+                    href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, sitenizde aradığım ' . $searchTerm . ' çiçeğini bulamadım. Bilgi alabilir miyim?') }}"
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-leaf-500 text-white text-xs font-bold"
                 >
                     <span>Ustaya Danış</span>
                 </a>
+@else
+                <p class="text-xs text-muted leading-relaxed">
+                    Farklı bir kelimeyle tekrar arayabilir veya ürünler hakkında bilgi almak için bize ulaşabilirsiniz.
+                </p>
+                <a
+                    href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-leaf-500 text-white text-xs font-bold"
+                >
+                    <span>WhatsApp Bilgi Hattı</span>
+                </a>
+@endsatisacik
             </div>
         @endif
     </div>

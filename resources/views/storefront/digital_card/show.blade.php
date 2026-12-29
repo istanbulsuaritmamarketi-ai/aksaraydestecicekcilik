@@ -124,31 +124,15 @@
                 </div>
 
                 {{-- MEDYA OYNATICI (YOUTUBE / SPOTIFY) --}}
-                @if($digitalCard->media_url)
-                    @php
-                        $mediaUrl = $digitalCard->media_url;
-                        $isYouTube = str_contains($mediaUrl, 'youtube.com') || str_contains($mediaUrl, 'youtu.be');
-                        $isSpotify = str_contains($mediaUrl, 'spotify.com');
-                    @endphp
-
-                    @if($isYouTube)
-                        <div class="rounded-xl overflow-hidden shadow-md border border-[#ecdcc4] aspect-video">
-                            @php
-                                preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/', $mediaUrl, $matches);
-                                $ytId = $matches[1] ?? null;
-                            @endphp
-                            @if($ytId)
-                                <iframe class="w-full h-full" src="https://www.youtube.com/embed/{{ $ytId }}" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                            @endif
-                        </div>
-                    @elseif($isSpotify)
-                        <div class="rounded-xl overflow-hidden shadow-sm border border-[#ecdcc4]">
-                            @php
-                                $spotifyEmbed = str_replace('open.spotify.com/', 'open.spotify.com/embed/', $mediaUrl);
-                            @endphp
-                            <iframe src="{{ $spotifyEmbed }}" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
-                        </div>
-                    @endif
+                @php($gomuluAdres = \App\Models\DigitalCard::gomulebilirAdres($digitalCard->media_url))
+                @if($gomuluAdres && str_starts_with($gomuluAdres, 'https://www.youtube.com/'))
+                    <div class="rounded-xl overflow-hidden shadow-md border border-[#ecdcc4] aspect-video">
+                        <iframe class="w-full h-full" src="{{ $gomuluAdres }}" title="Video" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                    </div>
+                @elseif($gomuluAdres)
+                    <div class="rounded-xl overflow-hidden shadow-sm border border-[#ecdcc4]">
+                        <iframe src="{{ $gomuluAdres }}" title="Müzik" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+                    </div>
                 @endif
 
                 {{-- İMZA / GÖNDERİCİ --}}

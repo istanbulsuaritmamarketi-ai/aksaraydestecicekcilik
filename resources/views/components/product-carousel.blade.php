@@ -9,13 +9,18 @@
 
 @if($products->isNotEmpty())
     <section {{ $attributes->merge(['class' => "py-10 sm:py-12 {$bgClass} border-b border-line"]) }} x-data="{
+        kayar: false,
+        olc() {
+            const track = this.$refs.track;
+            this.kayar = track.scrollWidth > track.clientWidth + 4;
+        },
         scrollBy(dir) {
             const track = this.$refs.track;
             if (!track) return;
             const step = Math.max(260, track.clientWidth * 0.75);
             track.scrollBy({ left: dir * step, behavior: 'smooth' });
         }
-    }">
+    }" x-init="$nextTick(() => olc())" @resize.window.debounce.200ms="olc()">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-end justify-between gap-4 mb-6">
                 <div>
@@ -38,6 +43,8 @@
                     @endif
                     <button
                         type="button"
+                        x-show="kayar"
+                        x-cloak
                         @click="scrollBy(-1)"
                         aria-label="Önceki ürünler"
                         class="hidden sm:inline-flex w-9 h-9 rounded-full border border-line bg-white hover:border-brand-600/50 text-ink items-center justify-center shadow-2xs transition cursor-pointer"
@@ -46,6 +53,8 @@
                     </button>
                     <button
                         type="button"
+                        x-show="kayar"
+                        x-cloak
                         @click="scrollBy(1)"
                         aria-label="Sonraki ürünler"
                         class="hidden sm:inline-flex w-9 h-9 rounded-full border border-line bg-white hover:border-brand-600/50 text-ink items-center justify-center shadow-2xs transition cursor-pointer"

@@ -70,7 +70,7 @@ class Order extends Model
     public static function generateOrderNumber(): string
     {
         $date = Carbon::now()->format('Ymd');
-        $random = strtoupper(Str::random(4));
+        $random = strtoupper(Str::random(8));
 
         return "DST-{$date}-{$random}";
     }
@@ -150,7 +150,7 @@ class Order extends Model
         }
 
         // Güvenli ve doğrudan sunulan sipariş görsel rotası (symlink veya cPanel izinlerinden etkilenmez)
-        return route('order.proof_image', $this->order_number);
+        return route('order.proof_image', ['orderNumber' => $this->order_number, 't' => $this->ensureApprovalToken()]);
     }
 
     public function ensureApprovalToken(): string
@@ -166,7 +166,13 @@ class Order extends Model
     public function getPhotoApprovalUrlAttribute(): string
     {
         // Onay mekanizması yerine doğrudan canlı sipariş takip sayfasına yönlendirilir
-        return route('checkout.track', $this->order_number);
+        return $this->takip_url;
+    }
+
+    /** Müşteriye gönderilen, siparişin ayrıntılarını açan takip bağlantısı. */
+    public function getTakipUrlAttribute(): string
+    {
+        return route('checkout.track', ['orderNumber' => $this->order_number, 't' => $this->ensureApprovalToken()]);
     }
 
     public function getCustomerWhatsAppPhotoApprovalUrlAttribute(): string

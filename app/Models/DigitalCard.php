@@ -36,6 +36,27 @@ class DigitalCard extends Model
         return strtolower(Str::random(16));
     }
 
+    /** YouTube veya Spotify bağlantısının gömülebilir adresi; başka her adres için null. */
+    public static function gomulebilirAdres(mixed $adres): ?string
+    {
+        $adres = is_string($adres) ? trim($adres) : '';
+        $sunucu = strtolower((string) parse_url($adres, PHP_URL_HOST));
+        if (strtolower((string) parse_url($adres, PHP_URL_SCHEME)) !== 'https') {
+            return null;
+        }
+
+        if (in_array($sunucu, ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'], true)) {
+            return preg_match('~(?:youtu\.be/|/(?:embed|shorts|live|v)/|[?&]v=)([\w-]{11})(?![\w-])~', $adres, $m) === 1
+                ? 'https://www.youtube.com/embed/'.$m[1]
+                : null;
+        }
+
+        return $sunucu === 'open.spotify.com'
+            && preg_match('~/(track|album|playlist|episode|show|artist)/([A-Za-z0-9]+)~', $adres, $m) === 1
+                ? "https://open.spotify.com/embed/{$m[1]}/{$m[2]}"
+                : null;
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

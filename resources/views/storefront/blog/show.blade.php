@@ -98,8 +98,8 @@
     @endif
 
     {{-- Makale Metni --}}
-    <div class="prose prose-sm sm:prose-base max-w-none text-ink leading-relaxed space-y-4">
-        {!! \Illuminate\Support\Str::markdown($post->content) !!}
+    <div class="prose prose-sm sm:prose-base max-w-none text-ink leading-relaxed">
+        {!! \Illuminate\Support\Str::markdown($post->content, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
     </div>
 
     {{-- Yazar Kartı & Atölye Notu --}}
@@ -110,12 +110,13 @@
         <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-leaf-500">Atölye Notu</span>
             <h3 class="text-base font-bold text-ink">{{ $siteSettings['site_name'] ?? 'Deste Çiçekçilik' }}</h3>
+@satisacik
             <p class="text-xs text-muted mt-1 leading-relaxed">
                 Atölyemizde her gün en taze mezat çiçeklerini sevdikleriniz için özenle hazırlıyoruz. Çiçek bakımı veya özel siparişleriniz hakkında danışmak için doğrudan WhatsApp hattımızdan bize ulaşabilirsiniz.
             </p>
             <div class="mt-3">
                 <a
-                    href="https://wa.me/{{ preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412') }}"
+                    href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}"
                     target="_blank"
                     rel="noopener"
                     class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-800 transition"
@@ -124,13 +125,33 @@
                     WhatsApp'tan Danış
                 </a>
             </div>
+@else
+            <p class="text-xs text-muted mt-1 leading-relaxed">
+                Atölyemizde her gün en taze mezat çiçeklerini özenle hazırlıyoruz. Çiçek bakımı veya ürünlerimiz hakkında bilgi almak için WhatsApp hattımızdan bize ulaşabilirsiniz.
+            </p>
+            <div class="mt-3">
+                <a
+                    href="https://wa.me/{{ \App\Support\Telefon::wa(preg_replace('/\D/', '', $siteSettings['whatsapp_number'] ?? '905412158412')) }}?text={{ urlencode('Merhaba, ürünleriniz hakkında bilgi almak istiyorum.') }}"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 hover:text-brand-800 transition"
+                >
+                    <svg class="w-4 h-4 text-leaf-500" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                    WhatsApp Bilgi Hattı
+                </a>
+            </div>
+@endsatisacik
         </div>
     </div>
 
     {{-- İlgili Çiçekler --}}
     @if(isset($featuredProducts) && $featuredProducts->isNotEmpty())
         <div class="mt-14 pt-8 border-t border-line">
+@satisacik
             <h3 class="text-lg font-bold text-ink mb-6">Aksaray Aynı Gün Teslimat Çiçeklerimiz</h3>
+@else
+            <h3 class="text-lg font-bold text-ink mb-6">Öne Çıkan Çiçeklerimiz</h3>
+@endsatisacik
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 @foreach($featuredProducts as $fp)
                     <div class="bg-white rounded-xl border border-line overflow-hidden hover:shadow-xs transition flex flex-col">
@@ -141,9 +162,15 @@
                             <h4 class="text-xs font-bold text-ink line-clamp-1">
                                 <a href="{{ route('catalog.product', $fp->slug) }}">{{ $fp->name }}</a>
                             </h4>
+@satisacik
                             <span class="text-xs font-extrabold text-brand-700 mt-2">
                                 {{ number_format($fp->effective_price, 0, ',', '.') }} TL
                             </span>
+@else
+                            <a href="{{ route('catalog.product', $fp->slug) }}" class="mt-2 inline-flex items-center justify-center h-8 w-full rounded-lg bg-brand-50 hover:bg-brand-600 text-brand-700 hover:text-white text-xs font-bold transition">
+                                İncele
+                            </a>
+@endsatisacik
                         </div>
                     </div>
                 @endforeach

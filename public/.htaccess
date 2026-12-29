@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Yüklenen dosyaların durduğu klasörlerde kod çalıştırılmaz; nokta ile başlayan dosyalar sunulmaz
+    RewriteRule ^(?:storage|proofs|images|bouquet|build)/.*\.(?:php\d?|phtml|phar|pht|cgi|pl|py|sh|htaccess)$ - [F,L,NC]
+    RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -44,8 +48,12 @@
 </IfModule>
 
 # ==============================================================================
-# HIZ ZIRHI: GZIP & DEFLATE SIKIŞTIRMA (PageSpeed 95+)
+# HIZ ZIRHI: BROTLI, GZIP & DEFLATE SIKIŞTIRMA (PageSpeed 95+)
 # ==============================================================================
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/plain text/html text/xml text/css text/javascript application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript application/json image/svg+xml font/ttf font/otf
+</IfModule>
+
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/plain
     AddOutputFilterByType DEFLATE text/html
@@ -122,7 +130,12 @@
 # ==============================================================================
 # GÜVENLİK: HASSAS DOSYALARA ERİŞİMİ ENGELLE
 # ==============================================================================
-<FilesMatch "(^\.env|^\.git|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|\.sqlite)$">
-    Order allow,deny
-    Deny from all
+<FilesMatch "(^\.(?!well-known$)|composer\.(json|lock)$|package(-lock)?\.json$|phpunit\.xml$|\.(sqlite|sql|log|zip|bak|ini|ps1|sh)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>

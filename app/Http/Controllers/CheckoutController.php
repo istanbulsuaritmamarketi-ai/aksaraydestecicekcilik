@@ -13,6 +13,7 @@ use App\Services\CartService;
 use App\Services\PayTRService;
 use App\Services\SmsService;
 use App\Services\WhatsAppService;
+use App\Support\SiparisErisimi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -87,6 +88,11 @@ class CheckoutController extends Controller
             'delivery_building_no' => ['nullable', 'string', 'max:40'],
             'delivery_notes' => ['nullable', 'string', 'max:500'],
             'payment_method' => ['required', 'in:cash_on_delivery,bank_transfer,paytr'],
+            'digital_card_media_url' => ['nullable', 'string', 'max:500', function (string $alan, mixed $deger, \Closure $hata): void {
+                if (DigitalCard::gomulebilirAdres($deger) === null) {
+                    $hata('Dijital karta yalnızca YouTube veya Spotify bağlantısı ekleyebilirsiniz.');
+                }
+            }],
             'terms_accepted' => ['sometimes', 'accepted'],
             'flower_freshness_accepted' => ['sometimes', 'accepted'],
         ], [
@@ -176,6 +182,8 @@ class CheckoutController extends Controller
             return $order;
         });
 
+        SiparisErisimi::ver($request, $order);
+
         // PayTR Online Ödeme Yönlendirmesi
         if ($paymentMethod === PaymentMethod::PayTR) {
             return redirect()->route('checkout.paytr.iframe', $order->order_number);
@@ -194,6 +202,10 @@ class CheckoutController extends Controller
         $order = Order::where('order_number', $orderNumber)
             ->with(['items', 'deliveryRegion', 'deliveryTimeSlot'])
             ->firstOrFail();
+
+        if (! SiparisErisimi::var($request, $order)) {
+            return redirect()->route('checkout.track', $order->order_number);
+        }
 
         if ($order->payment_status === PaymentStatus::Paid) {
             return redirect()->route('checkout.success', $order->order_number);
@@ -216,11 +228,15 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function success(string $orderNumber): View
+    public function success(Request $request, string $orderNumber): View|RedirectResponse
     {
         $order = Order::where('order_number', $orderNumber)
             ->with(['items', 'deliveryRegion', 'deliveryTimeSlot'])
             ->firstOrFail();
+
+        if (! SiparisErisimi::var($request, $order)) {
+            return redirect()->route('checkout.track', $order->order_number);
+        }
 
         return view('storefront.checkout.success', compact('order'));
     }
@@ -236,9 +252,14 @@ class CheckoutController extends Controller
                 ->first();
         }
 
+        $telefon = trim((string) $request->input('phone', ''));
+
         return view('storefront.checkout.track', [
             'order' => $order,
             'searchedNumber' => $targetNumber,
+            'ayrintiGorunur' => $order !== null
+                && (SiparisErisimi::var($request, $order) || SiparisErisimi::telefonlaAc($request, $order, $telefon)),
+            'telefonHatali' => $telefon !== '',
         ]);
     }
 
@@ -251,25 +272,28 @@ class CheckoutController extends Controller
         $merchantOid = (string) $request->input('merchant_oid');
         $status = $request->input('status');
 
-        $order = Order::where('order_number', $merchantOid)
-            ->orWhereRaw("REPLACE(order_number, '-', '') = ?", [$merchantOid])
-            ->first();
+        [$order, $yeniOdendi] = DB::transaction(function () use ($merchantOid, $status, $request): array {
+            $order = Order::where('order_number', $merchantOid)
+                ->orWhereRaw("REPLACE(order_number, '-', '') = ?", [$merchantOid])
+                ->lockForUpdate()
+                ->first();
 
-        if ($order) {
+            // Ödenmiş siparişi, geç gelen veya yinelenen bir bildirim değiştiremez.
+            if (! $order || $order->payment_status === PaymentStatus::Paid) {
+                return [$order, false];
+            }
+
             $paidKurus = (int) $request->input('total_amount', 0);
             $expectedKurus = (int) round(((float) $order->total_amount) * 100);
+            $odendi = $status === 'success' && $paidKurus >= $expectedKurus;
+            $order->update(['payment_status' => $odendi ? PaymentStatus::Paid : PaymentStatus::Failed]);
 
-            if ($status === 'success' && $paidKurus >= $expectedKurus) {
-                $wasPaid = $order->payment_status === PaymentStatus::Paid;
-                $order->update(['payment_status' => PaymentStatus::Paid]);
+            return [$order, $odendi];
+        });
 
-                if (! $wasPaid) {
-                    WhatsAppService::dispatchOrderNotifications($order, true);
-                    SmsService::dispatchOrderNotifications($order, true);
-                }
-            } else {
-                $order->update(['payment_status' => PaymentStatus::Failed]);
-            }
+        if ($yeniOdendi) {
+            WhatsAppService::dispatchOrderNotifications($order, true);
+            SmsService::dispatchOrderNotifications($order, true);
         }
 
         return response('OK', 200);
@@ -278,9 +302,12 @@ class CheckoutController extends Controller
     /**
      * Siparişin Atölye Hazırlık Canlı Fotoğrafını Güvenle Sunar (Symlink & Sunucu Bağımsız)
      */
-    public function proofImage(string $orderNumber): \Symfony\Component\HttpFoundation\Response
+    public function proofImage(Request $request, string $orderNumber): \Symfony\Component\HttpFoundation\Response
     {
         $order = Order::where('order_number', $orderNumber)->first();
+        if ($order && ! SiparisErisimi::var($request, $order)) {
+            abort(403);
+        }
         if (! $order || ! $order->proof_photo_path) {
             return $this->fallbackFlowerImage($order);
         }
@@ -304,7 +331,7 @@ class CheckoutController extends Controller
                 $mime = @mime_content_type($filePath) ?: 'image/webp';
                 return response()->file($filePath, [
                     'Content-Type' => $mime,
-                    'Cache-Control' => 'public, max-age=31536000',
+                    'Cache-Control' => 'private, max-age=31536000',
                 ]);
             }
         }
@@ -344,11 +371,15 @@ class CheckoutController extends Controller
     /**
      * Müşteri Çiçek Fotoğrafı ve Bilgilendirme Ekranı
      */
-    public function photoApproval(Request $request, string $orderNumber): View
+    public function photoApproval(Request $request, string $orderNumber): View|RedirectResponse
     {
         $order = Order::where('order_number', $orderNumber)
             ->with(['items.product', 'deliveryRegion', 'deliveryTimeSlot'])
             ->firstOrFail();
+
+        if (! SiparisErisimi::var($request, $order)) {
+            return redirect()->route('checkout.track', $order->order_number);
+        }
 
         return view('storefront.checkout.photo_approval', [
             'order' => $order,
@@ -361,6 +392,8 @@ class CheckoutController extends Controller
     public function processPhotoApproval(Request $request, string $orderNumber): RedirectResponse
     {
         $order = Order::where('order_number', $orderNumber)->firstOrFail();
+        abort_unless(SiparisErisimi::var($request, $order), 403);
+        abort_unless($order->status === OrderStatus::PhotoReview, 409, 'Bu siparişin fotoğraf onayı tamamlandı.');
 
         $action = $request->input('action');
 

@@ -89,6 +89,16 @@ class Product extends Model
         return $this->image_url;
     }
 
+    /** Vitrin kartı görseli: oranı korunmuş, beyaz kenarlık eklenmemiş WebP; yoksa asıl görsel. */
+    public function getVitrinGorseliAttribute(): string
+    {
+        $detay = $this->primaryImage()?->detail_path;
+
+        return $detay && file_exists(storage_path('app/public/' . $detay))
+            ? asset('storage/' . $detay)
+            : $this->image_url;
+    }
+
     public function getImageUrlAttribute(): string
     {
         $primary = $this->primaryImage();

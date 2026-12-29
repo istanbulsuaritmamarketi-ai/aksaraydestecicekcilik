@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Setting;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class HomepageService
 {
@@ -201,7 +203,12 @@ class HomepageService
         $topCats = $categories->filter(fn ($c) => ($c->products_count ?? 0) > 0)->values();
         $stripCards = [];
         foreach ($config['strip_cards'] as $idx => $card) {
-            $catFallback = $topCats->get($idx);
+            // Kart, başlığına uyan kategoriye gider; uyan yoksa sıradaki kategoriyi kendi adıyla gösterir.
+            $catFallback = self::basligaUyanKategori((string) ($card['title'] ?? ''), $topCats);
+            if (! $catFallback && empty($card['url']) && ($catFallback = $topCats->get($idx))) {
+                $card['title'] = $catFallback->name;
+                $card['subtitle'] = '';
+            }
             $url = ! empty($card['url'])
                 ? $card['url']
                 : ($catFallback ? route('catalog.category', $catFallback->slug) : route('catalog.all'));
@@ -210,7 +217,7 @@ class HomepageService
                 : ($catFallback?->name ?? 'Özel Çiçekler');
             $imageUrl = ! empty($card['image'])
                 ? asset('storage/' . $card['image'])
-                : ($catFallback?->image_url ?: ($fallbackImages->get($idx) ?: asset('images/logo.png')));
+                : ($catFallback?->vitrin_gorseli ?: ($fallbackImages->get($idx) ?: asset('images/logo.png')));
 
             $stripCards[] = [
                 'badge' => $card['badge'] ?? '',
@@ -228,6 +235,24 @@ class HomepageService
             'sections' => $config['sections'],
             'faqs' => $config['faqs'],
         ];
+    }
+
+    /**
+     * Başlıktaki sözcüklerle adı en çok örtüşen kategori: "Orkideler" → "Orkide & Saksı".
+     */
+    private static function basligaUyanKategori(string $baslik, Collection $kategoriler): ?Category
+    {
+        $kokler = collect(explode('-', Str::slug($baslik)))
+            ->filter(fn (string $sozcuk): bool => strlen($sozcuk) >= 3)
+            ->map(fn (string $sozcuk): string => substr($sozcuk, 0, 5));
+
+        $puan = fn (Category $kategori): int => $kokler
+            ->filter(fn (string $kok): bool => str_contains($kategori->slug.' '.Str::slug($kategori->name), $kok))
+            ->count();
+
+        $uyan = $kategoriler->sortByDesc($puan)->first();
+
+        return $uyan && $puan($uyan) > 0 ? $uyan : null;
     }
 
     /**

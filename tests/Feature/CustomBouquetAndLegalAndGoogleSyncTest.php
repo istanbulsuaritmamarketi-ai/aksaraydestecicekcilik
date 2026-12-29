@@ -22,6 +22,20 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
 
     protected User $admin;
 
+    /** @var list<string> */
+    private array $yuklenenler = [];
+
+    protected function tearDown(): void
+    {
+        // Yüklenen görseller public/ altına da kopyalanır; test geride dosya bırakmasın.
+        foreach ($this->yuklenenler as $yol) {
+            @unlink(public_path($yol));
+        }
+        @rmdir(public_path('bouquet'));
+
+        parent::tearDown();
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -62,6 +76,7 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
         $item = CustomBouquetItem::where('name', 'İthal Pembe Şakayık')->firstOrFail();
         $this->assertNotNull($item->image_path);
         $this->assertStringContainsString('bouquet/', $item->image_path);
+        $this->yuklenenler[] = $item->image_path;
 
         // 3. Fiyat ve fotoğraf güncelleme
         $newFakeImage = UploadedFile::fake()->create('sakayik_yeni.png', 100, 'image/png');
@@ -74,6 +89,7 @@ class CustomBouquetAndLegalAndGoogleSyncTest extends TestCase
             'image' => $newFakeImage,
         ]);
         $updateRes->assertRedirect(route('admin.custom_bouquet.index'));
+        $this->yuklenenler[] = $item->fresh()->image_path;
         $this->assertDatabaseHas('custom_bouquet_items', [
             'id' => $item->id,
             'price' => 95.00,

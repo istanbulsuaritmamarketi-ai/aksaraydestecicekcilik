@@ -71,8 +71,10 @@ class PayTRService
             ];
         }
 
-        $merchantOkUrl = route('checkout.success', $order->order_number);
-        $merchantFailUrl = route('checkout.track', ['orderNumber' => $order->order_number, 'payment_failed' => 1]);
+        // Bankadan dönüşte oturum çerezi gelmeyebilir; anahtar siparişi yine de açar.
+        $anahtar = $order->ensureApprovalToken();
+        $merchantOkUrl = route('checkout.success', ['orderNumber' => $order->order_number, 't' => $anahtar]);
+        $merchantFailUrl = route('checkout.track', ['orderNumber' => $order->order_number, 'payment_failed' => 1, 't' => $anahtar]);
         $testMode = $this->isTestMode() ? '1' : '0';
 
         $hashStr = $merchantId . $userIp . $merchantOid . $email . $paymentAmount . $userBasketBase64 . '0' . '0' . 'TL' . $testMode;

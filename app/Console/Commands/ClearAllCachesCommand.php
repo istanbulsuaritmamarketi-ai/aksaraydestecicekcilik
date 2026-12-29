@@ -39,6 +39,9 @@ class ClearAllCachesCommand extends Command
         Artisan::call('event:clear');
         $this->info('✓ Event önbelleği temizlendi.');
 
+        \App\Http\Middleware\GuestPageCache::flushAll();
+        $this->info('✓ Misafir sayfa ve vitrin önbelleği temizlendi.');
+
         $this->info('✓ Tüm önbellekler başarıyla sıfırlandı.');
 
         return self::SUCCESS;

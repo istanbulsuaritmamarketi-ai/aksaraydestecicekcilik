@@ -174,7 +174,7 @@ class PhaseFiveCheckoutTest extends TestCase
             'status' => OrderStatus::Pending,
         ]);
 
-        $response = $this->get(route('checkout.success', $order->order_number));
+        $response = $this->get(route('checkout.success', ['orderNumber' => $order->order_number, 't' => $order->ensureApprovalToken()]));
 
         $response->assertStatus(200);
         $response->assertSee('Havale / EFT Hesap Bilgileri');
